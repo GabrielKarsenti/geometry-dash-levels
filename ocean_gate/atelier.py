@@ -140,8 +140,13 @@ def poly(p, pts, color, z=0, **kw):
     if len(pts) > 5:
         geom = shapely.Polygon(pts)
         if geom.is_valid and not geom.is_empty:
-            tol = (.49 if p.layer in (12,13,14,15,16,17,18,19,24,25,26,29)
-                   else .395 if p.layer in (21,22,23) else .28)
+            tol = (
+                0.67
+                if p.layer in (12, 13, 14, 15, 16, 17, 18, 19, 24, 25, 26, 29)
+                else 0.52
+                if p.layer in (21, 22, 23)
+                else 0.28
+            )
             reduced = geom.simplify(tol / abs(p.s), preserve_topology=True)
             if not reduced.is_empty:
                 pts = list(reduced.exterior.coords)[:-1]
@@ -150,8 +155,8 @@ def poly(p, pts, color, z=0, **kw):
 
 def path(p, pts, w, c, z=0, **kw):
     if len(pts) > 4 and not kw.get("closed"):
-        quality=.39 if p.layer<30 else .23
-        tol=min(quality/abs(p.s),abs(w)*.52)
+        quality = 0.39 if p.layer < 30 else 0.23
+        tol = min(quality / abs(p.s), abs(w) * 0.52)
         pts = list(shapely.LineString(pts).simplify(tol).coords)
     draw_path(p, pts, w, c, z, **kw)
 
@@ -164,6 +169,30 @@ def taper(p, pts, widths, c, z=0, **kw):
         lo, hi = widths
         widths = [lo + (hi - lo) * i / (len(pts) - 1) for i in range(len(pts))]
     assert len(widths) == len(pts)
+    # Tiny flexing highlights read as strokes at normal game scale.
+    # Joining them with a strip avoids triangulating a very thin polygon.
+    if p.layer in (14, 15, 16, 17, 18, 19, 21, 22, 23, 24) and max(widths) * p.s < (
+        2.9 if kw.get("hd") else 1.77
+    ):
+        for j, ((a, b), (x, y)) in enumerate(itertools.pairwise(pts)):
+            w = (widths[j] + widths[j + 1]) * 0.5
+            if w * p.s < 0.15:
+                continue
+            if j == 0 and widths[j] < 0.26 * w or j == len(pts) - 2 and widths[j + 1] < 0.26 * w:
+                streak(
+                    p,
+                    a - 0.31 * (x - a),
+                    b - 0.31 * (y - b),
+                    x + 0.31 * (x - a),
+                    y + 0.31 * (y - b),
+                    w * 1.4,
+                    c,
+                    z,
+                    **kw,
+                )
+            else:
+                p.line(a, b, x, y, w, c, z, **kw)
+        return
     top = []
     bottom = []
     for i, ((x, y), w) in enumerate(zip(pts, widths)):
@@ -217,7 +246,7 @@ class Stage(Canvas):
         for o in self.builtins:
             if o[1] in COLLISION or o[1] in PORTALS:
                 g = self.veil if o[1] in PORTALS else hide
-                if g==self.veil:
+                if g == self.veil:
                     assert 96 not in o and 135 not in o
                     o[96] = 1
                 o[135] = 1
@@ -331,28 +360,27 @@ def create():
         banks,
         bay,
         breakers,
-        coast,
         curtains,
         exposure,
         fittings,
         fracture,
-        islands,
         koi,
         locks,
         manta,
+        openwater,
         palace,
         palette,
         pearl,
+        porcelain,
         release,
         seals,
         shrine,
-        sunbeams,
     )
 
     p = Stage()
     p.section(palette.light)
     p.section(exposure.waterlight)
-    p.section(coast.scenery)
+    p.section(porcelain.beaches)
     p.section(bay.overture)
     p.section(bay.reprise)
     p.section(banks.scroll)
@@ -367,13 +395,12 @@ def create():
     p.section(palace.furnace)
     p.section(pearl.whales)
     p.section(release.returning)
-    p.section(sunbeams.beams)
-    p.section(sunbeams.plankton)
-    p.section(islands.pelagic)
+    p.section(openwater.veil)
+    p.section(openwater.rays)
+    p.section(openwater.inlet)
     p.section(shrine.torii)
     p.section(shrine.sunset)
     p.section(manta.passage)
-    p.section(curtains.shutters)
     p.section(curtains.wings)
     p.section(locks.wire)
     p.section(locks.receivers)

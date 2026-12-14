@@ -110,9 +110,7 @@ def publish(p, label):
     path = Path(f"build/{label}.gmd")
     info = json.loads(Path(f"checks/{label}-art.json").read_text())
     assert sha(path.read_bytes()) == info["file_sha256"]
-    assert (
-        info["physics"]["ready"] and info["physics"]["input"]["course"] == info["revised_projection"]
-    )
+    assert info["physics"]["ready"] and info["physics"]["input"]["course"] == info["revised_projection"]
     assert len(SHOTS) == len(SCENES)
     for b, name in SHOTS:
         img = still(p, b, width=1672, aspect=1672 / 941, aa=2)
@@ -148,6 +146,42 @@ def publish(p, label):
             ld=ld,
             name=gallery / ("Low detail.png" if ld else "Scenes.png"),
         )
+    # Read-across triptychs. Every column has the same scale and framing.
+    # The second row shows both lanes at split, the third is the rapid combo.
+    montage(
+        p,
+        [9.8, 10.38, 10.66, 28.52, 28.9, 29.22, 78.94, 79.16, 79.70, 93.22, 93.60, 93.87],
+        w=560,
+        n=3,
+        aa=2,
+        aspect=1.55,
+        name=gallery / "Portals.png",
+    )
+    montage(
+        p,
+        [
+            0.04,
+            22.48,
+            46.06,
+            64.83,
+            71.55,
+            73.11,
+            89.35,
+            90.52,
+            95.74,
+            146.1,
+            152.23,
+            154.2,
+            159.55,
+            171.76,
+            185.12,
+        ],
+        w=540,
+        n=3,
+        aa=2,
+        aspect=1.55,
+        name=gallery / "Screen motion.png",
+    )
     (OUT / "Ocean gate.gmd").write_bytes(path.read_bytes())
     assert (OUT / "Ocean gate.gmd").read_bytes() == path.read_bytes()
     print("Published", info["level_sha256"])

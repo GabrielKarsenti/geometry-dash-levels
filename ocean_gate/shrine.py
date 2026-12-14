@@ -32,7 +32,7 @@ def pillars(p, d):
         slab(-22, -19, 113, 490, "ffbd65", 5)
         d.shine(*pt(-13, 248), 84, 434, "ff692b", 6, 0.43, side * 6)
         # Lacquer follows the grain, with small patches worn through to indigo.
-        for j in range(23):
+        for j in range(7):
             x = r.uniform(-19, 20)
             y = r.uniform(104, 492)
             c = r.choice(["4b2532", "803536", "f58746", "57303c"])
@@ -132,7 +132,7 @@ def gate(p):
         for j in range(6):
             x, y = a + rng.uniform(0, u), b + rng.uniform(-9, 7)
             d.slash(x, y, x + 6, y - 1, 2, "c6723c", 19, hd=True)
-    for i in range(31):
+    for i in range(9):
         x = rng.uniform(822, 1342)
         y = 55 - (x - 822) * 0.066 + rng.uniform(-12, 16)
         d.stud(x, y, rng.uniform(5, 22), rng.uniform(1.6, 3.6), "412a36", 18, 6, hd=True)
@@ -142,7 +142,7 @@ def gate(p):
     for side in (-1, 1):
         ax, ay = d.at(1088 + side * 148, 105 + side * -7)
         bx, by = d.at(1088 + side * 16, 106)
-        braid(p, ax, ay, bx, by, 21, 17, 18, gold="e59143", steps=15, twist=True)
+        braid(p, ax, ay, bx, by, 21, 17, 18, gold="e59143", steps=9, twist=True)
         braid(p, ax, ay, *d.at(1088 + 220 * side, 162 - side * 10), -4, 8, 18, gold="bd713a", steps=6)
         tx = 1088 + side * 119
         tassel(p, *d.at(tx, 120), 2.52, 21, hd=True)
@@ -160,8 +160,8 @@ def torii(p):
         79.3,
         101.24,
         PEAK,
-        cx=0,
-        y=121,
+        cx=1,
+        y=144,
         speed=14.2,
         scale=S,
         z=-430,
@@ -232,6 +232,18 @@ def heart(p):
     p.alpha(95.97, cage, 0, 0.195)
     rng = Random(883)
     with p.place(g=light):
+        for j, (d, a) in enumerate(
+            (
+                (564, 0.034),
+                (416, 0.043),
+                (342, 0.051),
+                (291, 0.066),
+                (216, 0.092),
+                (176, 0.13),
+                (144, 0.18),
+            )
+        ):
+            p.dot(0, 0, d, ("ff6a16", a, True), 3, hd=j in (0, 2, 4))
         p.glow(0, 0, 816, 750, "fc6628", 0, 0.28)
         p.glow(0, 16, 554, 468, "ff631c", 1, 0.43)
         sunbeams = p.group()
@@ -239,7 +251,7 @@ def heart(p):
         p.rotate(80.71, sunbeams, axis, 12, 9.56)
         p.rotate(90.32, sunbeams, axis, -18, 8.23)
         with p.place(g=sunbeams):
-            for j in range(17):
+            for j in range(0, 17, 2):
                 length = rng.uniform(212, 458)
                 a = 216 + j * 6.15 + rng.uniform(-1.7, 1.7)
                 wide = rng.uniform(9, 56)
@@ -248,8 +260,10 @@ def heart(p):
                 mist(p, sx, sy, wide, length * 0.64, ("ff7f3a", 0.07, True), 2, a - 90, hd=bool(j % 3))
                 p.glow(x, y, length, wide * 1.9, "ff5b27", 3, 0.105, a, hd=bool(j % 3 == 1))
         p.glow(0, 0, 278, 280, "ff6718", 3, 0.55)
-        p.dot(0, 0, 122, "fa6821", 5)
-        p.dot(0, -5, 108, "ff7828", 6)
+        p.dot(0, 0, 135, "ff7b29", 5)
+        p.dot(0, -6, 122, "ff9836", 6)
+        p.dot(0, -13, 101, "ffab43", 7)
+        p.dot(0, -22, 81, "ffd363", 7)
         p.glow(-5, -25, 206, 156, "ff892d", 7, 0.28)
         p.glow(6, -8, 126, 149, "ff8534", 8, 0.25)
         p.glow(7, -32, 224, 29, "fff8b6", 9, 0.59)
@@ -280,8 +294,8 @@ def heart(p):
             for j in range(6):
                 u, v = center(rng.uniform(87, 113), a + rng.uniform(-9, 10))
                 streak(p, u, v, u + 5 * direction, v - 11, 2.2, "b0edff", 20, hd=True)
-    for j in range(11):
-        a = 360 * j / 11 + 12
+    for j in range(7):
+        a = 360 * j / 7 + 12
         blow = p.group()
         p.alpha(80, blow, 0)
         p.alpha(86 + j % 4 + (0.45 if j % 2 else 0), blow, 1, 0.42)
@@ -300,7 +314,7 @@ def heart(p):
                     streak(p, *nxt, *side, 1.37, GLINT, 1, hd=True)
                 prev = nxt
         splinter(p, j, a, 42, 122, blow)
-    for j in range(14):
+    for j in range(0, 14, 2):
         u, v = center(124, j * 25.71 + 3.3)
         dust = p.group()
         p.alpha(84, dust, 0)
@@ -316,6 +330,10 @@ def heart(p):
     p.alpha(79.75, release, 0)
     p.alpha(95.6, release, 0.68, 0.395)
     p.alpha(96, release, 0, 1.3)
+    # The same release refracts across the guardian before it leaves.
+    with p.place(z=198, g=light):
+        p.oval(-31, -39, 206, 85, ("ff8239", 0.084, True), 1, 14)
+        p.glow(0, -30, 287, 264, "ff9340", 2, 0.23)
     with p.place(z=57, g=release):
         p.glow(0, 0, 910, 860, "ffbc74", 0, 0.65)
         p.glow(0, 0, 1417, 137, "ffcb88", 1, 0.57)
@@ -331,8 +349,8 @@ def sunset(p):
             79.3,
             101.24,
             PEAK,
-            cx=0,
-            y=121,
+            cx=1,
+            y=144,
             speed=14.2,
             scale=S,
             z=-394,

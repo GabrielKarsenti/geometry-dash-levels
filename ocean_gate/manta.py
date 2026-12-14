@@ -13,7 +13,7 @@ from vectors import bezier
 from .art import Ink, plane
 
 PEAK = 90.32
-S = 0.36191
+S = 0.2878
 DUSK = "313757"
 BLUE = "274562"
 DEEP = "112b49"
@@ -353,16 +353,13 @@ def quilt(p, d):
     for x, y, s, a in [
         (631, 197, 1.0, 41),
         (711, 241, 1.5, 23),
-        (750, 260, 0.9, 27),
         (851, 329, 1.38, 4),
-        (892, 341, 0.84, 9),
         (961, 353, 0.67, -17),
-        (1011, 335, 0.52, -21),
     ]:
         wave(d, x, y, s, a, 20, hd=True)
     # Wind-scored lines incised in the lacquer. Keep the pattern under the rim.
     rng = Random(74)
-    for i in range(6):
+    for i in (0, 2, 4):
         x = 550 + 18 * i
         y = 88 + 13 * i
         d.thread(
@@ -373,7 +370,7 @@ def quilt(p, d):
             n=5,
             hd=True,
         )
-    for i in range(19):
+    for i in range(0, 19, 2):
         x = 722 + i * 16 + rng.uniform(-6, 6)
         y = 162 + (0.36 * (x - 722)) + rng.uniform(24, 48)
         if x > 916:
@@ -602,6 +599,14 @@ def animal(p, active=True):
         quilt(p, d)
     with p.place(z=26):
         head(p, d)
+    # Hold the warm edge even on displays where the stock glow falls away.
+    with p.place(z=56):
+        d.round(994, 302, 305, 108, ("ff7826", 0.066, True), 0, 19)
+        d.round(1011, 300, 272, 73, ("ff8f27", 0.081, True), 1, 22, hd=True)
+        d.round(1026, 302, 190, 44, ("ffba6b", 0.111, True), 2, 26, hd=True)
+        d.sweep([(943, 359), (990, 379), (1078, 298), (1144, 253)], [4.1, 1.45], SUN, 3, n=7)
+        d.shine(997, 311, 200, 123, "ff8239", 4, 0.39)
+        d.shine(986, 341, 149, 35, "ffebae", 5, 0.48, 21)
 
 
 def passage(p):
@@ -611,9 +616,9 @@ def passage(p):
         82.15,
         97.74,
         PEAK,
-        cx=0,
-        y=121,
-        speed=-25,
+        cx=9,
+        y=161,
+        speed=-28,
         scale=S,
         z=-263,
         layer=23,

@@ -12,6 +12,7 @@ import json
 import math
 import re
 from collections import Counter, defaultdict
+from itertools import pairwise
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -51,21 +52,29 @@ def aligned(o, parts, emblem=False):
     shift = 150 if any(v[1] == 901 and v.get(28) == 150 for v in parts) else 0
     x, y = o[2] - shift, o[3]
     w, h = shape_size(o)
-    if o[1]==1707 and not emblem:
-        r=13.5*o[32]
-        pieces = [v for v in parts if v[1]==211 and not v.get(103)
-                  and abs(v[2]-x)<.002 and abs(v[3]-y)<.002
-                  and abs(shape_size(v)[0]-2*r)<.002]
-        count=len(pieces)
-        if count not in (3,4):
+    if o[1] == 1707 and not emblem:
+        r = 13.5 * o[32]
+        pieces = [
+            v
+            for v in parts
+            if v[1] == 211
+            and not v.get(103)
+            and abs(v[2] - x) < 0.002
+            and abs(v[3] - y) < 0.002
+            and abs(shape_size(v)[0] - 2 * r) < 0.002
+        ]
+        count = len(pieces)
+        if count not in (3, 4):
             return False
-        h=.829 if count==4 else 1.156
-        angles=sorted(-q.get(6,0)%180 for q in pieces)
+        h = 0.829 if count == 4 else 1.156
+        angles = sorted(-q.get(6, 0) % 180 for q in pieces)
         # Tangent faces are evenly spaced and their corners overlap. This is
         # sufficient to enclose a full radius-r disk at every orientation.
-        return h>=2*math.tan(math.pi/(2*count)) and all(
-            abs(shape_size(v)[1]-r*h)<.002 for v in pieces) and all(
-            abs(b-a-180/count)<.002 for a,b in zip(angles,angles[1:]))
+        return (
+            h >= 2 * math.tan(math.pi / (2 * count))
+            and all(abs(shape_size(v)[1] - r * h) < 0.002 for v in pieces)
+            and all(abs(b - a - 180 / count) < 0.002 for a, b in pairwise(angles))
+        )
     for v in parts:
         if v.get(103) or v.get(36) or abs(v[2] - x) > 0.002 or abs(v[3] - y) > 0.002:
             continue
@@ -103,9 +112,9 @@ def project_course(p, header, rows):
         v = dict(o)
         assert not v.get(103)
         if v[1] in COLLISION or v[1] in PORTALS:
-            hidden=p.veil if v[1] in PORTALS else p.conceal
+            hidden = p.veil if v[1] in PORTALS else p.conceal
             if v[1] in PORTALS:
-                assert v.pop(96)==1
+                assert v.pop(96) == 1
             assert v.pop(135) == 1 and tags(v)[-1] == hidden
             gs = tags(v)[:-1]
             if gs:
@@ -118,7 +127,7 @@ def project_course(p, header, rows):
     assert len(stripped) == len(old_lines) == 2233
     assert targets(stripped) == targets([decode(line) for line in old_lines])
     p.jaw_checks = verify_flights(stripped, p.prior_flights)
-    baseline = [p.prior_flights.get(j,q) for j,q in enumerate(stripped)]
+    baseline = [p.prior_flights.get(j, q) for j, q in enumerate(stripped)]
     approved_bytes = (old_header + ";" + ";".join(map(row, baseline)) + ";").encode()
     assert sha(approved_bytes) == APPROVED and approved_bytes == unpack(source["k4"].encode()).encode()
     return (old_header + ";" + ";".join(map(row, stripped)) + ";").encode()
@@ -140,7 +149,13 @@ def replay(label, restored):
     old_data = unpack(e["k4"].encode()).encode()
     guard_level = unpack(old_guard).encode()
     assert guard_level.startswith(old_data)
-    guard = guard.replace(old_guard,base64.urlsafe_b64encode(gzip.compress(restored + guard_level[len(old_data):],mtime=0,compresslevel=6)),1)
+    guard = guard.replace(
+        old_guard,
+        base64.urlsafe_b64encode(
+            gzip.compress(restored + guard_level[len(old_data) :], mtime=0, compresslevel=6)
+        ),
+        1,
+    )
     for suffix, data in [
         (".gmd", physical),
         ("Check.gmd", guard),
@@ -185,12 +200,12 @@ def inspect(label, simulate=False):
     channels, pulses = set(), []
     movers = defaultdict(list)
     wires = {s.channel for s in p.sockets.values()}
-    spawners = {o[51] for o in before if o[1]==3604}
-    assert len(wires)==99
-    assert {o[51] for o in after if o[1]==1006 and o[51] in wires}==wires
-    assert sum(o[1]==1006 and o[51] in wires for o in after)==len(wires)
-    sockets = {(s.move,s.channel) for s in p.sockets.values()}
-    for index,o in enumerate(after,p.start_rows):
+    spawners = {o[51] for o in before if o[1] == 3604}
+    assert len(wires) == 99
+    assert {o[51] for o in after if o[1] == 1006 and o[51] in wires} == wires
+    assert sum(o[1] == 1006 and o[51] in wires for o in after) == len(wires)
+    sockets = {(s.move, s.channel) for s in p.sockets.values()}
+    for index, o in enumerate(after, p.start_rows):
         v = o[1]
         assert len(tags(o)) == len(set(tags(o))) <= 10 and all(0 < g <= p.ng for g in tags(o))
         if v in ART:
@@ -202,17 +217,17 @@ def inspect(label, simulate=False):
         else:
             assert o[36] and o[2] >= 1
             if index in p.responses:
-                m=p.responses[index]
-                source=before[m]
-                assert v==1006 and source[1]==901 and (m,o[51]) in sockets
-                assert o[2]==source[2] and not o.get(52)
+                m = p.responses[index]
+                source = before[m]
+                assert v == 1006 and source[1] == 901 and (m, o[51]) in sockets
+                assert o[2] == source[2] and not o.get(52)
                 if source.get(62):
-                    assert o[62]==1 and o[57]==source[57] and not o.get(11)
-                    assert len(tags(o))==1 and tags(o)[0] in spawners
+                    assert o[62] == 1 and o[57] == source[57] and not o.get(11)
+                    assert len(tags(o)) == 1 and tags(o)[0] in spawners
                 else:
-                    assert o[11]==source[11]==1 and not o.get(62) and not tags(o)
-                    for k in (3,128,129):
-                        assert o[k]==source[k]
+                    assert o[11] == source[11] == 1 and not o.get(62) and not tags(o)
+                    for k in (3, 128, 129):
+                        assert o[k] == source[k]
             else:
                 assert not o.get(11) and not o.get(62)
             if v == 1913:
@@ -245,25 +260,51 @@ def inspect(label, simulate=False):
         assert any(q[1] in ART and not q.get(103) for q in parts)
         assert all(needed.issubset(tags(q)) for q in parts if q[1] in ART)
         if o[1] in COLLISION:
-            assert aligned(o,parts,k in p.flowers), (k,o)
-    assert len(movers[p.veil])==1
-    veil=movers[p.veil][0]
-    assert veil[1]==1007 and veil[2]==1 and veil[35]==0
-    assert set(p.thresholds)=={k for k,o in enumerate(before) if o[1] in PORTALS}
-    assert len(p.thresholds)==52
-    for k,(lo,hi,at,i) in p.thresholds.items():
-        q=before[k]
-        assert i==q[1] and tags(q)==(p.veil,)
-        assert p.orb_bindings[k]==(lo,hi)
-        assert abs(at-p.entries[i,q[2]]) < .0001
+            assert aligned(o, parts, k in p.flowers), (k, o)
+    assert len(movers[p.veil]) == 1
+    veil = movers[p.veil][0]
+    assert veil[1] == 1007 and veil[2] == 1 and veil[35] == 0
+    assert set(p.thresholds) == {k for k, o in enumerate(before) if o[1] in PORTALS}
+    assert len(p.thresholds) == 52
+    for k, (lo, hi, at, i) in p.thresholds.items():
+        q = before[k]
+        assert i == q[1] and tags(q) == (p.veil,)
+        assert p.orb_bindings[k] == (lo, hi)
+        assert abs(at - p.entries[i, q[2]]) < 0.0001
         # The gilt outer aperture and the color wall both follow this actual
         # portal's nonuniform scale in either detail mode.
-        parts=[o for o in rows[lo:hi] if o[1]==3621 and not o.get(103)
-            and abs(o[2]-q[2]) < .001 and abs(o[3]-q[3]) < .001]
-        for dw,dh in [(0,0),(4.65,6)]:
-            assert any(abs(shape_size(o)[0]-(37.90*q.get(128,1)-dw)) < .002
-                and abs(shape_size(o)[1]-(90*q.get(129,1)-dh)) < .002 for o in parts), (k,q)
-        assert len([o for o in rows[lo:hi] if o[1]==901])==4
+        parts = [
+            o
+            for o in rows[lo:hi]
+            if o[1] == 3621 and not o.get(103) and abs(o[2] - q[2]) < 0.001 and abs(o[3] - q[3]) < 0.001
+        ]
+        for dw, dh in [(0, 0), (4.65, 6)]:
+            assert any(
+                abs(shape_size(o)[0] - (37.90 * q.get(128, 1) - dw)) < 0.002
+                and abs(shape_size(o)[1] - (90 * q.get(129, 1) - dh)) < 0.002
+                for o in parts
+            ), (k, q)
+        tm, approach, halo, wake, axis, life = p.ripples[k]
+        assert tm == at and 0.3 < life <= 0.94
+        assert Counter(r[1] for r in rows[lo:hi] if r.get(36)) == {901: 5, 1007: 9, 2067: 1}
+        for g in (approach, halo, wake):
+            effects = [o for o in movers[g] if o[1] == 1007]
+            assert len(effects) == 3 and effects[0][35] == effects[-1][35] == 0
+            assert effects[1][35] >= 0.90
+            assert effects[0][2] < effects[1][2] < q[2] and effects[2][2] > effects[1][2]
+            assert any(g in tags(r) and not r.get(103) for r in rows[lo:hi])
+        (pulse,) = [r for r in movers[halo] if r[1] == 2067]
+        assert pulse[71] == axis and pulse[150] == pulse[151] == 1.58
+        (origin,) = [r for r in rows[lo:hi] if axis in tags(r)]
+        assert origin[2] == q[2] and origin[3] == q[3]
+        (drift,) = [r for r in movers[wake] if r[1] == 901]
+        assert drift[28] < 0 and abs(X.beat(drift[2]) - (tm + 0.006)) < 0.0001
+    assert set(p.speed_wakes) == {j for j, o in enumerate(before) if o[1] in SPEED}
+    for lo, hi, at, g, upper, lower in p.speed_wakes.values():
+        assert Counter(r[1] for r in rows[lo:hi] if r.get(36)) == {901: 2, 1007: 3}
+        assert [a[35] for a in movers[g]] == [0, 0.78, 0]
+        assert all(len(movers[v]) == 1 and movers[v][0][28] < 0 for v in (upper, lower))
+        assert movers[upper][0][29] == -movers[lower][0][29]
     details = {}
     for setting, low in (("full", False), ("low", True)):
         active = [q for q in rows if not (low and q.get(103))]
@@ -289,7 +330,7 @@ def inspect(label, simulate=False):
         "approved_projection": APPROVED,
         "revised_projection": sha(restored),
         "flight_approaches": p.jaw_checks,
-        "gate_types":dict(p.gate_types),
+        "gate_types": dict(p.gate_types),
         "door_leaves": len(p.sockets),
         "contact_lights": len(p.responses),
         "approved_rows": p.start_rows,
@@ -301,14 +342,16 @@ def inspect(label, simulate=False):
         "bpm": 60 / T,
         "collider_skins": len(p.skin_bindings),
         "interactive_fittings": len(p.orb_bindings),
-        "coral": sum(o[1]==1707 for o in before)-len(p.flowers),
+        "coral": sum(o[1] == 1707 for o in before) - len(p.flowers),
         "sun_flowers": len(p.flowers),
-        "eighth_note_accents":dict(Counter(k for _,k,_ in p.accents)),
+        "eighth_note_accents": dict(Counter(k for _, k, _ in p.accents)),
         "jump_cues": sum(o[1] in (3624, 3628) and o.get(20) == 3 for o in before),
         "orbs": sum(o[1] in ORBS and o[1] != 3027 for o in before),
         "code_orbs": sum(o[1] == 3027 for o in before),
         "portals": sum(o[1] in PORTALS for o in before),
-        "portal_emblems":dict(Counter(o[1] for o in before if o[1] in PORTALS)),
+        "portal_ripples": len(p.ripples),
+        "speed_wakes": len(p.speed_wakes),
+        "portal_emblems": dict(Counter(o[1] for o in before if o[1] in PORTALS)),
         "speeds": sum(o[1] in SPEED for o in before),
         "modes": details,
         "color_channels": len(p.ch),

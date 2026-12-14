@@ -1,93 +1,156 @@
-"""A single porcelain aperture for each physical portal.
+"""Enamel mode signs in gilt apertures, drawn over the original sensors.
 
-The exact native rectangles remain in the original row positions. The
-rings are painted independently, including the recessed mode emblem.
-The two flanges slide away from the glyph on entry.
+A little crown rises. The thin lip catches light. A clear ripple dilates
+at the first contact and pulled light then leaves to the back of the shot.
+No screen tint or new interaction is used for the portal effects.
 """
+
+from canvas import mix
 from layout import X
 from render_plan import PORTALS
 from vectors import gem
-from .atelier import simulation, streak
-from .regalia import filigree
 
-MIDNIGHT = "060d22"
-BRONZE = "8c4835"
-HONEY = "ffc578"
-IVORY = "fff1c6"
+from .atelier import lens, pivot, simulation, streak
+from .sigils import glyph
+
+NIGHT = "040c21"
+BRONZE = "813f2a"
+HONEY = "ffbd62"
+IVORY = "fff0b7"
 
 
 def entrances(p):
-    p.entries={}
-    m,_,_ = simulation()
-    for beat,_,event,_ in m.portal:
+    p.entries = {}
+    m, _, _ = simulation()
+    for beat, _, event, _ in m.portal:
         assert event.i in PORTALS
-        key=(event.i,round(event.x,3))
+        key = (event.i, round(event.x, 3))
         assert key not in p.entries
-        p.entries[key]=float(beat)
-    p.thresholds={}
-    assert len(p.entries)==52
+        p.entries[key] = float(beat)
+    p.thresholds = {}
+    p.ripples = {}
+    p.speed_wakes = {}
+    assert len(p.entries) == 52
 
 
-def carved(p,s,h,c,move):
-    # The luminous comb is bolted to the outside face. It travels with
-    # the brass cap, briefly letting the light out as the icon passes.
-    a=90*s
-    with p.place(0,s*(h-3.2),g=move):
-        gem(p,0,0,17.5,16.2,"160f22",1)
-        gem(p,0,0,14.8,14.1,BRONZE,2)
-        gem(p,0,0.35*s,13,11,HONEY,3)
-        gem(p,0,-s,9,8.7,MIDNIGHT,4)
-        gem(p,0,-s,5.1,5.8,c,5)
-        for n in (-1,1):
-            p.oval(n*6,-s*2.55,7.5,2.69,IVORY,6,s*n*41,hd=True)
-            p.oval(n*6.7,-s*3.54,7.3,1.43,BRONZE,7,s*n*41,hd=True)
-        p.oval(0,-s*0.46,1.8,3.1,IVORY,8,a,hd=True)
+def crown(p, h, s, c, group):
+    with p.place(0, s * (h - 1.75), g=group, z=13):
+        # A half-open lotus set into the two gilded ends.
+        p.oval(0, 0, 24, 8.5, NIGHT)
+        for t in (-1, 1):
+            x = t * 6.55
+            p.oval(x, -0.32 * s, 10.5, 5.58, BRONZE, 1, -s * t * 17)
+            p.oval(x, 0, 10.0, 4.19, HONEY, 2, -s * t * 17)
+            p.oval(x, 0.56 * s, 7.6, 1.08, IVORY, 3, -s * t * 16, hd=True)
+        gem(p, 0, 1.55 * s, 13, 13.6, HONEY, 3)
+        gem(p, 0, 1.75 * s, 9.6, 9.9, "693323", 4)
+        gem(p, 0, 1.9 * s, 6.1, 6.3, c, 5)
+        p.oval(-0.55, 2.65 * s, 1.85, 2.67, IVORY, 6, -s * 32, hd=True)
 
 
-def aperture(p,idx,i,x,h,width):
-    c=PORTALS[i]
-    w=18.95*width
-    at=p.entries[i,round(x,3)]
-    b=X.beat(x)
-    start=len(p.ob)
-    assert 0.025<b-at<.23
-    # Keep the first silhouette & actual chromatic aperture concentric.
-    # Native height can be 1.90; thickness stays consistent, independent
-    # of the stretching of the casing.  No vanilla image in front of it.
-    p.glow(0,0,102,2.9*h,c,0,.47,hd=True)
-    p.oval(0,0,2*w+5,2*h+5,MIDNIGHT,1)
-    p.oval(0,0,2*w+2.2,2*h+2.4,BRONZE,2,hd=True)
-    p.oval(0,0,2*w,2*h,HONEY,3)
-    p.oval(0,0,2*w-2.75,2*h-3,MIDNIGHT,4)
-    p.oval(0,0,2*w-4.65,2*h-6.0,c,5)
-    p.oval(0,0,2*w-11.3,2*h-15,"0e132c",6)
-    p.oval(0,0,2*w-13.65,2*h-22,"202449",7,hd=True)
-    p.oval(0,0,2*w-15.2,2*h-25,MIDNIGHT,8)
-    # The shaded right bevel and bright left lip suggest depth without
-    # the off-axis second rim that was visible in the first build.
-    for s in (-1,1):
-        p.oval(s*(w-4.34),0,1.35,.77*h,"fff8dc" if s<0 else ("ffffff",.55),10)
-        p.oval(s*(w-.37),0,1.45,.86*h,"fff1be",11,hd=True)
-        p.oval(s*(w-.15),0,5.4,12.5,MIDNIGHT,12)
-        gem(p,s*(w-.15),0,4.1,10.8,HONEY,13)
-        p.oval(s*(w-.15),0,2.3,3.5,c,14,hd=True)
-        if h>58 or 80<b<96:
-            with p.place(z=7,hd=True):
-                filigree(p,w,h,s)
-        pin=p.group()
-        p.move(at-.04,pin,0,6.45*s,.32,ease=3)
-        p.move(at+.33,pin,0,-6.45*s,.63,ease=1)
-        with p.place(z=13):
-            carved(p,s,h,c,pin)
-        a=h*.68
-        q=h*.29
-        streak(p,0,s*a,0,s*q,.64,HONEY,11,hd=True)
-        # A cut into the glass resembling a folded wave.
-        for d in (-1,1):
-            p.oval(d*3.6,s*h*.523,1.62,h*.256,("ffc578",.71),12,-s*d*16,hd=True)
-        p.glow(0,s*h*.52,32,.91*h,c,13,.38,hd=True)
+def wash(p, idx, i, c, at, w, h):
+    # Follow the measured entry edge, not the middle of the tall portal.
+    # Shorten paired exits so their trails do not obscure the next glyph.
+    distance = min((t - at for t in p.entries.values() if t > at + 0.003), default=4)
+    life = min(0.94, 0.30 + distance * 0.53)
+    cold = mix(c, "ffefbd", 0.42)
+    breath = p.group()
+    chase = p.group()
+    trail = p.group()
+    origin = pivot(p)
+    p.alpha(max(0.012, at - 9.25), breath, 0)
+    p.alpha(at - 0.78, breath, 0.91, 0.69)
+    p.alpha(at + 0.04, breath, 0, 0.45)
+    p.alpha(max(0.012, at - 9.25), chase, 0)
+    p.alpha(at - 0.08, chase, 0.93, 0.1)
+    p.alpha(at + 0.05, chase, 0, 0.81 * life)
+    p.scale(at - 0.01, chase, origin, 1.58, 0.94 * life, ease=3)
+    p.alpha(max(0.012, at - 9.25), trail, 0)
+    p.alpha(at - 0.02, trail, 1, 0.098)
+    p.alpha(at + 0.1, trail, 0, life * 0.80)
+    p.move(
+        at + 0.006, trail, -40 if i in (99, 101) else -61, 6 if i in (745, 1331) else 0, life, ease=3
+    )
+    with p.place(z=-18, g=breath):
+        p.glow(0, 0, 7.4 * w, 3.63 * h, c, 0, 0.44)
+        for s in (-1, 1):
+            p.oval(s * 0.95 * w, 0, w * 0.62, h * 1.71, (c, 0.18, True), 1, hd=True)
+            p.glow(s * 0.98 * w, 0, 43, 2.67 * h, c, 2, 0.74, hd=True)
+    with p.place(z=-14, g=chase):
+        # A luminous pressure wave. Its transparent field remains below
+        # the color rim, player, mode pin and the approach to the next orb.
+        lens(p, 0, 0, 2.18 * w, 2.11 * h, (c, 0.34, True), 1)
+        p.glow(0, 0, 4.75 * w, 2.5 * h, cold, 2, 0.46, hd=True)
+        for s in (-1, 1):
+            p.oval(w * s, 0, 2.68, 0.87 * h, (cold, 0.94, True), 2)
+            p.oval(0.8 * w * s, 0.62 * h * s, 2.68, 0.34 * h, (cold, 0.7, True), 2, -7, hd=True)
+    with p.place(z=-13, g=trail):
+        for s in (-1, 1):
+            if i in (286, 287):
+                # The two streaks separate on entry to dual, converge on exit.
+                a, b = (0.42, 0.09) if i == 286 else (0.08, 0.40)
+                streak(p, 4, s * a * h, -46, s * b * h, 2.95, IVORY, 0)
+            elif i in (47, 1331, 111):
+                p.oval(-12, s * h * 0.64, 3.32, 13, cold, 0, -s * 28)
+            else:
+                streak(p, 6, s * 0.27 * h, -43, s * 0.25 * h, 2.58, cold, 0)
+            gem(p, -20 - 5 * s, s * h * 0.68, 2.87, 5.27, IVORY, 1, hd=True)
+            p.dot(-35, s * h * 0.43, 2.46, cold, 1, hd=True)
+            p.glow(-14, s * h * 0.45, 54, 26, c, 0, 0.59, hd=True)
+        streak(p, 10, 0, -63, 0, 3.91, ("ffefaf", 0.72, True), 1, hd=True)
+    p.ripples[idx] = (at, breath, chase, trail, origin, life)
+
+
+def aperture(p, idx, i, x, h, width):
+    c = PORTALS[i]
+    w = 18.95 * width
+    at = p.entries[i, round(x, 3)]
+    start = len(p.ob)
+    assert 0.025 < X.beat(x) - at < 0.23
+    wash(p, idx, i, c, at, w, h)
+    p.oval(0, 0, 2 * w + 3.3, 2 * h + 3.4, NIGHT, 1)
+    p.oval(0, 0, 2 * w, 2 * h, HONEY, 2)
+    p.oval(0, 0, 2 * w - 2.75, 2 * h - 3.14, "171027", 3)
+    p.oval(0, 0, 2 * w - 4.65, 2 * h - 6, c, 4)
+    p.oval(0, 0, 2 * w - 10.13, 2 * h - 13.3, mix(c, NIGHT, 0.76), 5, hd=True)
+    p.oval(0, 0, 2 * w - 11.9, 2 * h - 16.4, NIGHT, 6)
+    for s in (-1, 1):
+        p.oval(s * (w - 3.75), 0, 1.48, 0.78 * h, IVORY if s < 0 else ("fff6e1", 0.58), 8, hd=True)
+        p.oval(s * (w - 0.44), 0, 1.22, 0.71 * h, "ffdaa0", 10, hd=True)
+        pin = p.group()
+        p.move(at - 0.217, pin, 0, 5.65 * s, 0.34, ease=3)
+        p.move(at + 0.23, pin, 0, -5.65 * s, 0.52, ease=1)
+        crown(p, h, s, c, pin)
     with p.place(z=23):
-        from .sigils import glyph
-        glyph(p,i,c)
-    p.thresholds[idx]=(start,len(p.ob),at,i)
+        glyph(p, i, c)
+    p.thresholds[idx] = (start, len(p.ob), at, i)
 
+
+def slipstream(p, idx, i, b, hue, n, h):
+    """Speed gates shed two ribbons of foam. Slower currents flow inward."""
+    at = round(b)
+    assert 0 < b - at < 0.30
+    first = len(p.ob)
+    swell = p.group()
+    p.alpha(at - 7.5, swell, 0)
+    p.alpha(at - 0.41, swell, 0.78, 0.38)
+    p.alpha(at + 0.08, swell, 0, 0.77)
+    p.glow(0, 0, 118, 4.3 * h, hue, 0, 0.56, g=swell)
+    trails = []
+    for s in (-1, 1):
+        g = p.group()
+        trails.append(g)
+        # Native chevrons stay visible even at the strongest accent.
+        gem(p, 0, s * h, 19 + n * 4, 2.13, "d99443", 1)
+        gem(p, 0, s * (h + 1), 5.7, 5.9, "ffd584", 2)
+        dx = -(28 + 8 * n)
+        dy = s * (9 + 3 * n)
+        if i == 200:
+            dy = -s * 15
+        p.move(at - 0.025, g, dx, dy, 0.78, ease=3)
+        with p.place(0, h * s, z=1, g=[g, swell]):
+            streak(p, 14, 0, -33 - 4 * n, -3 * s, 2.82, p.lights["foam"], 0)
+            p.glow(-14, 0, 88, 20, hue, 0, 0.66, hd=True)
+            streak(p, 0, 5 * s, -24, 3 * s, 1.18, IVORY, 1, hd=True)
+            p.dot(-34, 5.37 * s, 2.83, IVORY, 1, hd=True)
+    p.speed_wakes[idx] = (first, len(p.ob), at, swell, *trails)
