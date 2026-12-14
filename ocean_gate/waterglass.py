@@ -202,7 +202,7 @@ def pollen(p):
                     p.alpha(at, flash, 0.95, 0.31)
                     p.alpha(at + 0.34, flash, 0.22, 0.92)
                 with p.place(g=[motion, flash]):
-                    for q in range(36):
+                    for q in range(17):
                         u = (rng.random() - 0.5) * 759
                         v = (rng.random() - 0.5) * 339 - 63
                         m = rng.uniform(0.76, 2.3)

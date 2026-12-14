@@ -16,7 +16,7 @@ from .manta import stroke
 from .motifs import GILT, GLINT, HONEY, INK, WOOD, braid, lantern, mon, paper, smallgate, tassel
 
 
-def inscription(p, x, y, s, z=0):
+def inscription(p, x, y, s, z=0, *, letters=None):
     """Hand-lettered small capitals in a single cut, tapered serif."""
     light = "ffedc4"
     gold = "ffb653"
@@ -40,7 +40,7 @@ def inscription(p, x, y, s, z=0):
                 p.oval(xx, 10, 2.52, 11.25, light, 1)
 
         for c, dx in zip("OCEANGATE", [-99, -77, -56, -36, -15, 17, 39, 59, 79], strict=True):
-            with p.place(dx, 0):
+            with p.place(dx, 0, g=next(letters) if letters is not None else None):
                 if c == "O":
                     loop(0, 360)
                 if c == "C" or c == "G":
@@ -216,7 +216,7 @@ def sea(p, x, y, *, late=False):
     edge = "ffb678" if late else "53bad7"
     spark = "ffe59a" if late else "e69d50"
     with p.place(x, y, z=0):
-        p.rect(0, -100, 1572, 200, wave, 0)
+        p.rect(0, -174, 1572, 348, wave, 0)
         mist(p, 0, -47, 1571, -94, p.lights["horizon"], 1)
         p.glow(0, -17, 222, 145, "ff803a", 3, 0.78 if late else 0.49)
         p.glow(0, -3, 132, 33, "ffa436", 4, 0.6)
@@ -312,7 +312,7 @@ def island(p, x, y, s, z=0, *, left=True, seed=0, lit=False):
 def greatbay(p, late=False):
     prefix = "sunset" if late else "inlet"
     begin, end, beat = (168.42, 190, 185.06) if late else (0.012, 12.3, 0.4)
-    x, y = (209, 102) if late else (183, 84)
+    x, y = (209, 102) if late else (140, 82)
     with plane(
         p,
         prefix + " | mountains",
@@ -426,8 +426,8 @@ def greatbay(p, late=False):
             p.move(184.8, g, 0, -49.7, 3.2, ease=1)
         else:
             p.move(0.1, g, 0, -7.3, 6.15, ease=1)
-        with p.place(0, 10 if late else 66, z=10, g=g):
-            r = 65 if late else 42
+        with p.place(0, 10 if late else 46, z=10, g=g):
+            r = 65 if late else 33
             p.glow(0, 0, r * 5.9, r * 5.35, "ff972f", 0, 0.92 if late else 0.48)
             p.glow(0, 0, r * 3.87, r * 3.81, "ffbe59", 1, 0.75)
             p.dot(0, 0, r * 2.06, "ffeaac", 2)
@@ -536,10 +536,10 @@ def greatbay(p, late=False):
                     for j in range(8):
                         gem(p, 88 * i, -j * 2.22, 75 - j * 7.61, 1.6, "f98e4d", 2, hd=True)
         else:
-            postgate(p, 0, 0, 2.315, 0, lit=False)
-            seawall(p, 0, 0, 68, False)
+            postgate(p, 0, 0, 1.93, 0, lit=False)
+            seawall(p, 0, 0, 57, False)
             for i in (-1, 1):
-                p.glow(i * 68, 1, 82, 17, "ff9b47", 27, 0.51)
+                p.glow(i * 57, 1, 82, 17, "ff9b47", 27, 0.51)
                 for j in range(8):
                     gem(
                         p,
@@ -575,21 +575,6 @@ def overture(p):
             coral(
                 p, -183 + i * 35, 31 - i * 8, 48 + i * 4, kel, "8a4145", 23, seed=141 + i, n=4, hd=True
             )
-    with plane(
-        p,
-        "inlet | inscription",
-        0.012,
-        3.18,
-        0.04,
-        cx=-12,
-        y=192,
-        speed=10.6,
-        fade=0.89,
-        z=-109,
-        layer=27,
-    ):
-        p.shape(1888, -4, 5, 296, 127, ("030b20", 0.61), 1)
-        inscription(p, 0, 0, 1.012, 2)
     with plane(p, "inlet | dive", 5.9, 17.99, 10.75, cx=66, speed=11.2, fade=2.12, z=-342, layer=17):
         wall(
             p,

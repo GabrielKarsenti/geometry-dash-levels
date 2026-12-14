@@ -37,14 +37,19 @@ def run(name, directory, apply=False):
     if levels != expected or expected.is_symlink():
         raise SystemExit("Unexpected save location. Nothing was written.")
     revise.OUT = directory
-    revise.update(name, PREVIOUS, True)
+    try:
+        revise.update(name, PREVIOUS, True)
+    except (AssertionError, ValueError, KeyError) as exc:
+        raise SystemExit(
+            "The level or save did not match the verified copy. Keep your current level and check the backup before trying again."
+        ) from exc
     proof = read_info(name, "installation")
     print("Ocean gate was updated. Save backup:", proof["backup"])
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("label", choices=["SunsetW10F"])
+    ap.add_argument("label", choices=["SunsetW11B"])
     ap.add_argument("folder", type=Path)
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()

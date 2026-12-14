@@ -324,6 +324,29 @@ def ocean(p):
                         p.glow(x, y, w * 1.9, 13, "fff2a0", 3, 0.68, hd=True)
 
 
+def end_title(p):
+    """The printed title rises out of the last band of sunlight."""
+    from .bay import inscription
+
+    # Once the rider has crossed, bring up one letter at a time. The
+    # lanterns continue to travel on the sea while the title rests.
+    p.credit_letters = []
+    for n, char in enumerate("OCEANGATE"):
+        g = p.group(f"voyage | letter {n} {char}")
+        t = 199.20 + 0.276 * n + (0.29 if n >= 5 else 0)
+        p.alpha(179, g, 0)
+        p.move(179, g, 0, -7.5, 0)
+        p.alpha(t, g, 1, 0.84)
+        p.move(t, g, 0, 7.5, 0.94, ease=1)
+        p.credit_letters.append(g)
+    key = p.group("voyage | title")
+    p.alpha(179, key, 0)
+    p.alpha(198.74, key, 1, 1.33)
+    with p.place(0, 114, g=key, layer=47, z=743):
+        p.shape(1888, 0, 14, 461, 113, ("100e27", 0.78), 0)
+        inscription(p, 13, 0, 1.33, z=2, letters=iter(p.credit_letters))
+
+
 def homecoming(p):
     """A single camera track shared by the four sheets and their moving joints."""
     p.alpha(188.31, p.carry[0], 0, 0.28)
@@ -335,14 +358,21 @@ def homecoming(p):
     p.alpha(CUT - 0.07, p.coda, 1, 0.11)
     with p.place(X(START) + CENTER, HORIZON, g=lock):
         match(p)
-        with p.place(z=116, layer=44, g=p.coda):
-            sky(p)
-            sun(p)
-            ocean(p)
         from .waterroad import journey
 
+        # Lift the viewer's gaze as the traveller vanishes. The sun, temple,
+        # sea, lantern and their reflections descend together into the lower
+        # frame, opening up a quiet band of sky for the printed name.
+        tilt = p.group("voyage | last horizon")
+        p.move(195.1, tilt, 0, -35, 4.92, ease=1)
         with p.place(g=p.coda):
-            journey(p)
+            with p.place(g=tilt):
+                with p.place(z=116, layer=44):
+                    sky(p)
+                    sun(p)
+                    ocean(p)
+                journey(p)
+            end_title(p)
     p.trigger(CUT, 33, {}, 2)
     p.trigger(CUT, 1612, {}, 3)
     # A single neutral finish point in open air. Stop before the next full

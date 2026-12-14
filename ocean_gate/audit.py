@@ -176,7 +176,7 @@ def inspect(label, simulate=False):
     coda = verify_cut(p, rows)
     assert all(math.isfinite(v) for o in rows for k, v in o.items() if k != 57)
     assert not any(o[1] in (31, 1933) for o in rows)
-    assert {o[1] for o in after} == ART | VISUAL | LIGHT | {1913, 33, 1612, 3600, 2904, 2905}
+    assert {o[1] for o in after} == ART | VISUAL | LIGHT | {1913, 1916, 33, 1612, 3600, 2904, 2905}
     # Only the second scroll can receive two additional display transforms.
     # Check every member, including the approved O and X strokes, is decorative.
     banner = p.labels["Daybreak memory"]
@@ -217,7 +217,7 @@ def inspect(label, simulate=False):
                     well = next(key for key, val in p.sockets.items() if val.move == m)
                     assert p.sockets[well].kind in ("key", "touch")
                     assert v == 1007 and o[51] == p.seats[well].paint
-                    assert o[35] == 0.225 and abs(o[10] - source[10] * 1.34) < 0.0002
+                    assert o[35] == 0.875 and abs(o[10] - source[10] * 1.34) < 0.0002
                     assert set(o) <= {1, 2, 3, 10, 11, 20, 35, 36, 51, 57, 62, 128, 129}
                     assert all(o[51] not in tags(q) for q in before)
                 assert o[2] == source[2] and not o.get(52)
@@ -236,7 +236,10 @@ def inspect(label, simulate=False):
             if v in (33, 1612, 3600):
                 assert index >= p.cut_index
                 continue
-            if v == 1913:
+            if v == 1916:
+                assert index < p.cut_index and o[28] == 0 and o[155] == 1 and not tags(o)
+                assert set(o) == {1, 2, 3, 10, 20, 28, 29, 30, 36, 85, 155}
+            elif v == 1913:
                 assert set(o) <= {1, 2, 3, 10, 20, 30, 36, 85, 371}
             elif v in VISUAL:
                 assert p.original_groups < o[51] <= p.ng or o[51] == banner
@@ -268,6 +271,10 @@ def inspect(label, simulate=False):
         o = before[k]
         needed = set(p.companions(o))
         parts = rows[lo:hi]
+        if k in p.guards or k in p.falls:
+            assert lo == hi and o[1] == (216 if k in p.guards else 1707)
+            assert o[135] == 1 and p.conceal in tags(o)
+            continue
         assert any(q[1] in ART and not q.get(103) for q in parts)
         assert all(needed.issubset(tags(q)) for q in parts if q[1] in ART)
         if o[1] == 1707:
@@ -368,7 +375,9 @@ def inspect(label, simulate=False):
         "cache_sha256": CACHE_SHA,
         "song_offset": 22.5,
         "bpm": 60 / T,
-        "collider_skins": len(p.skin_bindings),
+        "physical_surfaces": len(p.skin_bindings),
+        "collider_skins": sum(lo < hi for lo, hi in p.skin_bindings.values()),
+        "outer_falls": len(p.falls) + len(p.guards),
         "interactive_fittings": len(p.orb_bindings),
         "coral": len(p.temper),
         "sun_flowers": 0,
@@ -391,7 +400,7 @@ def inspect(label, simulate=False):
         "color_channels": len(p.ch),
         "lighting_stops": len(STOPS),
         "appended_visual_triggers": dict(
-            Counter(o[1] for o in after if o[1] in VISUAL | LIGHT | {1913})
+            Counter(o[1] for o in after if o[1] in VISUAL | LIGHT | {1913, 1916})
         ),
         "max_pulse_roundtrip_ms": max(abs(round(t * 2) / 2 - t) for t in pulses) * T * 1000,
         "game_opened_for_test": False,

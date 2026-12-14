@@ -80,7 +80,9 @@ def update(label, previous, write):
     assert token == check["level_sha256"] and item["k2"] == TITLE and token != receipt["raw"]
     assert (
         check["portals"] == 52
-        and check["collider_skins"] + check["physical_edits"]["panels_removed"] == 1044
+        and check["physical_surfaces"] + check["physical_edits"]["panels_removed"] == 1044
+        and check["collider_skins"] + check["outer_falls"] == check["physical_surfaces"]
+        and check["outer_falls"] == 164
     )
     if write:
         # Two art builds can have a common gameplay ancestor. Compare
@@ -108,7 +110,18 @@ def update(label, previous, write):
     prior = (backup / levels.name).read_bytes()
     manager = (backup / saves[0].name).read_bytes()
     xml = valid(prior)
-    new, k, rows = splice(xml, receipt["raw"], item)
+    allowed = receipt["raw"]
+    if write:
+        (target,) = [q for q in records(xml)[0] if q["k2"] == TITLE]
+        raw = digest(target)
+        if raw == token:
+            raise SystemExit("This build of Ocean gate is already installed. No changes were made.")
+        alt = parity["optional_preview"]
+        if raw == alt["raw"]:
+            assert alt["name"] == "SunsetW10F" and alt["identical_physics"]
+            previous = alt["name"]
+            allowed = alt["raw"]
+    new, k, rows = splice(xml, allowed, item)
     encoded = encode(new)
     assert valid(encoded) == new and digest(rows[k]) == token
     print("Checked", len(rows), "levels, target position", k, "backup", backup, flush=True)

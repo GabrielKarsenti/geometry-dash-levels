@@ -62,7 +62,7 @@ def sweep():
         obj = next(wheels)
         radius = 13.5 * q[32]
         x = q[2]
-        side = 2.2 * radius + 37
+        side = 3.56 * radius + 37
         track = next((m.relx[g] for g in tags(q) if g in m.relx), m.x)
         s = slice(*np.searchsorted(track, (x - side, x + side)))
         xx = track[s] - x

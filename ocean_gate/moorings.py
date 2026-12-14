@@ -37,7 +37,7 @@ def react(p, gate):
     """
     m = p.builtins[gate.move]
     group = p.group(f"well | wet leaf {gate.row}")
-    props = {20: 79, 36: 1, 51: group, 35: 0.225, 10: m[10] * 1.34}
+    props = {20: 79, 36: 1, 51: group, 35: 0.875, 10: m[10] * 1.34}
     if m.get(62):
         props.update({62: 1, 57: m[57]})
     else:

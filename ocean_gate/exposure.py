@@ -67,18 +67,17 @@ def waterlight(p):
     initial = STOPS[0]
     ch = [p.locked(name, s) for name, s in zip(LIGHTS, initial[2].split(), strict=True)]
     wash = p.group("light | backlight")
-    dim = p.group("light | blue hour")
+    dim = p.locked("light | blue hour", "020d21", initial[4] * 0.68)
     carrier = p.group("light | carriage")
     p.move(0.02, carrier, 0, 0, 190.25, lock=True)
     p.alpha(0.02, wash, initial[3])
-    p.alpha(0.02, dim, initial[4] * 0.68)
     last = 0
     for at, t, colors, op, opacity in STOPS[1:]:
         assert at - t > last - 0.01
         for channel, col in zip(ch, colors.split(), strict=True):
             p.tint(at - t, channel, col, t)
         p.alpha(at - t, wash, op, t)
-        p.alpha(at - t, dim, opacity * 0.68, t)
+        p.tint(at - t, dim, "020d21", t, op=opacity * 0.68)
         last = at
     with p.place(94, 0, g=carrier, z=-671, layer=9):
         with p.place(g=wash):
@@ -87,6 +86,6 @@ def waterlight(p):
             mist(p, 0, 57, 1064, 447, p.lights["horizon"], 3)
             p.shape(1888, 95, 264, 434, 473, p.lights["ray"], 4)
         # Whole-scene haze stops behind all gameplay, including the lowest rail.
-        p.rect(0, 110, 1120, 804, "020d21", 548, g=dim)
+        p.rect(0, 110, 1120, 804, dim, 548)
         mist(p, -396, 110, 792, 339, ("010c25", 0.23), 551, -90)
         mist(p, 396, 110, 792, 339, ("010c25", 0.23), 551, 90)

@@ -80,7 +80,9 @@ def fade_reel(p, name, group, reel):
     r = reel
     p.reels = getattr(p, "reels", {})
     p.reels[name] = (group, r)
-    p.alpha(r.first - 3, group, 0)
+    # The first cliff is within the opening camera's left third even
+    # before it starts drifting. Suppress it on the first simulation tick.
+    p.alpha(0.002 if name == "inlet | dive" else r.first - 3, group, 0)
     ramp(p, group, r.first, r.full, 0, r.strength)
     ramp(p, group, r.leaving, r.last, r.strength, 0)
 

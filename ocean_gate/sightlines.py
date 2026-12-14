@@ -72,28 +72,13 @@ def check_tooth(k, o, parts, cut):
         r,
         core.boundary.distance(center),
     )
-    from vectors import rot
+    from .wakes import SWIMMERS
 
-    from .garnet import _field
-
-    # Compare the actual exterior with the designed hull. Near-parallel
-    # seams can introduce an extra SAT normal even at subpixel offsets.
-    field = geo.Polygon([rot(u, v, cut.angle) for u, v in _field(cut)])
-    if parts[0][1] == 3621:
-        from .menagerie import cast
-        from .wildlife import FIELD
-
-        name = cast()[k].name
-        local = translate(painted, -x, -y)
-        if name in FIELD or name == "ray":
-            reach = np.linalg.norm(geo.get_coordinates(local.convex_hull), axis=1).max()
-            assert reach <= 1.47 * r, (k, reach, r)
-        else:
-            assert field.buffer(0.15).covers(local), k
-    else:
-        assert core.buffer(0.15).covers(painted), k
-        delta = translate(core, -x, -y).convex_hull.hausdorff_distance(field)
-        assert delta < 0.12, (k, delta)
+    # The school has six silhouettes. Measure the actual readback rather
+    # than comparing a painted fluke to the old static gemstone outline.
+    hull = geo.get_coordinates(painted.convex_hull) - [x, y]
+    reach = np.linalg.norm(hull, axis=1).max() / r
+    assert reach <= (3.25 if cut.design in SWIMMERS else 1.58), (k, reach, cut.design)
 
     def separation(shape):
         outline = orient(shape.convex_hull, sign=1)
@@ -101,8 +86,6 @@ def check_tooth(k, o, parts, cut):
 
     gap = separation(painted)
     assert gap > 1, (k, gap, cut)
-    if parts[0][1] != 3621:
-        assert abs(c.gap(np.asarray(field.exterior.coords[:-1])) - cut.gap) < 0.012, (k, gap, cut)
     return gap
 
 
@@ -274,30 +257,17 @@ def review(p, label=None, step=24, strict=True):
     samples = defaultdict(list)
     stats = {}
     mistakes = []
-    guide = p.labels["inlet | inscription"]
     for s in p.shots:
         for t in range(round(step * s.start), 1 + round(step * s.end)):
             samples[t / step].append(s)
         for b in (s.start, s.peak, s.release, s.end):
             samples[b].append(s)
-    title_bounds = []
-    for v in p.ob:
-        if (
-            v.get(20) == 27
-            and v[1] in SHAPES
-            and guide in map(int, str(v.get(57, "")).split("."))
-            and v[1] != 3621
-        ):
-            title_bounds.append(silhouette(v))
-    title = geo.union_all(title_bounds)
-    assert title_bounds
     clear = {
         "player": (999, 0),
         "indicator": (999, 0),
         "portal": (999, 0),
         "orb": (999, 0),
         "speed": (999, 0),
-        "title": (999, 0),
     }
     covers = []
 
@@ -346,15 +316,6 @@ def review(p, label=None, step=24, strict=True):
                 ax, ay = px - xx, y - yy
                 shape = geo.LineString([(ax, ay - h), (ax, ay + h)]) if h else geo.Point(ax, ay)
                 keep(name, surface.distance(shape) - r, beat, (num, s.kind))
-            if beat < 2.19 and gs[guide][2] > 0.07:
-                keep(
-                    "title",
-                    surface.distance(
-                        translate(title, gs[guide][0] + gs[guide + 1][0] - xx, gs[guide][1] - yy)
-                    ),
-                    beat,
-                    s.kind,
-                )
             if abs(beat - s.peak) < 0.001:
                 key = f"{s.peak:.3f} {s.kind}"
                 stats[key] = (

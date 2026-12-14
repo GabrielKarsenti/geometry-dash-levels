@@ -90,11 +90,14 @@ def carvings(p):
     assert len(p.inhabitants) == 413 and len(p.forests) == 227
     assert set(p.forests) == {j for j, q in enumerate(p.ob[: p.start_rows]) if q[1] == 216}
     assert set(p.armaments) == set(VOLLEYS)
-    assert all(p.inhabitants[j] in {"ray", "lion", "squid", "dart", "moray"} for j in VOLLEYS)
+    assert all(p.inhabitants[j] == p.volley[j].kind for j in VOLLEYS)
     details = 0
     low = 0
     for k in p.forests:
         a, b = p.skin_bindings[k]
+        if k in p.guards:
+            assert a == b and p.forests[k] == "fall"
+            continue
         base = p.ob[a]
         assert base[1] == 3628 and not base.get(103)
         shape = silhouette(base).buffer(0.064)
@@ -115,9 +118,10 @@ def carvings(p):
 
 
 def inspect(p):
-    from .breath import inspect as dragon
     from .cadence import fin_check
     from .cadence import inspect as cadence
+    from .channelcheck import boundaries
+    from .channelcheck import framing as bookends
     from .schoolcheck import inspect as moving_ink
     from .silverside import inspect as shoals
 
@@ -185,7 +189,8 @@ def inspect(p):
         "recovery": fin_check(p),
         "carvings": carvings(p),
         "swimmers": moving_ink(p),
-        "dragon": dragon(p),
+        "falls": boundaries(p),
+        "framing": bookends(p),
         "background_fish": shoals(p),
         "islets": len(p.islets),
         "incised_lock_panels": len(p.panels),

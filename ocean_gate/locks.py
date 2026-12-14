@@ -120,7 +120,11 @@ def key(p, channel):
 
 
 def receivers(p):
-    from .moorings import mount
+    from .pylons import mount
+
+    # Beach foundations are already seated in the opening and last approach.
+    assert hasattr(p, "pylons")
+    p.sleeves = {}
 
     p.seats = {}
     p.wet_leaves = {}
@@ -140,7 +144,7 @@ def receivers(p):
             gg = p.group("horizon | twin lintel " + str(j))
             shift = 150
             p.move(176.1, gg, shift, 0, 0.75)
-        with p.place(x - shift, 0, z=-106, layer=38, g=[gg, p.gate_out] if shift else gg):
+        with p.place(x - shift, 0, z=-91, layer=38, g=[gg, p.gate_out] if shift else gg):
             mount(p, j, gate, shift)
             c = gate.channel
             if gate.kind == "code":

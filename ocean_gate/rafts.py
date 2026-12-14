@@ -139,6 +139,50 @@ def corridor(p, w, d, s, b):
     p.panels.append((round(b, 3), row, colnum, a, w))
 
 
+def skiff(p, a, d, s, b, kind, seed, both):
+    """Short enamel insets. The two light strokes meet only at a real edge."""
+    field, lit, gold, heel = GLAZE[kind]
+    d = min(d, 26.5)
+    z = -s * d
+    if both:
+        p.rect(0, z * 0.5, a - 2, d, JET, 1)
+        p.rect(0, z * 0.5, a - 4, d * 0.7, field, 2)
+        gem(p, 0, z * 0.5, a * 0.756, d * 0.51, heel, 3)
+        with p.place(y=z):
+            rim(p, a * 0.89, -s, b, depth=1.82, part=seed, run=False)
+    elif a > 57:
+        # Two long tapered planes and an inlaid border. No repeated
+        # individual scales along a platform.
+        p.shape(3628, 0, z * 0.56, a, 0.88 * z, JET, 1)
+        p.shape(3628, 0, z * 0.50, a * 0.94, 0.79 * z, heel, 2)
+        p.shape(3628, 0, z * 0.44, a * 0.936, 0.70 * z, field, 3)
+        p.rect(0, z * 0.136, a, d * 0.238, field, 3)
+        for k in (-1, 1):
+            streak(p, k * a * 0.462, z * 0.22, k * a * 0.045, z * 0.798, 1.35, gold, 4)
+        if kind in ("koi", "glass", "whale", "dive"):
+            for k in (-1, 1):
+                p.oval(k * a * 0.084, z * 0.405, a * 0.202, d * 0.12, lit, 5, 14 * s * k)
+            gem(p, 0, z * 0.482, d * 0.29, d * 0.45, gold, 6)
+        elif kind in ("furnace", "bay", "ship"):
+            p.rect(0, z * 0.29, a * 0.772, 1.39, gold, 5)
+            gem(p, 0, z * 0.61, a * 0.16, d * 0.325, gold, 5)
+            gem(p, 0, z * 0.61, a * 0.094, d * 0.217, heel, 6)
+        else:
+            # One crest reflected in a smaller gold crest.
+            for k in (-1, 1):
+                p.oval(k * d * 0.284, z * 0.525, d * 0.611, d * 0.49, gold, 5)
+                p.oval(k * d * 0.284, z * 0.54, d * 0.51, d * 0.388, field, 6)
+            p.rect(0, z * 0.595, min(a * 0.6, d * 1.21), d * 0.191, field, 7)
+            gem(p, 0, z * 0.555, min(a * 0.54, d * 1.11), 1.23, gold, 8)
+    else:
+        p.rect(0, z * 0.139, a, d * 0.27, JET, 1)
+        p.rect(0, z * 0.18, a * 0.879, d * 0.223, field, 2)
+        p.shape(3628, 0, z * 0.448, a * 0.855, z * 0.62, JET, 2)
+        p.shape(3628, 0, z * 0.39, a * 0.72, z * 0.472, heel, 3)
+        gem(p, 0, z * 0.352, a * 0.698, 1.71, gold, 5)
+    rim(p, a, s, b, depth=min(2.73, d * 0.17), part=seed, run=False)
+
+
 def raft(p, w, d, s, b, *, both=False, simple=False, ground=False):
     """Fit the face and bevels inside the exact physical slab."""
     kind = biome(b)
@@ -176,8 +220,17 @@ def raft(p, w, d, s, b, *, both=False, simple=False, ground=False):
     if tall and not both and not ground and not simple:
         # A broken tide-line of varying heights, never 2 identical long bars.
         new_d *= (0.81, 0.91, 0.99, 0.83, 0.96)[seed % 5]
+    # One engraved anchor in each longer phrase is enough. Keep
+    # room for the painted backdrop on smaller and neighbouring pieces.
+    detailed = (
+        not simple
+        and a > 78
+        and (b > 80 and b < 93 or seed % 6 == 2 or 15 < b < 21 or 40 > b > 36 or 159 < b < 165)
+    )
     with p.place(center, 0):
-        if both:
+        if not detailed:
+            skiff(p, a, new_d, s, b, kind, seed, both)
+        elif both:
             ferry(p, a, d, s, b, field, lit, gold, heel, seed, True)
             with p.place(y=-s * d):
                 rim(p, a * 0.86, -s, b, part=seed + 1, run=False)

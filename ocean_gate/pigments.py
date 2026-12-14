@@ -25,7 +25,7 @@ def proof(p):
     # Exact coverage inks and bright interactive surfaces are protected.
     # Close colours on interior scales and foam are shared between habitats.
     animals = set()
-    contour = {p.ob[start].get(21) for start, _ in p.skin_bindings.values()}
+    contour = {p.ob[start].get(21) for start, end in p.skin_bindings.values() if start < end}
     count = Counter()
     for q in p.ob[p.start_rows :]:
         if q.get(21) not in lookup:

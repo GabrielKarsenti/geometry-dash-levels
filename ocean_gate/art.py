@@ -53,7 +53,16 @@ def plane(
         wind = p.group()
         p.move(start, wind, -speed * travel, bob, travel)
         group.append(wind)
-    with p.place(X(start) + cx + speed * (peak - start), y, z=z, g=group, layer=layer, s=scale, hd=ld):
+    # Store the dive mural beyond the first frame. Even before the
+    # initial alpha trigger executes there is only one mountain range.
+    offset = 1250 if name == "inlet | dive" else 0
+    if offset:
+        gate = p.group("inlet | first dip")
+        p.move(1.28, gate, -offset, 0, 0.35)
+        group.append(gate)
+    with p.place(
+        X(start) + cx + speed * (peak - start) + offset, y, z=z, g=group, layer=layer, s=scale, hd=ld
+    ):
         before = getattr(p, "depth_span", None)
         p.depth_span = (start, stop)
         try:

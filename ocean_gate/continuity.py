@@ -1,7 +1,8 @@
 """Compare a finished export with the playable W9D branch.
 
 The shared W8D projection is a reference for outside-the-edit comparisons.
-The tolerance audit is direct, comparing the W9D and W10 physical files.
+The tolerance audit compares W9D and this release directly. The W10F
+course is also compared byte for byte with the new projection.
 No live saves are accessed here, even for the installer simulation.
 """
 
@@ -73,7 +74,10 @@ def verify(label):
     assert attacks["endpoint_error_units"] == 0 and not attacks["over_player"]
     assert attacks["release"]["spent_crest"] and not attacks["release"]["release_on_omission"]
     assert all(q["activation"] == "orb" and q["on_omission"] == "intact" for q in attacks["breaks"])
-    assert gates["swimmers"]["close_clearance"] > 1 and gates["swimmers"]["rigs"] >= 370
+    assert gates["swimmers"]["close_clearance"] > 1 and gates["swimmers"]["rigs"] == 16 + 42
+    assert gates["falls"]["total"] == 164
+    assert gates["framing"]["inscription"] == "OCEAN GATE"
+    assert int(rows[1]["k48"]) < int(rows[0]["k48"]) * 0.55
     assert min(gates["music"]["attacks_per_bar"]) >= 1
     assert gates["music"]["end_s"] == attacks["release"]["music_change_s"] == 75
     screening = read_info(label, "sightlines")
@@ -105,12 +109,27 @@ def verify(label):
     assert {
         q for q in original[k].keys() | after[k].keys() if original[k].get(q) != after[k].get(q)
     } == {"k4", "k48"}
+    # The previous, optional preview may have been installed since the
+    # last confirmed save. Validate both paths on the same archived bytes.
+    preview = "SunsetW10F"
+    preview_file = Path("build", preview + ".gmd")
+    prior_item, prior_raw, _, _ = contents(preview_file)
+    preview_art = read_info(preview, "art")
+    assert (
+        prior_raw == preview_art["level_sha256"]
+        and sha(preview_file.read_bytes()) == preview_art["file_sha256"]
+    )
+    for ext in ("Projected.gmd", "Projected.clicks"):
+        assert Path("build", preview + ext).read_bytes() == Path("build", label + ext).read_bytes()
+    alt = splice(current, old["raw"], prior_item)[0]
+    assert splice(alt, prior_raw, rows[1])[0] == result
     old_cov, new_cov = [a["platform_coverage"] for a in art]
     summary = {
         **end,
         "from": PREVIOUS,
         "previous_decorated_sha256": old["raw"],
         "parent": PARENT,
+        "optional_preview": {"name": preview, "raw": prior_raw, "identical_physics": True},
         "projected_comparisons": probe["cases"],
         "timing_side_effects": 0,
         "probes_sha256": probe["data"],

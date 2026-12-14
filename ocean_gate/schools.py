@@ -21,6 +21,14 @@ from .clearwater import sweep
 # In strokes of a beat. Unit = degrees except for the pulsing bell.
 # Three poses before reaching the player and one stroke out of view.
 BANK = {
+    "sail": (4.5, -6, 6.2, -5),
+    "veil": (7, -9, 8.6, -8),
+    "bell": (-9, 4, -5, 6),
+    "raylet": (7, -7, 6.3, -7),
+    "jaw": (4.0, -8.0, 5.0, -7.0),
+    "fin": (5.0, -7.0, 6.0, -8.0),
+    "plunge": (-6, 7.8, -7, 8),
+    "rise": (7, -9, 6, -7),
     "fish": (8.2, -10.5, 7.6, -9),
     "dart": (3, -5, 13, -7),
     "lion": (-7.6, 6.4, -9.5, 12),
@@ -37,6 +45,10 @@ BANK = {
     "dragon": (7.6, -8.2, 4.9, -6),
 }
 FIN = {
+    "sail": (-13.8, 13.2, -10.2, 14),
+    "veil": (12, -15, 13, -12),
+    "bell": (11, -9, 9, -10),
+    "raylet": (-14, 10, -13, 12),
     "foam": (-8, 11, -9, 7),
     "dragonfire": (-10, 13, -10, 11),
     "fish": (-14, 16, -12.6, 14.5),
@@ -90,7 +102,7 @@ def clock(p, i, c):
     # completely paid off before either player can meet any extremity.
     q = p.builtins[i]
     x = next((m.relx[g] for g in tags(m.p.ob[i]) if g in m.relx), m.x)
-    side = 1.79 * c.radius + 24.5
+    side = (3.4 if p.inhabitants[i] in ("sail", "veil", "bell", "raylet") else 1.79) * c.radius + 24.5
     near, far = np.searchsorted(x, [q[2] - side, q[2] + side])
     entry = float(m.b[max(0, near - 1)]) - 0.016
     leave = float(m.b[min(len(x) - 1, far + 1)]) + 0.013
@@ -217,7 +229,13 @@ def animate(p):
                 bind(o, limbs[j])
         # Allocate an angular budget from the tighter avatar clearance.
         # An independent check below recomputes the moving envelope.
-        near = max(0, min(radians(10), (0.36 * c.skin_gap - 1.45) / (1.61 * c.radius)))
+        near = max(
+            0,
+            min(
+                radians(2.7 if name in ("sail", "veil", "bell", "raylet") else 10),
+                (0.36 * c.skin_gap - 1.45) / (1.61 * c.radius),
+            ),
+        )
         # These anchors are part of the trunk. A fin turns around its own
         # socket in local space before the whole animal banks.
         roots = {}

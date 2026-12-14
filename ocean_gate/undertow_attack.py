@@ -289,7 +289,7 @@ def inspect(p):
         lo, hi = p.skin_bindings[j]
         art = p.ob[lo:hi]
         assert all({p.armaments[j], trigger[51]} <= set(tags(ink)) for ink in art)
-        assert p.inhabitants[j] in {"ray", "lion", "squid", "dart", "moray"}
+        assert p.inhabitants[j] == cast.kind
 
         def at(t, q=q):
             vis = world(p, t)[1]

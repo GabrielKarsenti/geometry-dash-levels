@@ -53,9 +53,15 @@ def landings(p):
     spans = joined(edges, 0.002)
     for _, left, right in p.contacts:
         assert any(a <= left - 15 and b >= right + 15 for a, b in spans)
-    for x, y, s, scale in p.route.spines:
-        if s == 1 and y == 0:
-            assert any(a <= x - 15 * scale and b >= x + 15 * scale for a, b in spans)
+    # Spikes that occupy empty water are no longer mounted on
+    # counterfeit landings. Each has either a complete warning outline
+    # or a measured, out-of-path boundary in both modes.
+    for j, name in p.forests.items():
+        a, b = p.skin_bindings[j]
+        if name == "fall":
+            assert a == b and p.guards[j].spare >= 20
+        else:
+            assert b > a and p.ob[a][1] == 3628 and not p.ob[a].get(103)
     for o in p.builtins:
         if o[1] == 35 and o[3] == 0:
             assert any(a <= o[2] - 15 and b >= o[2] + 15 for a, b in spans)

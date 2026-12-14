@@ -71,22 +71,21 @@ def beaches(p):
             b = m.x[hi - 1]
             p.contacts.append((lane, float(a), float(b)))
             coverage.append((float(a) - 16.4, float(b) + 16.4))
-    # Draw ledges beneath explicit pads and grounded spikes, including
-    # hazard groups between stretches with no legal floor contact.
-    for x, y, d, s in p.route.spines:
-        if y == 0 and d == 1:
-            coverage.append((x - 15 * s - 1.5, x + 15 * s + 1.5))
+    # A spine with no landing needs only its own warning. The old
+    # gold platform beneath each isolated spike looked like an invitation
+    # to land directly in the hazard.
     for o in p.builtins:
         if o[1] == 35 and o[3] == 0:
             coverage.append((o[2] - 21, o[2] + 21))
-    coverage.append((-27, 49))
+    coverage.append((-303, 49))
     from .dripstone import weep
     from .lacquer import biome
 
+    p.pylons = []
     p.runways = []
     p.springs = []
     for a, b in joined(coverage, 6):
-        n = ceil((b - a) / 260)
+        n = 1 if a < 0 else ceil((b - a) / 260)
         for j in range(n):
             lo = a + j * (b - a) / n
             hi = a + (j + 1) * (b - a) / n
@@ -102,12 +101,18 @@ def beaches(p):
                 if (
                     4.1 < beat < 182
                     and kind not in {"memory", "glass"}
-                    and hi - lo >= 90
-                    and (not p.springs or x - p.springs[-1][0] > 555)
+                    and hi - lo >= 127
+                    and (not p.springs or x - p.springs[-1][0] > 1030)
                 ):
                     with p.place(hd=True):
                         weep(p, hi - lo, depth, 1, beat, kind)
                     p.springs.append((x, beat, kind))
+                if lo < 0:
+                    from .landing import launch
+
+                    launch(p, lo, hi)
+                    p.runways.append((lo, hi, first, len(p.ob)))
+                    continue
                 raft(
                     p,
                     hi - lo,
@@ -117,4 +122,11 @@ def beaches(p):
                     ground=True,
                     simple=hi - lo < 60 or (n > 1 and j != n // 2),
                 )
+                if 176.05 < beat < 184:
+                    from .pylons import housing
+
+                    # The two floating beaches in the ship channel are part
+                    # of the same red pier as the last open pair of jaws.
+                    with p.place(z=-27, layer=38):
+                        housing(p, -1 - len(p.runways), -6.7, 1, (hi - lo) * 0.64, "shrine", "landing")
                 p.runways.append((lo, hi, first, len(p.ob)))

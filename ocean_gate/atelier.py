@@ -441,7 +441,9 @@ def create():
 
     p = Stage()
     from . import rafts
+    from .landing import framing
 
+    p.section(framing)
     p.section(palette.light)
     p.section(rafts.sun)
     p.section(exposure.waterlight)
@@ -490,9 +492,6 @@ def create():
     from .schools import animate
 
     p.section(animate)
-    from .breath import spring
-
-    p.section(spring)
     from .guardian import challenge
     from .homecoming import homecoming
     from .refraction import waves

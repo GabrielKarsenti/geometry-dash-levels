@@ -4,11 +4,9 @@ from layout import X
 from render_plan import ORBS, PORTALS, SPEED
 from vectors import gem
 
-from . import locks, menagerie, thresholds
+from . import locks, pylons, thresholds, wakes
 from .atelier import GOLD, SUN, blade, shape_size
-from .points import fang, hazard, species
 from .porcelain import face
-from .reefgems import pane as latch
 from .regalia import pearl
 
 BASALT = "071223"
@@ -93,6 +91,7 @@ def cast(p):
     from .undertow_attack import armaments
 
     armaments(p)
+    wakes.setup(p)
     moves = {o[51]: o.get(29, 0) for o in p.builtins if o[1] == 901}
     drift = {o[51]: o.get(28, 0) for o in p.builtins if o[1] == 901}
     wheels = iter(p.route.wheels)
@@ -127,84 +126,33 @@ def cast(p):
                 if gate and p.seats[idx].paint:
                     gs.append(p.seats[idx].paint)
                 with p.place(x, y, g=gs, z=-42 if c == 11 else -79, layer=32):
-                    if c == 11 and h > 90:
-                        p.rect(0, 0, w, h, "101a2c", 0)
-                        for off in (-43.5, 43.5):
-                            with p.place(y=off):
-                                latch(p, w, h - 87, -1, True, False, b)
-                    elif gate and gate.kind in ("flight", "split"):
-                        # Only the polished front emerges from the fixed casing.
-                        # The heel is always beyond its mouth in both poses.
-                        # Keep the back section as an exact, lightly tinted glass
-                        # footprint with a reflected seam at each physical edge.
-                        length = min(h, (y - p.seats[idx].keeper) * u + h / 2 + 8.5)
-                        assert 25 < length <= h
-                        p.rect(0, 0, w, h, ("174158", 0.078))
-                        back = h - length
-                        if back > 0.3:
-                            for side in (-1, 1):
-                                p.rect(
-                                    side * (w * 0.5 - 0.37),
-                                    -u * length * 0.5,
-                                    0.69,
-                                    back,
-                                    ("5793a5", 0.18),
-                                    1,
-                                )
-                        with p.place(y=u * back * 0.5):
-                            latch(p, w, length, u, False, c in (9, 10), b)
-                            locks.caplight(p, gate, w, length)
-                        p.trimmed = getattr(p, "trimmed", {})
-                        p.trimmed[idx] = length
-                    else:
-                        latch(p, w, h, u, c == 11, c in (9, 10), b)
-                        if gate and c != 11:
-                            locks.caplight(p, gate, w, h)
+                    pylons.panel(p, w, h, u, b, idx, gate)
             else:
                 u = -1 if c == 3 or (c == 4 and h > 128) else 1
                 final_y = y + sum(moves.get(g, 0) for g in gs)
                 floating = final_y > h / 2 + 2 and final_y + h / 2 < 375
                 with p.place(x, y, g=gs, z=-79, layer=30):
+                    pylons.foot(p, idx, b, w, h, u, floating)
                     face(p, w, h, u, b, idx, floating)
         elif i == 216:
-            with p.place(x, y, g=gs, z=-87, layer=31, hd=True):
-                if 26 < b < 65 or 81 < b < 146 or b > 151:
-                    p.shape(1888, 0, 0, w * 2.43, h * 2.44, ("030e28", 0.72), -12)
-                coat = menagerie.barb(species(b, o.get(6, 0) == 180), b)
-                p.glow(0, 0, w * 1.91, h * 1.71, menagerie.SEA[coat], 0, 0.34)
-            first = len(p.ob)
-            with p.place(x, y, g=gs, z=-20, layer=31):
-                fang(p, w, h, o.get(6, 0) == 180, idx, b)
+            with p.place(x, y, g=gs, z=-25, layer=31):
+                wakes.spike(p, w, h, o.get(6, 0) == 180, idx, b)
         elif i == 1707:
             wheel = next(wheels)
             assert abs(wheel.x - X(b)) < 0.004
             if idx in p.volley:
-                gs.append(p.armaments[idx])
-            with p.place(x, y, g=gs, z=-87, layer=31, hd=True):
-                if 26 < b < 65 or 81 < b < 146 or b > 151:
-                    # Negative fill beneath the ruby, like the shadow under a brass setting.
-                    p.shape(
-                        1888,
-                        0,
-                        0,
-                        w * 2.69,
-                        h * 2.72,
-                        ("030e28", 0.85 if 111.5 < b < 128 or b > 158 else 0.64),
-                        -12,
-                    )
-                p.glow(0, 0, w * 1.82, h * 1.9, menagerie.cast()[idx].glow, 0, 0.34)
-            if idx in p.volley:
                 from .undertow_attack import stream
 
+                gs.append(p.armaments[idx])
                 with p.place(x, y, g=gs, z=-83, layer=31):
                     stream(p, p.volley[idx])
             first = len(p.ob)
-            # Raised heads own the foreground when pincers overlap the face.
-            rank = {"crab": 0, "ray": 1, "moray": 1, "claw": 3, "spine": 3}.get(
-                menagerie.cast()[idx].name, 2
-            )
-            with p.place(x, y, g=gs, z=-49 + (3 - rank) * 8, layer=31):
-                hazard(p, idx)
+            with p.place(x, y, g=gs):
+                pylons.gallery(p, idx)
+            first = len(p.ob)
+            fg = wakes.roles()[idx] in wakes.SWIMMERS or idx in p.volley
+            with p.place(x, y, g=gs, z=-37 if fg else -54, layer=31):
+                wakes.draw(p, idx)
             j += 1
         p.skin_bindings[idx] = (first, len(p.ob))
     assert j == len(p.route.wheels)

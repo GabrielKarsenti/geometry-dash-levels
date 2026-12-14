@@ -112,6 +112,9 @@ def prepare(p):
     p.height = tmp.height
     p.spin = tmp.spin
     p.bands = list(zip(*HEIGHTS))
+    from .landing import projection
+
+    projection(p, HEIGHTS)
     # The numeric groups here are compact. Rebind the same 88 inputs by row,
     # never by the diagnostic group numbers.
     for j, o in enumerate(p.ob):
