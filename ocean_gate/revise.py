@@ -76,14 +76,22 @@ def update(label, previous, write):
     assert sha(path.read_bytes()) == check["file_sha256"]
     item, token, _, _ = contents(path)
     assert token == check["level_sha256"] and item["k2"] == TITLE and token != receipt["raw"]
-    assert check["portals"] == 52 and check["collider_skins"] == 1044
+    assert (
+        check["portals"] == 52
+        and check["collider_skins"] + check["physical_edits"]["panels_removed"] == 1044
+    )
     if write:
         # Visibility and motion may change. The approved route stays fixed.
         parity = read(f"checks/{label}-parity.json")
         assert parity["from"] == previous and parity["to"] == label
         assert parity["previous_decorated_sha256"] == receipt["raw"]
         assert parity["new_decorated_sha256"] == token
-        assert parity["identical_serialized_course_rows"] == check["approved_rows"] == 2233
+        assert parity["all_unrelated_rows_protected"] and check["approved_rows"] == 2233
+        assert parity["physical_edits"] == check["physical_edits"]
+        assert (
+            check["physical_edits"]["all_other_changes"] == 0
+            and check["physical_edits"]["retimed_hazards"] == 13
+        )
         assert parity["same_input_plan"] and parity["same_trial_log"]
         assert check["portal_ripples"] == 52 and check["speed_wakes"] == 10
         closed()

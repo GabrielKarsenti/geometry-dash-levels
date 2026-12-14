@@ -1,19 +1,25 @@
 """Live reefs, carved shellfish and guardian rays fitted to the approved path."""
 
+from dataclasses import replace
+
 from vectors import rot
 
-from . import akagani, devilray, flowerbed, kasago, kingu, reefbloom, ryujin, shellfire, wardens
+from . import flowerbed, menagerie, reefbloom, wildlife
 from .clearwater import shapes, sweep
-from .guardian import VOLLEYS
+from .shoals import plan
 
 
 class Tooth:
     def __init__(self, p, tilt):
         self.p = p
         self.a = tilt
+        self.coat = ""
+
+    def ink(self, col):
+        return menagerie.lacquer(self.coat, col) if self.coat else col
 
     def shape(self, which, x, y, w, h, col, z, angle=0, hd=False):
-        self.p.shape(which, *rot(x, y, self.a), w, h, col, z, self.a + angle, hd=hd)
+        self.p.shape(which, *rot(x, y, self.a), w, h, self.ink(col), z, self.a + angle, hd=hd)
 
     def blade(self, x, y, w, h, col, z, **kw):
         self.shape(3628, x, y, w, h, col, z, **kw)
@@ -46,13 +52,22 @@ class Tooth:
             self.blade(0, -(u + lo) / 2, 2 * a, -(u - lo + 0.09), pigment, z)
 
     def seam(self, a, b, w, col, z, *, hd=False):
-        self.p.line(*rot(*a, self.a), *rot(*b, self.a), w, col, z, hd=hd)
+        self.p.line(*rot(*a, self.a), *rot(*b, self.a), w, self.ink(col), z, hd=hd)
 
     def cut(self, a, b, c, color, z, *, hd=False):
-        """Split at the long altitude in world space. Always clip to the jewel."""
-        from vectors import tri
+        """Choose an inscribed native face or split at the long altitude."""
+        from .paper import tri
 
-        tri(self.p, rot(*a, self.a), rot(*b, self.a), rot(*c, self.a), color, z, bleed=0.016, hd=hd)
+        tri(
+            self.p,
+            rot(*a, self.a),
+            rot(*b, self.a),
+            rot(*c, self.a),
+            self.ink(color),
+            z,
+            bleed=0.016,
+            hd=hd,
+        )
 
 
 def pigments(b):
@@ -64,166 +79,69 @@ def pigments(b):
     return "f47747", "8c2329", "340f21", "ffd689"
 
 
-def shade(s, d, c):
-    # Exact dark silhouette includes the two flanks of the old hit circle.
-    # Underlit mounting edges are subdued on joined coral banks.
-    hot = 112 < c.beat < 129 or 145.9 < c.beat < 159 or 168 < c.beat
-    s.field(d, 1, "180d21" if hot else "0a1220", 0)
-    if d.design in ("ridge", "tooth", "fin"):
-        # A cut bevel only on the side facing the open water.
-        # Never outline the whole hit volume as a ring.
-        lip = min(1.34, 0.076 * c.radius)
-        for k in (-1, 1):
-            s.seam(
-                (k * 0.934 * d.width, 0.92 * d.high),
-                (k * 0.049 * d.width, 0.926 * d.top),
-                lip,
-                "a93a2c" if hot else "963031",
-                2,
-            )
-            s.seam(
-                (k * 0.941 * d.width, 0.882 * d.high),
-                (k * 0.939 * d.width, -0.332 * d.foot),
-                lip * 0.743,
-                "693044",
-                2,
-                hd=True,
-            )
-
-
-def cast_reef(idx, d, c):
-    """Animal colonies change with the light and the direction of travel."""
-    b, r = c.beat, c.radius
-    up = (d.angle + 90) % 360 < 180
-    vertical = abs((d.angle + 90) % 180 - 90) < 45
-    crab = akagani.carve
-    fish = kingu.carve
-    conch = shellfire.carve
-    scallop = shellfire.comb
-    king = ryujin.carve
-    mask = wardens.fox
-    frond = wardens.reef
-    dart = kasago.carve
-    if idx in VOLLEYS:
-        return devilray.carve
-    # Offset the two halves of a school. Small fish point into the flow.
-    if not vertical:
-        if b > 110.4 and b < 129 and r >= 21:
-            return king
-        if 95.3 < b < 110.4 and (r < 19 or 101 < b < 104):
-            return dart
-        if b < 42 or 128 < b < 141 or 164 < b < 176:
-            return fish if r >= 18.8 else dart
-        if 51.8 < b < 57 and (c.serial % 3 == 0 or r < 17):
-            return conch
-        return fish if r >= 19 and c.serial % 4 != 1 else dart
-    # Open water. Sunlit carp lead from the entrance to the ferry.
-    if b < 12:
-        if r < 13:
-            return frond
-        if not up:
-            if b < 2 or 5.49 < b < 5.68 or 8.2 < b < 8.65:
-                return king
-            if 2.9 < b < 3.85 or 7.28 < b < 7.93:
-                return conch
-            if b < 2.57 or 6.31 < b < 7.3:
-                return fish
-            return mask if r < 19 else frond
-        if 2.72 < b < 3.02 or 6.9 < b < 7.83 or 8.8 < b < 9.74 or 11.31 < b < 11.53:
-            return crab
-        if b < 4.9 or 7.85 < b < 8.82 or 11.6 < b < 12:
-            return scallop
-        return fish if b < 10 else frond
-    if 12 <= b < 40:
-        if r < 13:
-            return frond
-        if up:
-            if 13.2 < b < 15.5 or 20.48 < b < 22.68 or 27.5 < b < 33:
-                return crab
-            if 17.35 < b < 19.4 or 23.95 < b < 27.48:
-                return scallop
-            return fish if c.serial % 3 else conch
-        if b < 21 or b > 25 and r > 20:
-            return fish if r > 24 else conch
-        return mask if r < 24 else frond
-    if 40 <= b < 64:
-        if not up and r < 20:
-            return frond
-        if not up:
-            return conch if b < 51 or c.serial % 2 else fish
-        if b < 49.28 or 52.7 < b < 57.48:
-            return scallop if r > 16 else conch
-        return crab if r > 16 else frond
-    if 64 <= b < 80 or 143 <= b < 162:
-        # Both code rooms use the same gate sentinels. Curtains of coral
-        # below the card help separate its gold O's from the red floor.
-        if r > 28 or d.design in ("sliver", "double") and r >= 12:
-            return mask
-        if up and (145.2 < b < 148 or 65.15 < b < 68):
-            return crab if c.serial % 5 == 0 else frond if c.serial % 2 else scallop
-        if r > 18 and up and d.design != "ridge":
-            return crab
-        return frond if up or r < 15 else conch
-    if 80 <= b < 95.35:
-        if r < 14:
-            return frond
-        if not up:
-            return conch if b < 87.6 or c.serial % 2 else scallop
-        if b < 84.3 or 89 < b < 91.84:
-            return fish
-        return scallop if 87.5 < b < 89 or b > 93.8 else crab
-    if 95.35 <= b < 111.3:
-        if r < 16:
-            return frond
-        if 98.2 < b < 99.4 or 100.4 < b < 100.9:
-            return scallop if not up else fish
-        return crab if up else mask if b < 97.9 else conch
-    if 111.3 <= b < 129:
-        if r < 16:
-            return frond
-        if up:
-            if b < 114 or 116.16 < b < 116.51 or 118.6 < b < 119.4 or 123 < b < 124.6:
-                return king
-            return crab if b < 119 else scallop
-        if 111.7 < b < 112.52 or 113 < b < 114 or 117.1 < b < 118.23 or b > 121:
-            return king if r > 23 else mask
-        return fish if b < 115 or b > 119 else conch
-    if b > 174.8:
-        if r < 14:
-            return frond
-        if 176.1 < b < 178.36 or 181.9 < b < 182.22 or 185 < b < 185.76:
-            return crab
-        if 178.63 < b < 179.21 or 180.2 < b < 181.32 or 183.25 < b < 183.5:
-            return frond if r < 20 else fish
-        if 178.35 < b < 178.6 or 182.35 < b < 183.2 or b > 185.81:
-            return conch
-        return scallop
-    if r < 14:
-        return frond
-    if up:
-        return crab if b < 134 or 170.8 < b < 173.5 else scallop if b < 169 else fish
-    if b > 163 and d.design in ("double", "sliver"):
-        return mask
-    return fish if c.serial % 3 == 1 else conch
-
-
 def hazard(p, idx):
     c = sweep()[idx]
     d = shapes()[idx]
     s = Tooth(p, d.angle)
+    if not hasattr(p, "prior_ids"):
+        p.prior_ids = plan().old()
+    s.source = p.prior_ids[idx]
     tip = p.lights["metal"] if c.radius >= 16 else pigments(c.beat)[3]
-    shade(s, d, c)
-    painter = cast_reef(idx, d, c)
+    style = menagerie.cast()[idx]
+    if style.hand:
+        c = replace(c, serial=c.serial // 2 * 2 + int(style.hand > 0))
+    if style.name in wildlife.FIELD:
+        if style.name == "lion":
+            # Side profiles keep their eyes looking upstream.
+            d = replace(d, angle=(-18, 7, 16, -8)[s.source % 4])
+        elif style.name == "squid":
+            d = replace(d, angle=(42, 64, 114, 122)[s.source % 4])
+        elif style.name == "crest":
+            d = replace(d, angle=(0 if c.above else 180) + (s.source % 3 - 1) * 10)
+        s.a = d.angle
+    if style.name in wildlife.FIELD or style.name in {
+        "ray",
+        "jelly",
+        "claw",
+        "fish",
+        "moray",
+        "crab",
+        "dragon",
+        "dart",
+        "conch",
+    }:
+        diam = c.radius * 2.012
+        s.shape(3621, 0, 0, diam, diam, wildlife.WASH.get(style.name, "091728"), 0)
+    else:
+        s.field(d, 1, "101126", 0)
+    s.coat = "" if style.name in wildlife.FIELD else style.coat
     p.inhabitants = getattr(p, "inhabitants", {})
-    p.inhabitants[idx] = painter.__module__.split(".")[-1] + "." + painter.__name__
-    painter(s, d, c, tip)
+    p.inhabitants[idx] = style.name
+    if style.name in wildlife.FIELD:
+        wildlife.draw(s, d, c, style.name)
+    else:
+        style.painter(s, d, c, tip)
+        if style.name == "ray":
+            wildlife.stoop(wildlife.Brush(s, d, c), p.volley[idx])
     p.temper[idx] = d
 
 
 def species(b, flip):
     # Choose a colony for each passage. Adjacent pieces belong together.
     if 95.15 <= b < 112.1:
-        return "lionfish" if flip or b > 106 else "coral"
+        if b < 99.85:
+            return "lionfish" if flip else "jet"
+        if b < 105.5:
+            return "jet" if flip else "arm"
+        return "ryugu" if flip or b > 108.5 else "jet"
+    if 40.3 < b < 45.02:
+        return "arm" if flip else "jet"
+    if 64.25 < b < 71.8 or 147.8 < b < 152.7:
+        return "arm" if flip and b % 4 < 2.4 else "lotus"
+    if 112.8 < b < 118.1 or 129.82 < b < 133 or 168.48 < b < 173.8:
+        return "ryugu" if flip or b > 169 else "jet"
+    if 5.1 < b < 7.7 or 18.1 < b < 19.65 or 54.13 < b < 58.1 or b > 180:
+        return "jet"
     if b < 8.45 or 40 <= b < 48 or b > 166:
         return "lotus" if flip or b < 4.87 or 41.75 < b < 44.89 else "koi"
     if 48 <= b < 65 or 131 < b < 141 or 15 < b < 22:
@@ -238,10 +156,17 @@ def species(b, flip):
 def fang(p, w, h, flip, j, b):
     """Keep the original triangular backplate but grow a sea creature on it."""
     s = Tooth(p, 180 if flip else 0)
-    s.blade(0, 0, w, h, ("310f23", 0.39), 0)
     kind = species(b, flip)
+    sculpted = kind in {"arm", "jet", "ryugu"}
+    s.blade(0, 0, w, h, ("081534", 0.27 if sculpted else 0.47), 0)
     tip = p.lights["metal"] if w > 26 else pigments(b)[3]
-    painter = flowerbed if kind in ("coral", "nautilus") else reefbloom
-    painter.carve(s, w, h, kind, j, tip)
+    if sculpted:
+        from . import isodako, kujira, ryugu
+
+        {"arm": isodako, "jet": kujira, "ryugu": ryugu}[kind].carve(flowerbed._Frame(s, w, h), j, tip)
+    else:
+        s.coat = menagerie.barb(kind, b)
+        painter = flowerbed if kind in ("coral", "nautilus") else reefbloom
+        painter.carve(s, w, h, kind, j, tip)
     p.forests = getattr(p, "forests", {})
     p.forests[j] = kind

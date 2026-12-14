@@ -79,15 +79,34 @@ def compare(label, prior="SunsetD1"):
     assert world1 == world2
     assert all(cols1[c] == cols2[c] for c in range(1, 19))
     raw = p.start_rows
-    assert raw == 2233 and source[:raw] == target[:raw]
+    from .shoals import validate
+
+    old_raw = 2233
+    physical = validate(list(map(decode, source[:old_raw])), list(map(decode, target[:raw])), p.volley)
+    assert physical == info(label, "art")["physical_edits"]
     orig = list(map(decode, source))
     oldcam = [o for o in orig if o[1] == 1913]
     assert len(oldcam) == 18 and oldcam == [o for o in p.ob if o[1] == 1913]
-    display = affected(orig, p.original_groups, raw)
+    old_groups = info(prior, "art")["original_groups"]
+    display = affected(orig, old_groups, old_raw)
+    gone = {orig[i][51] for i in p.cuts.dropped if 51 in orig[i]}
+    for q in display:
+        q[51] -= sum(t < q[51] for t in gone)
     assert len(display) == 2 and display == affected(p.ob, p.original_groups, raw)
     previous, current = [info(build, "art")["physics"] for build in (prior, label)]
     assert previous["input"].pop("build") != current["input"].pop("build")
-    assert previous == current and current["ready"]
+    assert previous["input"]["plan"] == current["input"]["plan"] and current["ready"]
+    assert (
+        current["checked_surface_panels"] + physical["panels_removed"]
+        == previous["checked_surface_panels"]
+    )
+    for key in ("course", "test"):
+        assert previous["input"].pop(key) != current["input"][key]
+    for key in previous["input"]:
+        assert previous["input"][key] == current["input"][key]
+    assert all(
+        v == current[k] for k, v in previous.items() if k not in ("input", "checked_surface_panels")
+    )
     for name in ("Projected-rehearsal.csv", "Projected-normal.plan"):
         assert Path(f"checks/{prior}{name}").read_bytes() == Path(f"checks/{label}{name}").read_bytes()
     report = {
@@ -95,14 +114,15 @@ def compare(label, prior="SunsetD1"):
         "to": label,
         "previous_decorated_sha256": oldhash,
         "new_decorated_sha256": newhash,
-        "identical_serialized_course_rows": raw,
+        "physical_edits": physical,
+        "all_unrelated_rows_protected": True,
         "course_rows_sha256": sha((";".join(source[:raw]) + ";").encode()),
         "same_world_settings": True,
         "same_camera_commands": len(oldcam),
         "same_banner_transforms": len(display),
         "same_input_plan": True,
         "same_trial_log": True,
-        "same_projected_course_sha256": current["input"]["course"],
+        "projected_course_sha256": current["input"]["course"],
         **landings(p),
     }
     Path(f"checks/{label}-parity.json").write_text(json.dumps(report, indent=2))

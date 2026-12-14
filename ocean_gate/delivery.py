@@ -22,13 +22,13 @@ from .proof import readback, still
 
 SHOTS = [
     (0.73, "Bay"),
-    (18.65, "Causeway"),
+    (19.4, "Causeway"),
     (34.65, "Koi"),
     (43.1, "Dive"),
     (55.49, "Riptide"),
     (65.19, "Undertide"),
     (90.32, "Manta"),
-    (97.28, "Guardian"),
+    (97.375, "Guardian"),
     (116.57, "Palace"),
     (133.88, "Whales"),
     (145.37, "Daybreak"),
@@ -127,13 +127,13 @@ def publish(p, label):
             p,
             [
                 0.73,
-                18.65,
+                19.4,
                 34.65,
                 43.1,
                 55.49,
                 65.19,
                 90.32,
-                97.28,
+                97.375,
                 105.636,
                 116.57,
                 133.88,
@@ -165,14 +165,14 @@ def publish(p, label):
         p,
         [
             90.32,
-            96.38,
-            97.28,
+            96.31,
+            97.375,
             99.76,
             99.97,
-            100.63,
-            103.24,
+            100.56,
+            103.69,
             105.646,
-            106.60,
+            106.48,
             110.70,
             111.37,
             112.83,
@@ -222,6 +222,9 @@ def publish(p, label):
         aspect=1.55,
         name=gallery / "Screen motion.png",
     )
+    montage(p,[95.98,96.19,96.5,97.04,97.31,97.64,100.075,100.238,100.595,
+        103.34,103.52,103.75,109.46,109.67,110.057],
+        w=642,n=3,aa=2,aspect=1.59,name=gallery/"The hunt.png")
     assert (OUT / "Ocean gate.gmd").read_bytes() == path.read_bytes()
     print("Published", info["level_sha256"])
 

@@ -18,12 +18,13 @@ from xml.etree import ElementTree as ET
 from canvas import T, num, row
 from layout import X
 from layout_checkfile import decode
-from layout_groups import tags, targets
+from layout_groups import tags
 from layout_rehearsal import run
 from layout_safe import validate
 from render_plan import ICONS, ORBS, PORTALS, SPEED
 from safe import flat, sha, unpack
 
+from . import shoals
 from .atelier import APPROVED, COLLISION, SOURCE, TITLE, contents, create, original, shape_size
 from .exposure import STOPS
 from .sluices import split_flights, verify_flights
@@ -95,14 +96,12 @@ def project_course(p, header, rows):
                 v[57] = ".".join(map(str, gs))
             else:
                 v.pop(57)
-        if j not in p.prior_flights:
-            assert row(v) == old_lines[j], (j, v, old_lines[j])
         stripped.append(v)
-    assert len(stripped) == len(old_lines) == 2233
-    assert targets(stripped) == targets([decode(line) for line in old_lines])
+    assert len(stripped) == len(p.cuts.lookup)
     p.jaw_checks = verify_flights(stripped, p.prior_flights)
     baseline = [p.prior_flights.get(j, q) for j, q in enumerate(stripped)]
-    approved_bytes = (old_header + ";" + ";".join(map(row, baseline)) + ";").encode()
+    p.physical_delta = shoals.validate(list(map(decode, old_lines)), baseline, p.volley)
+    approved_bytes = (old_header + ";" + ";".join(old_lines) + ";").encode()
     assert sha(approved_bytes) == APPROVED and approved_bytes == unpack(source["k4"].encode()).encode()
     return (old_header + ";" + ";".join(map(row, stripped)) + ";").encode()
 
@@ -130,6 +129,15 @@ def replay(label, restored):
         ),
         1,
     )
+
+    def recount(data):
+        level = flat(ET.fromstring(data))
+        n = unpack(level["k4"].encode()).count(";") - 1
+        prev = f"<k>k48</k><i>{level['k48']}</i>".encode()
+        assert data.count(prev) == 1 and n == int(level["k48"]) - len(shoals.plan().dropped)
+        return data.replace(prev, f"<k>k48</k><i>{n}</i>".encode())
+
+    physical, guard = recount(physical), recount(guard)
     for suffix, data in [
         (".gmd", physical),
         ("Check.gmd", guard),
@@ -140,7 +148,7 @@ def replay(label, restored):
             assert dst.read_bytes() == data
         else:
             dst.write_bytes(data)
-    assert run(alias, full=True, prepare_rows=split_flights)
+    assert run(alias, full=True, prepare_rows=split_flights, prepare_geometry=shoals.apply)
     record = json.loads(Path(f"checks/{alias}-rehearsal.json").read_text())
     assert record["ready"] and record["cleared"] == record["fresh_runs"] == 106
     assert record["deliberate_misses"] == record["controls_hit"]
@@ -343,7 +351,10 @@ def inspect(label, simulate=False):
         "gate_types": dict(p.gate_types),
         "door_leaves": len(p.sockets),
         "contact_lights": len(p.responses),
-        "approved_rows": p.start_rows,
+        "approved_rows": 2233,
+        "course_rows": p.start_rows,
+        "physical_edits": p.physical_delta,
+        "platform_coverage": p.cuts.brief,
         "original_groups": p.original_groups,
         "gate_x": p.end_x,
         "last_x": p.finish_x,

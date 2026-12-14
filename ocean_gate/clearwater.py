@@ -170,7 +170,7 @@ def planted(c):
     return False
 
 
-def styles(c, near):
+def styles(c, near, attack=False):
     j = c.serial
     # Form follows function. Use one family for an entire musical phrase.
     # The paired dives have long arrow tips and the codes have quiet maroon fins.
@@ -234,6 +234,13 @@ def styles(c, near):
         family = "tooth"
         slopes = [12, 0]
         wanted = [(1.006, 1.165, 1), (1.003, 1.10, 1.108)]
+    if attack:
+        # All juvenile rays point forward with the pressure wave. Their
+        # wing plane runs across the local hit circle.
+        up = 0
+        slopes = [90, 79, 104, 95, 83]
+        wanted = [(1.035, 1.24, 1.27), (1.012, 1.17, 1.18)]
+        family = "mantle"
     # Cap the amount taken from the perceived gap. Never change the hitbox.
     target = min(6.0, c.skin_gap * 0.67)
     for profile in wanted + [(1.003, 1.126, 1.126), (1.002, 1.055, 1.055)]:
@@ -254,11 +261,13 @@ def styles(c, near):
 @lru_cache(maxsize=1)
 def shapes():
     data = sweep()
+    from .guardian import VOLLEYS
+
     result = {}
     for k, c in data.items():
         near = any(
             a is not c and abs(a.y - c.y) < 9 and abs(a.x - c.x) < 1.16 * (a.radius + c.radius)
             for a in data.values()
         )
-        result[k] = styles(c, near)
+        result[k] = styles(c, near, k in VOLLEYS)
     return result

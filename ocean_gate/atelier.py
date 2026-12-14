@@ -85,7 +85,10 @@ def original():
 
 @lru_cache(maxsize=1)
 def simulation():
+    from .shoals import apply
+
     p, r = course(SOURCE)
+    apply(p, r)
     m = Motion(p, r).run()
     sw = Sweep(m)
     assert not m.bad and not sw.impacts and len(sw.open) == 88
@@ -152,7 +155,12 @@ def poly(p, pts, color, z=0, **kw):
             reduced = geom.simplify(tol / abs(p.s), preserve_topology=True)
             if not reduced.is_empty:
                 pts = list(reduced.exterior.coords)[:-1]
-    draw_polygon(p, pts, color, z, **kw)
+    if p.layer in {28, 30, 31, 32, 38}:
+        from .paper import trimmed
+
+        trimmed(p, pts, color, z, **kw)
+    else:
+        draw_polygon(p, pts, color, z, **kw)
 
 
 def path(p, pts, w, c, z=0, **kw):
@@ -225,11 +233,16 @@ def shape_size(o):
 class Stage(Canvas):
     def __init__(self):
         base, r = make()
+        from .shoals import apply
+
+        _, _, _, source = original()
+        assert [row(o) for o in compact(base).ob] == source
+        cuts = apply(base, r)
         packed = compact(base)
         self.__dict__.update(packed.__dict__)
         self.route = r
-        _, _, _, encoded = original()
-        assert [row(o) for o in self.ob] == encoded
+        self.cuts = cuts
+        encoded = [row(o) for o in self.ob]
         # Match precision and property order to the actual accepted export.
         self.ob = [decode(s) for s in encoded]
         self.prior_flights = split_flights(self.ob)

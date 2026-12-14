@@ -57,7 +57,7 @@ def check_tooth(k, o, parts, cut):
     from .clearwater import sweep
 
     c = sweep()[k]
-    assert all(q[1] in {211, 693, 3624, 3628} for q in parts)
+    assert all(q[1] in SHAPES for q in parts)
     assert all(q[24] == 1 and q[25] < -12 for q in parts)
     x, y = o[2], o[3]
     r = 13.5 * o[32]
@@ -72,14 +72,37 @@ def check_tooth(k, o, parts, cut):
         r,
         core.boundary.distance(center),
     )
-    assert core.buffer(0.15).covers(painted), k
+    from vectors import rot
+
+    from .garnet import _field
+
+    # Compare the actual exterior with the designed hull. Near-parallel
+    # seams can introduce an extra SAT normal even at subpixel offsets.
+    field = geo.Polygon([rot(u, v, cut.angle) for u, v in _field(cut)])
+    if parts[0][1] == 3621:
+        from .menagerie import cast
+        from .wildlife import FIELD
+
+        name = cast()[k].name
+        local = translate(painted, -x, -y)
+        if name in FIELD or name == "ray":
+            reach = np.linalg.norm(geo.get_coordinates(local.convex_hull), axis=1).max()
+            assert reach <= 1.47 * r, (k, reach, r)
+        else:
+            assert field.buffer(0.15).covers(local), k
+    else:
+        assert core.buffer(0.15).covers(painted), k
+        delta = translate(core, -x, -y).convex_hull.hausdorff_distance(field)
+        assert delta < 0.12, (k, delta)
 
     def separation(shape):
         outline = orient(shape.convex_hull, sign=1)
         return c.gap(np.array(outline.exterior.coords[:-1]) - [x, y])
 
     gap = separation(painted)
-    assert gap > 1 and abs(separation(core) - cut.gap) < 0.12, (k, gap, cut)
+    assert gap > 1, (k, gap, cut)
+    if parts[0][1] != 3621:
+        assert abs(c.gap(np.asarray(field.exterior.coords[:-1])) - cut.gap) < 0.012, (k, gap, cut)
     return gap
 
 

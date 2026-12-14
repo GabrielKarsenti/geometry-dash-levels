@@ -89,7 +89,7 @@ def carvings(p):
 
     assert len(p.inhabitants) == 413 and len(p.forests) == 227
     assert set(p.forests) == {j for j, q in enumerate(p.ob[: p.start_rows]) if q[1] == 216}
-    assert {j for j, kind in p.inhabitants.items() if kind == "devilray.carve"} == set(VOLLEYS)
+    assert {j for j, kind in p.inhabitants.items() if kind == "ray"} == set(VOLLEYS)
     details = 0
     low = 0
     for k in p.forests:
@@ -149,7 +149,27 @@ def inspect(p):
         assert abs(pan[10] - track[10]) < 0.0001
         assert any(lock in tags(o) and g in tags(o) for o in p.ob)
         framing[label] = round(abs(pan[28]) * T / track[10], 3)
-    assert len(p.panels) == 24 and len(p.islets) > 290
+    # Every retained slab has one playable lip, with a second underside
+    # only for thick floating slabs. Count geometry, not an old art total.
+    from .atelier import shape_size
+
+    moves = {o[51]: o.get(29, 0) for o in p.ob[: p.start_rows] if o[1] == 901}
+    plates = []
+    for q in p.ob[: p.start_rows]:
+        if q[1] != 207 or q[21] in {7, 9, 10, 11}:
+            continue
+        w, h = shape_size(q)
+        y = q[3] + sum(moves.get(g, 0) for g in tags(q))
+        plates.append(w)
+        if h > 35 and h / 2 + 2 < y < 375 - h / 2:
+            plates.append(w)
+    ground = [b - a for a, b, _, _ in p.runways]
+    drawn = [w for _, w, _, _, low in p.islets if not low] + [v[-1] for v in p.panels]
+    soil = [w for _, w, _, _, low in p.islets if low]
+    assert len(p.panels) == 24
+    for expected, actual in ((plates, drawn), (ground, soil)):
+        assert len(expected) == len(actual), (len(expected), len(actual))
+        assert max(abs(l - r) for l, r in zip(sorted(expected), sorted(actual), strict=True)) < 0.012
     return {
         "lighting": {box.name: project(p, box) for box in p.route.musicboxes},
         "ink": chambers(p),

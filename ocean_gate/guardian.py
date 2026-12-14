@@ -12,10 +12,11 @@ from random import Random
 from layout import X
 from vectors import bezier, gem, mirrored
 
+from . import hunting, undertow_attack
 from .atelier import pivot, simulation, taper
-from .clearwater import sweep
 from .dissolve import ramp
 from .homecoming import keys
+from .shoals import plan as island_plan
 
 ON = 93.7
 OFF = 114.12
@@ -82,15 +83,26 @@ FOCUS = passage(
 )
 DIVE = (
     (ON, 0.47),
-    (96, 0.95),
-    (97.73, 1.17),
-    (99.65, 0.94),
-    (100.39, 1.11),
-    (101.6, 0.96),
-    (104.89, 1.131),
-    (106.17, 0.98),
-    (108.19, 0.934),
-    (110.51, 0.99),
+    (95.69, 0.89),
+    (96.28, 1.23),
+    (97.01, 1.04),
+    (97.67, 1.21),
+    (98.31, 0.90),
+    (99.08, 1.18),
+    (99.85, 0.96),
+    (100.48, 1.29),
+    (101.23, 1.05),
+    (102.11, 1.26),
+    (102.88, 0.945),
+    (103.71, 1.23),
+    (104.89, 1.08),
+    (105.7, 1.22),
+    (106.58, 0.87),
+    (107.24, 1.19),
+    (108.05, 0.96),
+    (108.81, 1.09),
+    (109.47, 1.26),
+    (110.51, 0.975),
     (111.64, 1.12),
     (OFF, 0.37),
 )
@@ -140,13 +152,20 @@ class Blow:
     spin: float
 
 
+# Keep IDs attached to the original event, independent of deck repacking.
+def event_key(source):
+    return island_plan().lookup[source]
+
+
 BLOWS = (
-    Blow("left", 1206, (-25, 5), (-99, 61), -102),
-    Blow("right", 1305, (25, 5), (122, 62), 127),
-    Blow("heart", 1313, (0, 12), (-9, 105), -139),
+    Blow("left", event_key(1206), (-25, 5), (-99, 61), -102),
+    Blow("right", event_key(1305), (25, 5), (122, 62), 127),
+    Blow("heart", event_key(1313), (0, 12), (-9, 105), -139),
 )
 # The darting hazards actually present at the crossing, in reading order.
-VOLLEYS = (1537, 1539, 1541, 1547, 1549, 1552, 1554, 1556, 1559, 1561, 1563, 1566, 1569)
+VOLLEYS = tuple(
+    map(event_key, (1537, 1539, 1541, 1547, 1549, 1552, 1554, 1556, 1559, 1561, 1563, 1567, 1569))
+)
 HONEY = "ffdc8b"
 PEARL = "fff6ce"
 JADE = "6bf3e6"
@@ -244,14 +263,14 @@ def lift(p, axis):
         for pose, g in frames.items():
             f = pose / phases
             start = len(p.ob)
-            with p.place(g=[g, wing]):
+            with p.place(g=[g, wing, p.fin_stroke[sign]]):
                 _wing(p, _frame(f), f, side)
             trim(p, start, sign * HINGE * f)
     # The whip is separate, following the upstroke with a short delay.
     tail = p.group("guardian | whip")
     for (t, f), (b, y) in itertools.pairwise(FLAPS):
         p.rotate(t + 0.12, tail, axis, (y - f) * 3.4, b - t - 0.002, ease=1)
-    with p.place(g=tail):
+    with p.place(g=[tail, p.scull]):
         _tail(p, 0)
 
 
@@ -339,7 +358,7 @@ def silhouette(p):
     scale = p.group("guardian | approach")
     roll = p.group("guardian | bank")
     keys(p, move, FOCUS)
-    with p.place(*focus(ON), g=move):
+    with p.place(*focus(ON), g=[move, p.drive]):
         a = pivot(p)
         workspace(p, a, scale, DIVE)
         workspace(p, a, roll, ROLL)
@@ -352,33 +371,19 @@ def silhouette(p):
             p.shape(1888, 0, 0, 379, 166, ("071128", 0.94), -3)
             p.shape(1888, 0, 0, 261, 127, ("080d22", 0.84), -2)
             p.glow(0, 0, 327, 181, "47659c", -1, 0.18, hd=True)
+            hunting.hinges(p, a)
             lift(p, a)
             with p.place(z=30):
                 face(p)
             with p.place(z=66):
                 eye(p)
+                undertow_attack.draw_charge(p)
             with p.place(z=72):
                 for blow in BLOWS:
                     glint(p, blow, events[blow.switch])
+            with p.place(z=86):
+                hunting.pressure(p)
     p.boss_axis = (move, scale, roll, a)
-
-
-def hazard_pos(p, j, t):
-    """Position in the X-locked space shared with the swimming animal."""
-    from layout_groups import tags
-    from layout_motion import translate
-
-    q = p.builtins[j]
-    x, y = q[2] - X(t), q[3]
-    for g in tags(q):
-        for move in p.builtins:
-            if move[1] != 901 or move[51] != g:
-                continue
-            assert not (move.get(11) or move.get(62))
-            at = X.beat(move[2])
-            x += float(translate(move, at, t, 28))
-            y += float(translate(move, at, t, 29))
-    return x, y
 
 
 def answer(p, blow):
@@ -397,6 +402,9 @@ def answer(p, blow):
     start = 16, y
     aim = beat + 0.19
     x, v = focus(aim)
+    ux, uy = hunting.translation(p, aim)
+    x += ux
+    v += uy
     s = curve(aim, DIVE)[0] * PITCH
     a = math.radians(-curve(aim, ROLL)[0])
     x += s * (blow.origin[0] * math.cos(a) - blow.origin[1] * math.sin(a))
@@ -436,102 +444,6 @@ def answer(p, blow):
     response(p, blow.switch, 1007, mark, {35: 1, 10: 0.17})
 
 
-def inkjet(p, k, j):
-    """A departing stroke animates along the path from the real wing
-    to the existing hazard. The animal, trail and impact share coordinates."""
-    c = sweep()[j]
-    t = c.beat
-    strike = t - 0.285
-    duration = (0.585, 0.644, 0.563, 0.619)[k % 4]
-    leave = strike - duration
-    x, y = focus(leave)
-    end = hazard_pos(p, j, strike)
-    # This is pressure in the middle distance; no red or white point appears
-    # out on the path ahead of the player. The creature is the only danger.
-    sign = 1 if end[1] > y else -1
-    bend = 1 if k % 3 == 1 else -1
-    origin = (x - 36, y + 2)
-    way1 = (x - 60, y + 37 * bend)
-    way2 = (end[0] + 39, end[1] - 28 * sign)
-    if abs(x - end[0]) < 98:
-        origin = (x + 29, y - 3)
-        way1 = (x + 62, y + 55 * bend)
-        way2 = (end[0] + 41, end[1] + 51 * bend)
-    knots = bezier(origin, way1, way2, end, 12)
-    col = "ffbc6a" if k % 4 != 1 else "ffec99"
-    dim = "eb531f" if k % 4 != 1 else "f28729"
-    # The faint prediction brightens front to back. The wake breaks before
-    # hitting the near lane, with the longest light on the reef at the end.
-    cue = p.group(f"guardian | charge {j}")
-    p.alpha(86.4, cue, 0)
-    p.alpha(leave - 0.41, cue, 0.67, 0.387)
-    p.alpha(leave + 0.023, cue, 0, 0.21)
-    with p.place(*origin, z=1, g=cue):
-        p.glow(0, 0, 81, 71, dim, 0, 0.68)
-        for d in (-1, 1):
-            pts = bezier((33 * d, 14 * d), (12 * d, 27 * d), (-22 * d, 5 * d), (0, 0), 8)
-            taper(p, pts, [0.11, 0.89, 1.6, 2.26, 2.15, 1.61, 1.27, 0.88, 0.21], (col, 0.7, True), 3)
-        gem(p, 0, 0, 9.4, 2.2, PEARL, 3)
-    # A wide light running along a broken crescent makes the direction
-    # readable even in reduced detail. No extra solid or indicator.
-    segments = []
-    for i in range(4):
-        knot = knots[i * 3 : i * 3 + 4]
-        dt = duration / 4
-        at = leave + i * dt
-        g = p.group()
-        p.alpha(87.1, g, 0)
-        p.alpha(at - 0.025, g, 0.91, dt)
-        p.alpha(at + dt + 0.03, g, 0, 0.345)
-        with p.place(g=g, z=3):
-            taper(p, knot, [9.4, 7.1] if i < 2 else [7.1, 4.6], ("9c3b22", 0.61), 0)
-            taper(p, knot, [6.41, 4.4] if i < 2 else [4.4, 2.66], (dim, 0.69, True), 0)
-            taper(p, knot, [3.34, 1.44], (col, 0.88), 1)
-            taper(p, knot, [1.64, 1.03], (PEARL, 0.83, True), 2, hd=True)
-            taper(
-                p,
-                [(a + 3, b + 8 * (1 - i * 0.17) * bend) for a, b in knot],
-                [1.37, 0.47],
-                (col, 0.6),
-                2,
-                hd=True,
-            )
-        segments.append(g)
-    bolt = p.group("guardian | traveling tide " + str(j))
-    p.alpha(87.21, bolt, 0)
-    p.alpha(leave - 0.095, bolt, 1, 0.11)
-    p.alpha(strike + 0.03, bolt, 0, 0.17)
-    for i, (a, b) in enumerate(itertools.pairwise(knots[::2])):
-        p.move(leave + duration * i / 6, bolt, b[0] - a[0], b[1] - a[1], duration / 6 - 0.001)
-    with p.place(*origin, z=7, g=bolt):
-        p.glow(0, 0, 72, 72, dim, 0, 0.67)
-        p.glow(0, 0, 28, 28, PEARL, 1, 0.61, hd=True)
-        gem(p, 0, 0, 15.1, 4.4, PEARL, 3)
-        gem(p, 0, 0, 3.1, 10.8, col, 4, hd=True)
-    # Illuminate the existing silhouette, tracking all the way through the
-    # hit and onto its way out of frame.
-    g = p.group("guardian | undertow " + str(j))
-    p.alpha(86.53, g, 0)
-    p.alpha(strike - 0.14, g, 0.76, 0.131)
-    p.alpha(strike + 0.02, g, 0, 0.46)
-    p.move(strike - 0.19, g, X(strike - 0.19) - X(strike + 0.535), 0, 0.725)
-    rim = hazard_pos(p, j, strike - 0.19)
-    with p.place(*rim, g=g, z=10):
-        r = c.radius
-        p.glow(0, 0, 5.26 * r, 4.5 * r, dim, 1, 0.54)
-        for side in (-1, 1):
-            pts = bezier(
-                (r * 0.61, r * side * 0.92),
-                (-r * 0.8, r * 1.38 * side),
-                (-r * 2, side * r * 1.21),
-                (-r * 2.59, side * r * 0.58),
-                7,
-            )
-            taper(p, pts, [5.18, 0.2], (col, 0.91, True), 3)
-            gem(p, -r * 1.32, side * 1.7 * r, 8.1, 1.47, col, 4, -17 * side, hd=True)
-    p.attacks[j] = (leave, strike, origin, end, bolt, g, segments)
-
-
 def currents(p):
     """Water from the two sides meets at the guardian and narrows on the hit."""
     # Uneven tapered trails and large negative spaces keep the rapid
@@ -561,9 +473,8 @@ def currents(p):
                     1 + k,
                     hd=k > 0,
                 )
-    for k, j in enumerate(VOLLEYS):
-        with p.place(z=-143):
-            inkjet(p, k, j)
+    with p.place(z=-143):
+        undertow_attack.sequence(p)
 
 
 def challenge(p):
@@ -579,6 +490,7 @@ def challenge(p):
     ramp(p, group, 112.22, OFF, 1, 0)
     p.trial_start = len(p.ob)
     with p.place(X(ON), 0, g=[group, lock], layer=48):
+        hunting.drive(p)
         currents(p)
         for blow in BLOWS:
             answer(p, blow)

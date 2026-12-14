@@ -4,9 +4,9 @@ from layout import X
 from render_plan import ORBS, PORTALS, SPEED
 from vectors import gem
 
-from . import locks, thresholds
+from . import locks, menagerie, thresholds
 from .atelier import GOLD, SUN, blade, shape_size
-from .points import fang, hazard
+from .points import fang, hazard, species
 from .porcelain import face
 from .reefgems import pane as latch
 from .regalia import pearl
@@ -90,6 +90,9 @@ def traffic(p):
 
 
 def cast(p):
+    from .undertow_attack import armaments
+
+    armaments(p)
     moves = {o[51]: o.get(29, 0) for o in p.builtins if o[1] == 901}
     drift = {o[51]: o.get(28, 0) for o in p.builtins if o[1] == 901}
     wheels = iter(p.route.wheels)
@@ -166,13 +169,16 @@ def cast(p):
             with p.place(x, y, g=gs, z=-87, layer=31, hd=True):
                 if 26 < b < 65 or 81 < b < 146 or b > 151:
                     p.shape(1888, 0, 0, w * 2.43, h * 2.44, ("030e28", 0.72), -12)
-                p.glow(0, 0, w * 1.95, h * 1.77, "f6391a", 0, 0.41)
+                coat = menagerie.barb(species(b, o.get(6, 0) == 180), b)
+                p.glow(0, 0, w * 1.91, h * 1.71, menagerie.SEA[coat], 0, 0.34)
             first = len(p.ob)
             with p.place(x, y, g=gs, z=-20, layer=31):
                 fang(p, w, h, o.get(6, 0) == 180, idx, b)
         elif i == 1707:
             wheel = next(wheels)
             assert abs(wheel.x - X(b)) < 0.004
+            if idx in p.volley:
+                gs.append(p.armaments[idx])
             with p.place(x, y, g=gs, z=-87, layer=31, hd=True):
                 if 26 < b < 65 or 81 < b < 146 or b > 151:
                     # Negative fill beneath the ruby, like the shadow under a brass setting.
@@ -185,9 +191,18 @@ def cast(p):
                         ("030e28", 0.85 if 111.5 < b < 128 or b > 158 else 0.64),
                         -12,
                     )
-                p.glow(0, 0, w * 1.82, h * 1.9, "f3381a", 0, 0.34)
+                p.glow(0, 0, w * 1.82, h * 1.9, menagerie.cast()[idx].glow, 0, 0.34)
+            if idx in p.volley:
+                from .undertow_attack import stream
+
+                with p.place(x, y, g=gs, z=-83, layer=31):
+                    stream(p, p.volley[idx])
             first = len(p.ob)
-            with p.place(x, y, g=gs, z=-42 + 9 * (j % 3), layer=31):
+            # Raised heads own the foreground when pincers overlap the face.
+            rank = {"crab": 0, "ray": 1, "moray": 1, "claw": 3, "spine": 3}.get(
+                menagerie.cast()[idx].name, 2
+            )
+            with p.place(x, y, g=gs, z=-49 + (3 - rank) * 8, layer=31):
                 hazard(p, idx)
             j += 1
         p.skin_bindings[idx] = (first, len(p.ob))

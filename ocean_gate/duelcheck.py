@@ -7,7 +7,6 @@ from copy import copy
 from math import dist
 
 from board import world
-from layout import X
 from layout_groups import tags
 
 from .atelier import simulation
@@ -120,22 +119,11 @@ def inspect(p):
                 "recall_beats": [164.55, 187.62, 191.45],
             }
         )
-    checks = []
-    for j, (a, b, origin, end, bolt, halo, trail) in p.attacks.items():
-        assert p.ob[j][1] == 1707
-        _, gs, _, _ = world(p, b)
-        q = p.ob[j]
-        expected = (q[2] - X(b) + sum(gs[g][0] for g in tags(q)), q[3] + sum(gs[g][1] for g in tags(q)))
-        endpoint = (origin[0] + gs[bolt][0], origin[1] + gs[bolt][1])
-        assert dist(endpoint, expected) < 0.16, (j, endpoint, expected)
-        assert (
-            dist(expected, end) < 0.02
-            and gs[halo][2] > 0.6
-            and min(gs[g][2] for g in (bolt, trail[-1])) > 0.25
-        )
-        _, over, _, _ = world(p, X.beat(q[2]) + 0.24)
-        assert over[halo][2] < 0.07
-        checks.append(dist(endpoint, expected))
+    from .hunting import check as check_drive
+    from .undertow_attack import inspect as check_attack
+
+    attacks = check_attack(p)
+    attacks.update(check_drive(p))
     frames, schedule = p.boss_frames
     inks = Counter(g for q in paint if not q.get(103) for g in tags(q))
     assert all(inks[g] > 10 for g in frames.values())
@@ -150,8 +138,8 @@ def inspect(p):
         total += 1
     assert world(p, ON - 0.2)[1][group][2] == world(p, OFF + 0.2)[1][group][2] == 0
     return {
-        "volley_count": len(checks),
-        "endpoint_error_units": round(max(checks), 5),
+        "volley_count": attacks["real_launches"],
+        **attacks,
         "breaks": trials,
         "poses": len(frames),
         "continuous_fin_hinges": len(p.flap_axes),

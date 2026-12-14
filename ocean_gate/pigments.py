@@ -1,6 +1,6 @@
 """Color proof for the whole painting.
 
-All collision inks, portal colors and animated lights keep exact addresses.
+Cues, portal colors, collision foundations and animated lights keep exact addresses.
 Select the remainder from the entire film at once, including the ending.
 Measure premultiplied appearance against dark water as well as opacity.
 """
@@ -22,16 +22,19 @@ def proof(p):
     swatches = list(p._colors)
     lookup = {value: i for i, value in enumerate(p._colors.values())}
     full = set()
+    # Exact coverage inks and bright interactive surfaces are protected.
+    # Close colours on interior scales and foam are shared between habitats.
+    animals = set()
+    contour = {p.ob[start].get(21) for start, _ in p.skin_bindings.values()}
     count = Counter()
     for q in p.ob[p.start_rows :]:
         if q.get(21) not in lookup:
             continue
         i = lookup[q[21]]
         count[i] += 1
-        # Layer 38 contains only static architecture and water washes.
-        # Its lit channels are already exact. Quantize the remaining masonry
-        # with the background to keep room for the ink across all transitions.
-        if q.get(20) == 9 or 28 <= q.get(20, 0) <= 37 or not swatches[i][1]:
+        if q.get(20) in {28, 30, 31, 38, 48}:
+            animals.add(i)
+        if q.get(20) == 9 or 32 <= q.get(20, 0) <= 37 or not swatches[i][1] or q[21] in contour:
             full.add(i)
     # Treat a luminous transparent stroke and a solid differently even if
     # their apparent color matches on the current backdrop.
@@ -50,6 +53,7 @@ def proof(p):
     assert 0 < len(chosen) < limit
     nearest = np.min(gaps[chosen, :], axis=0)
     priority = np.array([1 + min(1.35, np.log1p(count[j]) * 0.21) for j in range(len(rgb))])
+    priority[sorted(animals)] *= 1.58
     while len(chosen) < limit and nearest.max() > 0.0001:
         j = int(np.argmax(nearest * priority))
         chosen.append(j)
@@ -63,7 +67,9 @@ def proof(p):
     assert np.array_equal(category, category[closest])
     p.paint_stats = {
         "drawn_pigments": len(swatches),
-        "exact_gameplay_and_sky_inks": len(full),
+        "protected_swatch_count": len(full),
+        "exact_animals_and_terrain": len(animals.intersection(chosen)),
+        "animal_and_terrain_p95": round(float(np.percentile(distances[sorted(animals)], 95)), 3),
         "static_paints": len(ids),
         "channels": len(p.ch),
         "median_lab_error": round(float(np.median(distances)), 3),

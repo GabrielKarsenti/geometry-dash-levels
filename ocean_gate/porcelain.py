@@ -70,7 +70,7 @@ def beaches(p):
             a = m.x[lo]
             b = m.x[hi - 1]
             p.contacts.append((lane, float(a), float(b)))
-            coverage.append((float(a) - 33, float(b) + 37))
+            coverage.append((float(a) - 23, float(b) + 24))
     # Draw ledges beneath explicit pads and grounded spikes, including
     # hazard groups between stretches with no legal floor contact.
     for x, y, d, s in p.route.spines:
@@ -78,8 +78,8 @@ def beaches(p):
             coverage.append((x - 15 * s - 3, x + 15 * s + 3))
     for o in p.builtins:
         if o[1] == 35 and o[3] == 0:
-            coverage.append((o[2] - 39, o[2] + 39))
-    coverage.append((-215, 80))
+            coverage.append((o[2] - 29, o[2] + 29))
+    coverage.append((-55, 60))
     from .dripstone import weep
     from .lacquer import biome
 
