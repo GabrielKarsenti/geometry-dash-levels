@@ -19,14 +19,15 @@ from safe import sha
 from view_motion import camera_y
 
 from .atelier import OUT, contents
+from .homecoming import STOP
 from .proof import readback, still
 
 # Match the Mac window's open play area. The final ship skims the
 # baseline, so a 16:9 crop would lose the underside of its hull.
 W, H = 1440, 928
 FPS = 60
-START = 176
-END = 187.76
+START = 181.0
+END = STOP - 0.03
 
 
 def load_stage(label):
@@ -37,12 +38,14 @@ def load_stage(label):
 def draw_frame(j):
     beat = START + j / (FPS * T)
     zoom = world(stage, beat)[-1]
-    margin = 495 / zoom * H / W / 2 - abs(camera_y(stage, beat) - stage.m.at(beat)) - 18
-    assert margin > 12, (beat, margin)
+    margin = None
+    if beat < stage.hide_at:
+        margin = float(495 / zoom * H / W / 2 - abs(camera_y(stage, beat) - stage.m.at(beat)) - 18)
+        assert margin > 12, (beat, margin)
     counts = []
     im = still(stage, beat, width=W, aspect=W / H, aa=2, counts=counts)
     assert im.size == (W, H) and im.mode == "RGB" and counts[0][1] > 620
-    return im.tobytes(), float(margin)
+    return im.tobytes(), margin
 
 
 def publish(label):
@@ -127,7 +130,7 @@ def publish(label):
         "projection": True,
         "audio": False,
         "frames": n,
-        "min_margin_units": round(min(clearance), 2),
+        "min_margin_units": round(min(q for q in clearance if q is not None), 2),
         "fps": FPS,
         "runtime_sec": seconds,
         "resolution": [W, H],

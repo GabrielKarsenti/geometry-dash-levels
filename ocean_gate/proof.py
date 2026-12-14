@@ -119,6 +119,8 @@ def prepare(p):
             continue
         if j in p.responses:
             p.tween.append((events[p.responses[j]], oid, o))
+        elif j in p.wet_leaves:
+            p.tween.append((events[p.wet_leaves[j]], oid, o))
         elif j in events:
             p.tween.append((events[j], oid, o))
         elif not o.get(11) and not o.get(62):

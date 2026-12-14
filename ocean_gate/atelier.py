@@ -321,7 +321,7 @@ class Stage(Canvas):
                 if min(o.get(128, 1), o.get(129, 1)) < 0.021 and layer < 30:
                     o[103] = 1
         # Enforce two distinct bounds. Only the final cut can extend the run.
-        assert max(q[2] for q in self.ob[:self.cut_index]) == self.end_x
+        assert max(q[2] for q in self.ob[: self.cut_index]) == self.end_x
         assert max(q[2] for q in self.ob) == self.finish_x
         assert self.ng < 10000 and len(self.ch) < 999
         for o in self.ob:
@@ -428,7 +428,11 @@ def create():
     p.section(fittings.traffic)
     p.section(fittings.cast)
     from .homecoming import homecoming
+    from .refraction import waves
+    from .undertow import undertow
 
+    p.section(undertow)
+    p.section(waves)
     p.cut_index = len(p.ob)
     p.section(homecoming)
     return p.settle()

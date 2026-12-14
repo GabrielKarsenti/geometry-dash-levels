@@ -63,7 +63,6 @@ def imperial(p):
                 gem(p, 0, 112, 12, 33, "702133", 11)
                 p.rect(0, 95, 21, 4, INK, 12)
                 p.dot(0, 110, 4, HONEY, 12)
-    mon(p, 0, 121, 12, 42, dark=True, light=False)
     mon(p, 0, 86, 19, 44, dark=True)
     channel(p)
     terrace(p, -193, 17, 386, 0, 42, "20162b", 60)

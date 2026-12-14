@@ -19,6 +19,13 @@ def pane(p, w, h, u, code, flight, b):
     elif 111 <= b <= 128 or b > 176:
         field, shadow, lit = "172c38", "110e27", "25716e"
     gold, foil, ink = "e5a352", "ffe093", "040f20"
+    if b > 174.6:
+        # Against the setting sun the shutters become dark plum with
+        # side light from the water instead of a vertical strip of aqua.
+        field, shadow, lit = "561f30", "201124", "a24b39"
+        gold, foil, ink = "de8845", "fff3c3", "150e23"
+    elif 41.8 < b < 59.2:
+        field, shadow, lit = "104855", "051933", "298084"
     if code:
         field, shadow, lit = "102744", "090f28", "275276"
         gold, foil = "ce864a", "ffc473"
@@ -40,7 +47,7 @@ def pane(p, w, h, u, code, flight, b):
             x,
             u * tip * 0.76,
             1.15,
-            p.lights["metal"] if j < 0 else gold,
+            p.lights["metal"] if j < 0 and b < 174.6 else gold,
             6,
             hd=True,
         )
@@ -61,7 +68,7 @@ def pane(p, w, h, u, code, flight, b):
     with p.place(hd=True):
         shaft(p, w, h, u, code, flight, b)
     # The same front edge can face up, down or meet a second leaf in the middle.
-    for side, depth in ((u, cap), (-u, cap * 0.58)):
+    for side, depth in ((u, cap), (-u, cap * 0.58)) if code else ((u, cap),):
         t = side * tip
         center = t - side * depth * 0.52
 

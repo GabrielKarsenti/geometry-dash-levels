@@ -117,13 +117,13 @@ def bronze_toll(p):
         43.84,
         51.13,
         47.98,
-        cx=61,
-        y=237,
+        cx=79,
+        y=201,
         speed=21.5,
-        z=-365,
+        z=-355,
         layer=19,
         fade=1.29,
-        scale=0.85,
+        scale=1.04,
     ):
         swing = p.group("dive | resonance")
         axis = pivot(p, 0, 74)
@@ -131,7 +131,7 @@ def bronze_toll(p):
         p.rotate(47.91, swing, axis, -10.18, 0.72, ease=3)
         p.rotate(48.66, swing, axis, 8.37, 1.02, ease=1)
         p.rotate(49.73, swing, axis, -4.14, 1.25, ease=1)
-        p.glow(7, 20, 311, 297, "2df5e7", 0, 0.41)
+        p.glow(7, 20, 311, 297, "2df5e7", 0, 0.27)
         with p.place(g=swing, z=1):
             bronze(p)
             strike = p.group("dive | gold peal")

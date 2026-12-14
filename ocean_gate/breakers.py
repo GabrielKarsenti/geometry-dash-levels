@@ -113,19 +113,25 @@ def surge(p):
         46.83,
         55.26,
         51.89,
-        cx=124,
-        y=118,
+        cx=102,
+        y=128,
         speed=31,
         z=-385,
         layer=17,
         fade=1.43,
     ):
-        crest = p.group()
-        p.move(47.01, crest, 0, 72, 1.34, ease=3)
-        p.move(48.38, crest, 0, -67, 3.4, ease=1)
-        p.move(51.82, crest, 0, 24, 1.36, ease=1)
-        p.move(53.21, crest, 0, -72, 2.02, ease=1)
-        with p.place(g=crest, s=0.843):
+        crest = p.group("surf | breathing wave")
+        distance = p.group("surf | breaking")
+        # Hold the crest for a phrase. Its curl dips left as the school rises.
+        p.move(44.67, crest, 0, -34, 1.81, ease=1)
+        p.move(46.51, crest, 0, 74, 1.88, ease=3)
+        p.move(48.42, crest, 0, -33, 3.83, ease=1)
+        p.move(52.29, crest, 0, 12, 1.59, ease=1)
+        p.move(53.92, crest, -40, -99, 5.98, ease=1)
+        with p.place(g=crest):
+            axis = pivot(p, -84, -103)
+            p.scale(53.85, distance, axis, 0.826, 5.8, ease=1)
+        with p.place(g=[crest, distance], s=0.89):
             roller(p)
     with plane(
         p,
@@ -144,13 +150,13 @@ def surge(p):
         rng = Random(8456)
         for j in range(7):
             seg = p.group()
-            at = 47.72 + j * 1.25
+            at = 47.72 + j * 1.73
             p.alpha(45, seg, 0)
             p.alpha(at, seg, 0.74, 0.43)
-            p.move(at, seg, 46, 113, 3.17, ease=3)
-            p.alpha(at + 1.58, seg, 0, 1.49)
+            p.move(at, seg, 46, 121, 4.27, ease=3)
+            p.alpha(at + 1.98, seg, 0, 2.06)
             with p.place(j * 51 - 114, -29, g=seg):
-                for k in range(14):
+                for k in range(9):
                     x, y = rng.uniform(-155, 122), rng.uniform(-76, 34)
                     d = rng.uniform(1, 4.21)
                     p.oval(x, y, d * 1.37, d, "62bfbf", 1, 25)
@@ -185,11 +191,17 @@ def surge(p):
 def jelly(p, x, y, s, z, name, b, color="f4859c", small=False, *, hd=None):
     # Bell contracts and glides. A separate trigger rocks the two outer arms.
     g = p.group(name)
-    dy = 18 if not small else 24
+    rise = p.group(name + " | surfacing")
+    # Start below the old curling lip, then drift up in separate eddies.
+    p.move(
+        51.18 + min(3, (b - 52) * 0.32), rise, -16 if x > 0 else 11, 78 if small else 93, 7.9, ease=1
+    )
+    p.move(62.23, rise, 32, 44, 5.71, ease=1)
+    dy = 13 if not small else 18
     p.move(b, g, 0, dy, 1.48, ease=3)
     p.move(b + 1.51, g, 0, -dy, 2.89, ease=1)
     p.move(b + 4.45, g, 0, dy, 1.97, ease=3)
-    with p.place(x, y, s=s, z=z, g=g, hd=hd):
+    with p.place(x, y, s=s, z=z, g=[g, rise], hd=hd):
         p.glow(0, 0, 151, 123, color, 0, 0.39)
         n = 3 if small else 6
         for j in range(n):
@@ -293,10 +305,10 @@ def bloom(p):
         54.96,
         65.49,
         59,
-        cx=106,
-        y=169,
+        cx=122,
+        y=91,
         speed=13.86,
-        z=-334,
+        z=-424,
         layer=16,
         fade=1.97,
     ):
@@ -306,7 +318,7 @@ def bloom(p):
                 (-241, 27, 1.41),
                 (-151, 45, 0.79),
                 (-77, 93, 0.66),
-                (28, 60, 1.96),
+                (46, 37, 1.88),
                 (138, 52, 0.76),
                 (219, 103, 1.16),
                 (293, 5, 1.87),
@@ -319,7 +331,7 @@ def bloom(p):
                 s,
                 1,
                 "jellies | bell " + str(j),
-                55.24 + 0.81 * j,
+                52.84 + 0.81 * j,
                 color="b56edc" if j % 2 else "53cbc9",
                 small=s < 1.05,
                 hd=s < 0.72,

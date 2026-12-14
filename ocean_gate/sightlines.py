@@ -100,9 +100,14 @@ def edge_layers(p, rows):
     )
     reef = [q for q in rows[p.start_rows :] if q.get(20) == 40 and not q.get(36)]
     assert reef and all(q[24] < 1 for q in reef)
+    sweeps = [q for q in rows[p.start_rows :] if q.get(20) in (41, 42) and not q.get(36)]
+    covers = [q for q in sweeps if (q[24], q.get(25, 0)) >= (1, 0)]
+    assert sweeps and not covers
     return {
-        "overlay_masks": 0,
-        "foreground_decorations": 0,
+        "overlay_masks": len(covers),
+        "moving_ink_below_player": len(sweeps),
+        "memory_brush_groups": sum(len(parts) for _, height, parts in p.curls.values() if height),
+        "flight_brush_groups": sum(len(parts) for _, height, parts in p.curls.values() if not height),
         "memory_card_elements": len(upper),
         "background_reef_objects": len(reef),
     }

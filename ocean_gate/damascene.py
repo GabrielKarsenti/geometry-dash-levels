@@ -54,6 +54,8 @@ def shaft(p, w, h, u, code, flight, b):
     night = 27 <= b < 42 or 62 <= b < 80 or 96 <= b < 112 or 141 <= b < 155
     if code:
         groove, lip, wire, eye = "090f28", None, None, "ce864a"
+    elif b > 174.6:
+        groove, lip, wire, eye = "210b22", "f9a760", "f0ab4f", "ffe8af"
     elif flight:
         groove, lip, wire, eye = "041e31", "85ebd6", "e5a352", "ffe093"
     elif night:

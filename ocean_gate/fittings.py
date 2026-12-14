@@ -120,7 +120,9 @@ def cast(p):
                 # barrier is clad, not its opening.
                 gate = p.sockets.get(idx)
                 u = gate.u if gate else -1
-                with p.place(x, y, g=gs, z=-42, layer=32):
+                if gate and p.seats[idx].paint:
+                    gs.append(p.seats[idx].paint)
+                with p.place(x, y, g=gs, z=-42 if c == 11 else -79, layer=32):
                     if c == 11 and h > 90:
                         p.rect(0, 0, w, h, "101a2c", 0)
                         for off in (-43.5, 43.5):
@@ -161,7 +163,7 @@ def cast(p):
                     )
                 p.glow(0, 0, w * 1.82, h * 1.9, "f3381a", 0, 0.34)
             first = len(p.ob)
-            with p.place(x, y, g=gs, z=-37 + 8 * (j % 3), layer=31):
+            with p.place(x, y, g=gs, z=-42 + 9 * (j % 3), layer=31):
                 hazard(p, idx)
             j += 1
         p.skin_bindings[idx] = (first, len(p.ob))

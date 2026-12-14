@@ -162,11 +162,13 @@ def inspect(label, simulate=False):
     before, after = rows[: p.start_rows], rows[p.start_rows :]
     assert max(o[2] for o in rows) == p.finish_x
     assert max(o[2] for o in rows[: p.cut_index]) == max(o[2] for o in before) == p.end_x
+    from . import dissolve, refraction, watercheck
     from .aftercheck import verify_cut
-    coda = verify_cut(p,rows)
+
+    coda = verify_cut(p, rows)
     assert all(math.isfinite(v) for o in rows for k, v in o.items() if k != 57)
     assert not any(o[1] in (31, 1933) for o in rows)
-    assert {o[1] for o in after} == ART | VISUAL | LIGHT | {1913,33,1612,3600}
+    assert {o[1] for o in after} == ART | VISUAL | LIGHT | {1913, 33, 1612, 3600, 2904, 2905}
     # Only the second scroll can receive two additional display transforms.
     # Check every member, including the approved O and X strokes, is decorative.
     banner = p.labels["Daybreak memory"]
@@ -193,10 +195,19 @@ def inspect(label, simulate=False):
             channels.add(o[21])
         else:
             assert o[36] and o[2] >= 1
-            if index in p.responses:
-                m = p.responses[index]
+            if index in p.responses or index in p.wet_leaves:
+                m = p.responses.get(index, p.wet_leaves.get(index))
                 source = before[m]
-                assert v == 1006 and source[1] == 901 and (m, o[51]) in sockets
+                assert source[1] == 901
+                if index in p.responses:
+                    assert v == 1006 and (m, o[51]) in sockets
+                else:
+                    well = next(key for key, val in p.sockets.items() if val.move == m)
+                    assert p.sockets[well].kind in ("key", "touch")
+                    assert v == 1007 and o[51] == p.seats[well].paint
+                    assert o[35] == 0.225 and abs(o[10] - source[10] * 1.34) < 0.0002
+                    assert set(o) <= {1, 2, 3, 10, 11, 20, 35, 36, 51, 57, 62, 128, 129}
+                    assert all(o[51] not in tags(q) for q in before)
                 assert o[2] == source[2] and not o.get(52)
                 if source.get(62):
                     assert o[62] == 1 and o[57] == source[57] and not o.get(11)
@@ -207,8 +218,11 @@ def inspect(label, simulate=False):
                         assert o[k] == source[k]
             else:
                 assert not o.get(11) and not o.get(62)
-            if v in (33,1612,3600):
-                assert index>=p.cut_index
+            if v in (2904, 2905):
+                assert index < p.cut_index
+                continue
+            if v in (33, 1612, 3600):
+                assert index >= p.cut_index
                 continue
             if v == 1913:
                 assert set(o) <= {1, 2, 3, 10, 20, 30, 36, 85, 371}
@@ -328,8 +342,12 @@ def inspect(label, simulate=False):
         "approved_rows": p.start_rows,
         "original_groups": p.original_groups,
         "gate_x": p.end_x,
-        "last_x":p.finish_x,
+        "last_x": p.finish_x,
         "ending": coda,
+        "flow": dissolve.inspect(p),
+        "pressure_waves": refraction.inspect(p, rows),
+        "abutments": watercheck.seats(p, rows),
+        "inhabitants": dict(Counter(p.inhabitants.values())),
         "song_id": entry["k45"],
         "cache_sha256": CACHE_SHA,
         "song_offset": 22.5,

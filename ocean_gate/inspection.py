@@ -40,7 +40,11 @@ def inspect(label, until, stills, lead, *, return_advance_ms=0):
     # A diagnostic may move the return half of the ball's second double
     # tap. It can never change a file used by a course or a verification.
     if return_advance_ms:
-        assert label == "SunsetW7" and 0 < return_advance_ms <= 53 and until < 156 and lead == 0
+        assert (
+            (label == "SunsetW7" and until < 156 or label.startswith("SunsetW8") and until <= 185.11)
+            and 0 < return_advance_ms <= 53
+            and lead == 0
+        )
         i = commands.index("70.521281 down")
         assert commands[i + 1] == "70.572844 up"
         new_time = 70.521281 - return_advance_ms / 1000
@@ -61,10 +65,13 @@ def inspect(label, until, stills, lead, *, return_advance_ms=0):
         entries.append(f"{end + 0.054:.6f} up")
     assert end < 88.0 and active()
     im = snap()
+    ref = f"{label}-paused" if label.startswith("SunsetW8") else "SunsetW3-paused"
     for box in [(251, 54, 561, 85), (297, 147, 498, 163), (363, 285, 455, 373), (621, 292, 680, 349)]:
-        assert check(im, "SunsetW3-paused", box, tol=20), ("Check pause menu", box)
+        assert check(im, ref, box, tol=20), ("Check pause menu", box)
     if return_advance_ms:
-        assert check(im, "SunsetW7-paused", (97, 30, 167, 44), tol=5)
+        assert check(
+            im, ref if label.startswith("SunsetW8") else "SunsetW7-paused", (97, 30, 167, 44), tol=5
+        )
     now = datetime.now(UTC)
     folder = Path("checks") / f"{label}-Mac" / now.strftime("%H%M%S")
     folder.mkdir(parents=True)

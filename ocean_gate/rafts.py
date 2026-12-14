@@ -11,6 +11,7 @@ from math import floor
 from vectors import gem, tri
 
 from .atelier import mist, streak
+from .kirizuma import bridge
 from .lacquer import GLAZE, IVORY, JET, biome
 
 
@@ -181,7 +182,19 @@ def raft(p, w, d, s, b, *, both=False, simple=False, ground=False):
             with p.place(y=-s * d):
                 rim(p, a * 0.86, -s, b, part=seed + 1, run=False)
         else:
-            single(p, a, new_d, s, b, kind, field, lit, gold, heel, seed, simple)
+            arch = (
+                not simple
+                and a >= 78
+                and min(26, a * 0.23) <= d + 0.01
+                and not in_chamber(b)
+                and (seed % 5 < 2 or 7 < b < 27 or 111 < b < 129 or 158 < b < 175)
+            )
+            if arch:
+                bridge(p, a, s, b, field, lit, gold)
+                p.bridges = getattr(p, "bridges", [])
+                p.bridges.append((round(b, 3), round(a, 2), s))
+            else:
+                single(p, a, new_d, s, b, kind, field, lit, gold, heel, seed, simple)
         rim(p, a, s, b, depth=min(2.82, d * 0.2), part=seed, run=not simple and not in_chamber(b))
     p.islets = getattr(p, "islets", [])
     p.islets.append((round(b, 3), round(w, 2), round(a, 2), kind, ground))

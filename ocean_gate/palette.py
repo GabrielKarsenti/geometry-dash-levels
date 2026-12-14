@@ -30,7 +30,7 @@ PLAN = [
     (136, "111935 524986 121732 ab8cec 0d1429 332955 c15b75 fbad75"),
     (144, "261331 8e446c 220e2e f79b84 120e21 442047 d14d66 ffc558"),
     (152, "291725 b96550 2b1232 ffba65 1c0f23 582540 c64668 ffc460"),
-    (159, "191734 5a5b73 161c35 ec8780 130f23 2d2850 b24860 ff9854"),
+    (157.5, "191734 5a5b73 161c35 ec8780 130f23 2d2850 b24860 ff9854"),
     (160, "081931 155270 101e35 78c8d3 071429 112e46 9d4760 93e0d0"),
     (168, "122343 786582 192f48 e28774 0c192e 39314b b6605f cbd4a6"),
     (176, "302452 bd6974 202a48 fea563 161a31 51314d db6755 ffc46d"),
@@ -47,7 +47,7 @@ def light(p):
     for b, colors in PLAN[1:]:
         span = min(
             b - prev,
-            0.34 if b in (48, 96, 104, 112, 128, 144, 160) else 1.96 if b < 80 or 96 < b < 160 else 3.8,
+            0.34 if b == 96 else 1.62 if b == 48 else 3.94 if b < 80 or 96 < b < 160 else 4.28,
         )
         for (name, i), rgb in zip(c.items(), colors.split(), strict=True):
             p.tint(b - span, i, rgb, span)

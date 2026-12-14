@@ -99,10 +99,12 @@ def _mix(p, q, f):
 class _Sheet:
     """Draws in a 'sun frame' (+x faces the light) and clamps into the hull."""
 
-    def __init__(self, s, d, sun):
+    def __init__(self, s, d, sun, *, relief=False):
         self.s = s
         self.sun = sun
-        self.pl = _planes(_safe(d)) + _planes(_field(d))
+        # Reliefs can engrave right up to the ink. Both paths are clipped
+        # to the true field, including the line half-width on the return.
+        self.pl = ([] if relief else _planes(_safe(d))) + _planes(_field(d))
         u, t = d.foot, d.top
         best = None
         for i in range(17):

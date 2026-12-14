@@ -492,6 +492,7 @@ def wall(p, side, late):
     from .atelier import mist, streak
     from .bay import postgate
     from .islands import shrine
+    from .moonwindow import aperture, mirror
 
     ground = "151327" if late else "081229"
     halo = "fd9833" if late else "29aecc"
@@ -507,7 +508,7 @@ def wall(p, side, late):
             p.glow(244 * sign, 151, 338, 226, high, 1, 0.29)
             shrine(
                 p,
-                62 * sign,
+                182 * sign,
                 0,
                 1.1,
                 1,
@@ -519,7 +520,9 @@ def wall(p, side, late):
             )
         with p.place(z=3, s=1.11):
             lake(p, late)
-        with p.place(z=7):
+        with p.place(z=35):
+            aperture(p, late)
+        with p.place(z=51):
             postgate(p, 0, 0, 1.38, 0, lit=late, ropes=False)
         for i in range(63):
             a = rng.uniform(-454, 444)
@@ -531,12 +534,14 @@ def wall(p, side, late):
     else:
         with p.place(z=1, s=1.11):
             reflection(p, late)
+        with p.place(z=30):
+            mirror(p, late)
         p.glow(0, -51, 167, 288, halo, 3, 0.34)
         for j in range(9):
             for sign in (-1, 1):
                 x = sign * (39 + j * 0.8) + rng.uniform(-5, 5)
                 gem(p, x, -j * 5.5 - 2, 18 + 0.97 * j, 4.75, ink, 4)
-        for j in range(210):
+        for j in range(114):
             u = rng.random() ** 2
             x = rng.uniform(-355, 355)
             y = -3 - 189 * u

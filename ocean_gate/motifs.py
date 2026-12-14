@@ -1,10 +1,13 @@
-"""Common brass work and textiles. Local y is up. A rosette is a family crest."""
+"""Common brass work and textiles. Local y is up. The manta is the house crest."""
 
 from math import atan2, degrees
 
 from vectors import gem
 
-from .atelier import blade, center, path, streak
+from . import crest
+from .atelier import blade, path, streak
+
+mon = crest.mon
 
 GILT = "db9153"
 HONEY = "ffcc79"
@@ -14,30 +17,6 @@ WOOD = "8b3027"
 PAINT = "cd4c2d"
 INK = "101a2c"
 BLACK = "090d1e"
-
-
-def mon(p, x, y, r, z=0, *, dark=False, small=False, hd=None, light=True, brass=GILT):
-    """Eight rice-grain petals around a riveted boss."""
-    with p.place(x, y, s=r, z=z, hd=hd):
-        p.dot(0, 0, 2.1, BLACK)
-        p.dot(0, 0, 2, brass, 1)
-        p.dot(0, 0, 1.8, INK if dark else "803e2c", 2)
-        if small:
-            p.dot(0, 0, 1.56, HONEY, 3)
-            gem(p, 0, 0, 1.35, 0.27, BURNT, 4, 25, hd=True)
-            gem(p, 0, 0, 1.35, 0.27, BURNT, 4, -25, hd=True)
-            p.dot(-0.21, 0.32, 0.47, GLINT, 5, hd=True)
-        else:
-            for j in range(8):
-                a = 45 * j
-                p.oval(*center(0.51, a), 0.74, 0.338, brass if j % 3 else HONEY, 3, a)
-                if light:
-                    gem(p, *center(0.54, a), 0.56, 0.081, GLINT, 4, a, hd=True)
-            p.dot(0, 0, 0.5, BURNT, 4)
-            p.dot(0, 0, 0.38, HONEY, 5)
-            p.dot(-0.04, 0.05, 0.18, GLINT, 6, hd=True)
-        if light:
-            gem(p, 0, 0.951, 0.72, 0.105, GLINT, 6, hd=True)
 
 
 def tassel(p, x, y, s, z=0, *, mode=1, hd=None):

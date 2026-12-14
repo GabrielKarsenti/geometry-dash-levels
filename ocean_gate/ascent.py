@@ -64,6 +64,7 @@ def breathe(p):
 
 
 def swim(p):
+    from .goldleaf import face
     from .lacquerdragon import scale_light, whisker
 
     fr = art.frames()
@@ -93,6 +94,7 @@ def swim(p):
                     art.head(p)
                     whisker(p)
                     art.beard(p)
+                    face(p)
                     art.antlers(p, True)
                     art.barbels(p, True)
                     breathe(p)
@@ -117,9 +119,9 @@ def sea_spirit(p):
         101.85,
         114.09,
         107.85,
-        cx=47,
-        y=148,
-        speed=-36.72,
+        cx=44,
+        y=168,
+        speed=-25.5,
         z=-303,
         layer=17,
         scale=0.84,
@@ -139,8 +141,8 @@ def sea_spirit(p):
         ):
             p.move(t, ride, 0, h, n, ease=1)
         with p.place(g=ride):
-            p.glow(111, 44, 300, 210, "f48622", -4, 0.42)
-            p.glow(134, 73, 189, 106, "ff9635", -3, 0.28)
+            p.glow(111, 44, 300, 210, "2d86c0", -4, 0.33)
+            p.glow(134, 73, 189, 106, "ff9635", -3, 0.18)
             p.glow(-116, 43, 388, 217, "a35250", -4, 0.39)
             swim(p)
             # Gilt sediment becomes the palace embers after the dual.

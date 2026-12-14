@@ -96,8 +96,8 @@ def wire(p):
             assert u == -1
         pair = name.rsplit(" ", 1)[0] if kind in ("flight", "split") else name
         if pair not in signals:
-            shade = "205062" if kind == "flight" else "000000" if kind == "code" else "316474"
-            channel = p.locked("unseal | " + pair, shade, blend=kind == "code")
+            shade = "092937" if kind == "flight" else "000000" if kind == "code" else "123648"
+            channel = p.locked("unseal | " + pair, shade, blend=True)
             flash(p, index, channel, kind == "flight", kind == "code")
             signals[pair] = channel
             p.gate_types[kind] += 1
@@ -120,6 +120,10 @@ def key(p, channel):
 
 
 def receivers(p):
+    from .moorings import mount
+
+    p.seats = {}
+    p.wet_leaves = {}
     # Receivers are set behind the entire playfield. Nothing that projects
     # beyond a moving collider is painted as a touchable or a landing edge.
     for j, gate in p.sockets.items():
@@ -130,8 +134,6 @@ def receivers(p):
         u = gate.u
         tip = y + u * h / 2
         end = tip + e[29]
-        # The old frame extended all the way to the roof. A narrow intake
-        # and the retreating jaw now provide the only sense of connection.
         shift = 0
         gg = None
         if x + w > p.end_x:
@@ -139,6 +141,7 @@ def receivers(p):
             shift = 150
             p.move(176.1, gg, shift, 0, 0.75)
         with p.place(x - shift, 0, z=-106, layer=38, g=[gg, p.gate_out] if shift else gg):
+            mount(p, j, gate, shift)
             c = gate.channel
             if gate.kind == "code":
                 p.shape(1888, 0, y, w * 4.1, h * 1.1, c, 4)

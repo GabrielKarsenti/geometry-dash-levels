@@ -222,6 +222,13 @@ def styles(c, near):
         family = "tooth"
         wanted = [(1.008, crest(1.42), 1), (1.006, 1.21, 1), (1.004, 1.16, 1)]
         slopes = [0, 9, -9]
+    # Small swimmers turn into the current. Selection still goes through
+    # the same tangent-plane clearance test in both player lanes.
+    sea = 27.2 < b < 65.2 or 101.6 < b < 111.8 or 126.6 < b < 144 or 160 < b < 174
+    if not rooted and not c.both and sea and c.y > 39 and c.y < 259 and c.radius >= 11:
+        family = "current"
+        wanted = [(1.006, crest(1.52), 1.23), (1.008, 1.24, 1.17), (1.005, 1.17, 1.14)]
+        slopes = [90, 83, 97, 0]
     # The two closing teeth run tangent to the 12-degree held dash.
     if b > 185:
         family = "tooth"

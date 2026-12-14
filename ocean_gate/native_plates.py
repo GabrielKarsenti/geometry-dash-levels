@@ -20,8 +20,11 @@ STILLS = {
     "Prologue": 1.54,
     "Ferry": 19.39,
     "Carp": 33.82,
+    "Koi": 40.36,
     "Bell": 46.16,
+    "Opening": 48.63,
     "Breakers": 51.15,
+    "Foam": 54.75,
     "Jellies": 59.26,
     "Puzzle": 65.78,
     "Moon pool": 69.53,
@@ -31,10 +34,12 @@ STILLS = {
     "Dragon": 105.4,
     "Shrine": 118.15,
     "Whales": 132.32,
+    "Breach": 134.51,
     "Return code": 145.14,
     "Dawn": 149.63,
     "Lanterns": 164.43,
     "Horizon": 178.90,
+    "Gate at dusk": 181.96,
     "Dash": 184.78,
 }
 
@@ -43,7 +48,16 @@ def game_window():
     out = subprocess.check_output(["./gdstate"], text=True)
     if "GD active true" not in out:
         raise RuntimeError("Game lost focus")
-    wins = [int(r.split()[3]) for r in out.splitlines() if "GD window" in r and "1626.0, 1083.0" in r]
+    wins = []
+    for row in out.splitlines():
+        if not row.startswith("GD window ") or " 1 (" not in row:
+            continue
+        bounds = row.split("(", 1)[1].split(")", 1)[0].split(",")
+        if len(bounds) != 4:
+            continue
+        w, h = map(float, bounds[2:])
+        if h > 450 and abs(h / w - 0.666) < 0.012:
+            wins.append(int(row.split()[3]))
     if len(wins) != 1:
         raise RuntimeError("Missing game window")
     return wins[0]
@@ -51,7 +65,22 @@ def game_window():
 
 def plates(folder, final=False):
     shots = (
-        {"Clasp": 0.673, "Ascent": 0.918, "Crossing": 1.055, "Turn": 1.172}
+        {
+            "Clasp": 0.66,
+            "Ascent": 0.95,
+            "Crossing": 1.089,
+            "Turn": 1.425,
+            "Glide": 2.14,
+            "Wingtips": 3.04,
+            "Wake": 3.47,
+            "Torii": 4.24,
+            "Gateflight": 5.11,
+            "Sunthread": 6.42,
+            "Spark": 7.18,
+            "Boat": 8.37,
+            "Lantern sea": 9.17,
+            "Farewell": 10.15,
+        }
         if final
         else {name: (beat * T + 0.048) for name, beat in STILLS.items()}
     )
@@ -102,7 +131,7 @@ def plates(folder, final=False):
             result[name] = {
                 "planned": offset,
                 "initiated": round(actual, 4),
-                "ok": queue.wait(timeout=4) == 0 and path.is_file(),
+                "ok": queue.wait(timeout=12) == 0 and path.is_file(),
             }
         (dest / "stills.json").write_text(json.dumps(result, indent=2))
         print("Geometry Dash stills", len(result), flush=True)

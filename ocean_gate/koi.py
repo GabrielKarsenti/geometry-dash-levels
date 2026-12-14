@@ -6,6 +6,7 @@ from vectors import arc, bezier, gem, mirrored
 
 from .art import plane, school
 from .atelier import center, path, pivot, streak, taper
+from .goldleaf import carp
 
 
 def arcwater(p, a, b, r, d, c, z, salt):
@@ -41,20 +42,21 @@ def pair(p, k):
     p.glow(2, 73, 213, 142, tint, 0, 0.27)
     p.glow(64, 42, 78, 86, tint, 1, 0.26)
     for j in range(2):
-        col = (tint, (0.39, 0.19)[j], True)
+        col = (tint, (0.26, 0.105)[j], True)
         arcwater(
             p, 63 + 22 * j, 127 + 19 * j, 107 + j * 7, 62 + j * 9, col, 3 + j * 2, 501 + j + k * 10
         )
     # Streaming filaments on the inside of the turn, revealed by the gill.
-    for j in range(4):
+    for j in (0, 3):
         ends = bezier(
             (-72, 14 + j * 3), (-23, 46 + j * 4), (42, 66 - j * 6), (51 - j * 3, 3 - j * 6), 10
         )
-        taper(p, ends, [0.19, 1.31], (tint, 0.42, True), 6, hd=True)
+        taper(p, ends, [0.19, 1.31], (tint, 0.25, True), 6, hd=True)
     with p.place(z=11):
         with p.place(g=tail_g):
             tail(p, copper)
         fish(p, copper)
+        carp(p, copper)
         p.glow(41, 66, 130, 54, tint, 30, 0.16, -21, hd=True)
 
 
@@ -107,7 +109,7 @@ def twin(p):
         for j, beat in enumerate((27.95, 31.93, 35.94, 39.8)):
             swell = p.group()
             p.alpha(24, swell, 0)
-            p.alpha(beat, swell, 0.45, 0.17)
+            p.alpha(beat, swell, 0.23, 0.4)
             p.scale(beat, swell, pivotid, 4.8, 2.6, ease=3)
             p.alpha(beat + 0.24, swell, 0, 2.21)
             with p.place(g=swell):

@@ -47,7 +47,7 @@ def lantern(p, box, late):
     # The highest mark remains behind the action cue and the player.
     shade = "04091b" if not late else "100b1e"
     warm = "ffaf59" if late else "2fddd2"
-    rx, ry = (61, 36) if not late else (65, 36)
+    rx, ry = (53, 31.5) if not late else (56, 31)
     with p.place(x, y, g=[pool, tide], z=-14, layer=29):
         for j in range(12):
             t = pi * (j + 0.5) / 6
@@ -55,7 +55,7 @@ def lantern(p, box, late):
             r = 1 / hypot(ax, ay)
             a = degrees(atan2(ay, ax)) + 90
             # The dark side of each wash starts 3.6 radii away.
-            ink = (shade, 0.35 if not late else 0.385)
+            ink = (shade, 0.42 if not late else 0.446)
 
             def point(n, ax=ax, ay=ay, r=r):
                 return ax * r * n, ay * r * n
@@ -82,8 +82,8 @@ def wader(p, t, late, scene):
 
     crane = p.group(scene + " | crane on the shoal")
     p.alpha(t - 13, crane, 0)
-    p.alpha(t - 8.63, crane, 0.88, 1.45)
+    p.alpha(t - 8.63, crane, 0.69, 1.85)
     p.alpha(t - 0.5, crane, 0, 0.83)
     p.move(t - 8.5, crane, 14, 0, 7.5, ease=1)
-    with p.place(-89 if not late else 77, -57 if not late else -98, z=82, g=crane, s=1.31):
+    with p.place(-153 if not late else 158, -76 if not late else -103, z=82, g=crane, s=0.91):
         roost(p, late)

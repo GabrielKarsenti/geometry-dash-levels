@@ -43,7 +43,7 @@ def review(p, label):
     # Count projected visible primitives and light changes. These are scene
     # complexity proxies only. Model render speed cannot stand in for GD FPS.
     samples = []
-    for i in range(round(END*2)):
+    for i in range(round(END * 2)):
         b = 0.125 + 0.5 * i
         fields = {"beat": b, "run_time": round(b * T, 5)}
         for setting, ld in (("full", False), ("low", True)):
@@ -154,7 +154,7 @@ def publish(p, label):
         )
     montage(
         p,
-        [185,186.68,187.96,189.34,191.56,192.27,194.03,196.4,201.65,205.82],
+        [185, 186.68, 187.96, 189.34, 191.56, 192.27, 194.03, 196.4, 201.65, 205.82],
         w=715,
         n=2,
         aa=2,

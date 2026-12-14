@@ -311,7 +311,7 @@ def island(p, x, y, s, z=0, *, left=True, seed=0, lit=False):
 
 def greatbay(p, late=False):
     prefix = "sunset" if late else "inlet"
-    begin, end, beat = (170.15, 190, 185.06) if late else (0.012, 10.42, 0.4)
+    begin, end, beat = (168.42, 190, 185.06) if late else (0.012, 12.3, 0.4)
     x, y = (209, 102) if late else (183, 84)
     with plane(
         p,
@@ -323,7 +323,7 @@ def greatbay(p, late=False):
         y=y,
         speed=4.21 if late else 4.9,
         moor=186.89 if late else None,
-        fade=2.6,
+        fade=7.56 if late else 5.46,
         z=-621,
         layer=11,
     ):
@@ -500,7 +500,7 @@ def greatbay(p, late=False):
         y=y,
         speed=8.5,
         moor=187.26 if late else None,
-        fade=2.75,
+        fade=6.93 if late else 4.8,
         z=-540,
         layer=14,
     ):
@@ -522,13 +522,14 @@ def greatbay(p, late=False):
         y=y - 15,
         speed=22 if late else 13.4,
         moor=186.83 if late else None,
-        fade=2.54,
+        fade=6.88 if late else 3.95,
         z=-436,
         layer=16,
     ):
         if late:
             # The ship glides past the uprights and into daylight.
             postgate(p, -223, -21, 3.06, 0, lit=True)
+            seawall(p, -223, -21, 89, True)
             with p.place(-223, -22, z=32):
                 for i in (-1, 1):
                     p.glow(i * 88, 0, 108, 31, "ffad54", 1, 0.41)
@@ -536,6 +537,7 @@ def greatbay(p, late=False):
                         gem(p, 88 * i, -j * 2.22, 75 - j * 7.61, 1.6, "f98e4d", 2, hd=True)
         else:
             postgate(p, 0, 0, 2.315, 0, lit=False)
+            seawall(p, 0, 0, 68, False)
             for i in (-1, 1):
                 p.glow(i * 68, 1, 82, 17, "ff9b47", 27, 0.51)
                 for j in range(8):
@@ -716,3 +718,63 @@ def reprise(p):
         swallows(p, 260, 251, 93, 31, 4, 1.18, 741, "39182d", 1, hd=False)
         swallows(p, 323, 279, 75, 44, 3, 1.01, 742, "39182d", 1, hd=False)
         p.glow(217, 156, 427, 149, "ff9648", 3, 0.16)
+
+
+def seawall(p, cx, base, spacing, warm):
+    """The two lacquer posts enter the same sea, with separate reflections
+    at their true projected feet. Water covers the toes of the pilings."""
+    from vectors import bezier
+
+    from .iwato import heron
+
+    ink = "211126" if warm else "07152b"
+    tile = "572038" if warm else "112036"
+    brass = "ec9855" if warm else "967568"
+    edge = "ffe2a0" if warm else "8ecbd1"
+    k = spacing / 88
+    with p.place(cx, base, z=30):
+        for u in (-1, 1):
+            with p.place(u * spacing, 0, s=k):
+                # Slightly splayed stone contacts. Step at the water line.
+                poly(p, [(-15.8, 6), (15.8, 6), (20.3, -7), (21.5, -10), (-21, -10), (-18, -7)], ink, 0)
+                p.rect(0, 3.8, 34.46, 4.81, tile, 1)
+                p.rect(0.4, 6, 34.68, 1.24, brass, 2)
+                p.rect(u * 11, -1, 2.27, 8.4, brass, 2, 8.1 * u)
+                p.rect(0, -5, 40.46, 3.91, tile, 3)
+                gem(p, -0.7, -7.1, 93, 3.17, ink, 4)
+                for s in (-1, 1):
+                    wake = bezier((0, -7), (s * 12, -5), (s * 24, -2), (s * (45 + 5 * u), -8), 8)
+                    taper(p, wake, [1.74, 0.22], edge, 5)
+                    taper(p, [(x, y - 1.92) for x, y in wake], [2.1, 0.16], brass, 4)
+                for i in range(5):
+                    v = -10.61 - 3.9 * i
+                    gem(
+                        p,
+                        -u * 3 * i,
+                        v,
+                        54 - 6 * i,
+                        2.38 - i * 0.23,
+                        (ink, 0.77 - 0.12 * i),
+                        5,
+                        hd=i > 1,
+                    )
+                    gem(
+                        p,
+                        u * (17 - 5 * i),
+                        v + 1,
+                        42 - 5.5 * i,
+                        1.21,
+                        (edge, 0.85 - 0.1 * i),
+                        6,
+                        hd=i > 1,
+                    )
+        # The bird at the entrance has its head bowed. On the return it
+        # looks out over the water just as the other bird takes flight.
+        with p.place(-spacing - 57, 1 if warm else -1, s=0.82 if warm else 0.69, z=9):
+            poly(p, [(-42, -8), (-35, -3), (-13, 1), (11, 1), (18, -4), (27, -2), (36, -9)], ink, 0)
+            gem(p, -1, -9, 93, 1.72, edge, 1)
+            gem(p, 6, -13, 53, 1.3, (edge, 0.54), 2)
+            taper(p, [(-31, -3), (-6, 0.56), (11, 0.3)], [0.22, 1.18], brass, 2)
+            with p.place(0, 0.7, z=3):
+                heron(p, warm, 0 if warm else 1)
+            p.shape(1888, 0, -14, 27, 41, (edge, 0.14, True), 0, hd=True)

@@ -111,13 +111,13 @@ def seal(p, index):
                 echo(p, 0, 0, 1.08, 2, "092646")
             p.glow(0, 0, 731, 78, edge, 38, 0.53)
             gem(p, 0, 0, 772, 4.2, edge, 39, hd=True)
-        mist(p, 0, -48, 1157, 498, ("060c25", 0.52), 77)
-        mist(p, 0, 124, 1091, -175, ("140e28", 0.38), 78)
+        mist(p, 0, -48, 1157, 498, ("060c25", 0.27), 77)
+        mist(p, 0, 124, 1091, -175, ("140e28", 0.20), 78)
         # The horizon lives on a real pair of splitting silk doors. Keep
         # the mountain tops in silhouette through the memory prompt.
         dusk = p.group(name + " | reading light")
-        p.alpha(t - 13, dusk, 0.87)
-        p.alpha(t - 4.57, dusk, 0.21, 1.03)
+        p.alpha(t - 13, dusk, 0.44)
+        p.alpha(t - 4.67, dusk, 0.1, 1.73)
         p.alpha(t - 0.34, dusk, 0, 0.49)
         with p.place(g=dusk):
             mist(p, 0, 202, 1264, -359, ("050c22", 0.64), 79)

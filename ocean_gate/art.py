@@ -31,13 +31,20 @@ def plane(
     moor=None,
 ):
     """Drift in editor units per beat on a locked stage. Spawn before the frame enters."""
+    from .dissolve import REELS, fade_reel
+
+    reel = REELS.get(name)
+    if reel:
+        start, stop, speed = reel.first, reel.last, reel.drift
     start = max(start, 0.012)
     lock = p.group(name)
     group = [lock]
-    if start > 0.025:
+    if reel:
+        fade_reel(p, name, lock, reel)
+    elif start > 0.025:
         p.alpha(max(0.007, start - 8), lock, 0)
         p.alpha(start, lock, 1, fade)
-    if stop < 190:
+    if stop < 190 and not reel:
         p.alpha(stop - fade, lock, 0, fade)
     travel = min(stop, moor) - start if moor is not None else stop - start
     assert travel > 0

@@ -28,7 +28,10 @@ def proof(p):
             continue
         i = lookup[q[21]]
         count[i] += 1
-        if q.get(20) == 9 or 28 <= q.get(20, 0) <= 39 or not swatches[i][1]:
+        # Layer 38 contains only static architecture and water washes.
+        # Its lit channels are already exact. Quantize the remaining masonry
+        # with the background to keep room for the ink across all transitions.
+        if q.get(20) == 9 or 28 <= q.get(20, 0) <= 37 or not swatches[i][1]:
             full.add(i)
     # Treat a luminous transparent stroke and a solid differently even if
     # their apparent color matches on the current backdrop.

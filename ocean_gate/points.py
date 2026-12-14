@@ -6,6 +6,7 @@ Large groups share a dark foot, so the ridge reads as a series of points.
 
 from vectors import rot
 
+from . import kabuto, kasago, shellfire, wardens
 from .clearwater import shapes, sweep
 from .garnet import cut as point
 
@@ -155,10 +156,60 @@ def hazard(p, idx):
     s = Tooth(p, d.angle)
     tip = p.lights["metal"] if c.radius >= 16 else pigments(c.beat)[3]
     shade(s, d, c)
-    if d.design in ("tooth", "ridge", "fin"):
-        point(s, d, c, tip)
+    # The one place that keeps the shards is the actual breaking seal.
+    b = c.beat
+    vertical = abs((d.angle + 90) % 180 - 90) < 45
+    if 95.35 <= b < 101.38:
+        painter = point if d.design in ("tooth", "ridge", "fin") else pair
+    elif not vertical:
+        painter = kasago.carve
+    elif b > 174.8:
+        # Crabs walk along the jetty. Broad fans and draping anemones hang
+        # from the underside. No motif spans the entire last approach.
+        if c.radius < 14:
+            painter = wardens.reef
+        elif 176.1 < b < 178.36 or 181.9 < b < 182.22 or 185 < b < 185.76:
+            painter = kabuto.carve
+        elif 178.63 < b < 179.21 or 180.2 < b < 181.32 or 183.25 < b < 183.5:
+            painter = wardens.reef
+        elif 178.35 < b < 178.6 or 182.35 < b < 183.2 or b > 185.81:
+            painter = shellfire.carve
+        else:
+            painter = shellfire.comb
+    elif c.radius >= 15 and (
+        1.89 < b < 2.61
+        or 2.65 < b < 3.01
+        or 7.15 < b < 7.38
+        or 8.84 < b < 9.17
+        or d.design in ("tooth", "fin", "ridge")
+        and c.serial % 5 in (1, 3)
+        and (d.angle + 90) % 360 < 180
+    ):
+        painter = kabuto.carve
+    elif 3.6 < b < 4.21 or 5.98 < b < 6.5 or 8.38 < b < 8.67 or 10.18 < b < 10.59:
+        painter = wardens.reef
+    elif d.design in ("fin", "tooth") and c.serial % 5 == 3:
+        painter = shellfire.carve
+    elif (
+        d.design in ("double", "sliver")
+        and c.radius >= 12
+        and (b < 27 or 62.7 < b < 97 or 109.3 < b < 126 or b >= 142.9)
+    ):
+        painter = wardens.fox
+    elif (
+        d.design == "ridge"
+        and 64 < b < 95
+        or (b > 112 and b < 129 or b > 143 and b < 160)
+        and d.design != "fin"
+    ):
+        painter = wardens.reef
+    elif d.design in ("tooth", "ridge", "fin"):
+        painter = shellfire.comb if c.radius > 12 or d.design == "ridge" else shellfire.carve
     else:
-        pair(s, d, c, tip)
+        painter = wardens.reef if d.design == "sliver" else kasago.carve
+    p.inhabitants = getattr(p, "inhabitants", {})
+    p.inhabitants[idx] = painter.__module__.split(".")[-1] + "." + painter.__name__
+    painter(s, d, c, tip)
     p.temper[idx] = d
 
 

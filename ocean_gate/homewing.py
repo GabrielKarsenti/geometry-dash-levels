@@ -125,7 +125,9 @@ def _wing(p, at, k, f, spots):
     # Star spots.
     for s, v, d in spots:
         x, y, l, t, _ = at(s)
-        gem(p, k * x, y + 0.85 * (v * l if v > 0 else v * t), 0.7 * d, 1.2 * d, SPOT, 6, k * 20, hd=True)
+        gem(
+            p, k * x, y + 0.85 * (v * l if v > 0 else v * t), 0.7 * d, 1.2 * d, SPOT, 6, k * 20, hd=True
+        )
     for s, v in STARS:
         x, y, l, _, _ = at(s)
         star(p, k * x, y + v * l, 4.2, 4.2, "fff1cf", 6, hd=True)
@@ -180,7 +182,16 @@ def _body(p, f):
     )
     poly(
         p,
-        [(0.0, 13.0), (6.0, 9.0), (9.0, 0.0), (6.0, -11.0), (0.0, -17.0), (-6.0, -11.0), (-9.0, 0.0), (-6.0, 9.0)],
+        [
+            (0.0, 13.0),
+            (6.0, 9.0),
+            (9.0, 0.0),
+            (6.0, -11.0),
+            (0.0, -17.0),
+            (-6.0, -11.0),
+            (-9.0, 0.0),
+            (-6.0, 9.0),
+        ],
         RIDGE,
         11,
     )
@@ -197,11 +208,22 @@ def _saddle(p):
             p.line(k * 6.0, -1.0, k * 14.0, -4.6, 0.9, "c98d3c", -1, hd=True)
         poly(
             p,
-            [(-6.4, -0.6), (-4.4, 2.8), (-1.6, 4.0), (1.6, 4.0), (4.4, 2.8), (6.4, -0.6), (4.0, -3.8), (-4.0, -3.8)],
+            [
+                (-6.4, -0.6),
+                (-4.4, 2.8),
+                (-1.6, 4.0),
+                (1.6, 4.0),
+                (4.4, 2.8),
+                (6.4, -0.6),
+                (4.0, -3.8),
+                (-4.0, -3.8),
+            ],
             GOLD,
             0,
         )
-        poly(p, [(-3.7, 0.0), (-2.5, 2.4), (2.5, 2.4), (3.7, 0.0), (2.3, -2.4), (-2.3, -2.4)], LACQUER, 1)
+        poly(
+            p, [(-3.7, 0.0), (-2.5, 2.4), (2.5, 2.4), (3.7, 0.0), (2.3, -2.4), (-2.3, -2.4)], LACQUER, 1
+        )
         path(p, [(-4.4, 2.8), (-1.6, 4.0), (1.6, 4.0), (4.4, 2.8)], 0.6, "ffe3a0", 2, hd=True)
         # The passenger: a small angular ember, far away and burning.
         p.glow(0, 0.2, 26, 22, "ffb04a", 2, 0.55)
@@ -220,7 +242,14 @@ def _tail(p, f):
     pts = bezier(p0, c1, c2, p1, 3) + bezier(p1, c3, c4, p2, 3)[1:]
     widths = [5.4, 4.4, 3.4, 2.5, 1.7, 0.9, 0.2]
     taper(p, pts, widths, TAIL, 17)
-    path(p, [(x + 0.5 * w + 0.2, y) for (x, y), w in zip(pts[:5], widths)], 0.6, ("cdbdf7", 0.8), 18, hd=True)
+    path(
+        p,
+        [(x + 0.5 * w + 0.2, y) for (x, y), w in zip(pts[:5], widths)],
+        0.6,
+        ("cdbdf7", 0.8),
+        18,
+        hd=True,
+    )
     for i in (1, 2, 3):
         (ax, ay), (bx, by) = pts[i - 1], pts[i + 1]
         n = math.hypot(bx - ax, by - ay)
