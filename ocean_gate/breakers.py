@@ -1,0 +1,272 @@
+"""The current folds into a crest at the dash. Shallows turn blue behind it."""
+
+import itertools
+from random import Random
+
+from vectors import bezier, gem, mirrored
+
+from .art import bubbles, plane
+from .atelier import mist, path, poly, streak, taper
+from .islands import shoal
+from .manta import stroke
+from .motifs import mon
+
+
+def roller(p, cold=True):
+    base = "093253" if cold else "462239"
+    middle = "125071" if cold else "843249"
+    light = "267799" if cold else "b6564d"
+    top = "62bfbf" if cold else "f2a25a"
+    foam = "b9e7ce" if cold else "ffd992"
+    # A double curl with an open eye and an arcing spine. Flecks are attached
+    # to the front lip, never to individual inputs.
+    edge = stroke(
+        (-321, -124),
+        (-222, -126),
+        (-126, -71),
+        (-93, 18),
+        (-23, 214),
+        (146, 87),
+        (92, 31),
+        (64, 66),
+        (26, 33),
+        (33, -32),
+        (39, -91),
+        (127, -113),
+        (226, -72),
+        n=8,
+    )
+    poly(p, [*edge, (277, -187), (-340, -193)], base, 0)
+    for i in range(4):
+        pts = stroke(
+            (-326 + i * 37, -120 - i * 9),
+            (-212 + i * 42, -100 - i * 7),
+            (-133 + i * 26, -53),
+            (-89 + i * 24, 18),
+            (-29 + i * 14, 126 - i * 14),
+            (91 - i * 24, 138 - i * 18),
+            (100 - i * 19, 58 - i * 12),
+            n=6,
+        )
+        taper(
+            p,
+            pts,
+            [0.1, 6, 9, 11, 15, 16, 18, 15, 11, 7, 5, 3, 0.3],
+            middle if i % 2 == 0 else light,
+            1,
+            hd=i > 1,
+        )
+        path(p, pts, 1.77, "85d0c2" if cold else "f58955", 2, hd=True)
+    taper(
+        p,
+        edge[1:21],
+        [4, 5, 6, 7, 8, 8, 10, 13, 14, 17, 19, 21, 22, 25, 24, 23, 21, 18, 6, 0.61],
+        top,
+        3,
+    )
+    path(p, edge[:19], 2.76, foam, 4)
+    for j in range(5):
+        pts = bezier(
+            (-17 + j * 9, 66 - j * 6),
+            (-74 + j * 10, -73),
+            (-1 + j * 10, -173),
+            (218 + j * 12, -86 + j * 6),
+            8,
+        )
+        path(
+            p,
+            pts,
+            2.33 if j % 2 else 1.36,
+            light if j % 2 else "54849d" if cold else "bd593f",
+            2,
+            hd=j > 1,
+        )
+    rng = Random(775)
+    for i, (x, y) in enumerate(edge[7:19]):
+        s = rng.uniform(3, 12.58)
+        p.dot(x, y, s * 1.56, foam, 5, hd=bool(i % 2))
+        for _ in range(3):
+            p.dot(
+                x + rng.uniform(-11, 10), y + rng.uniform(2, 22), rng.uniform(1.16, 5), foam, 5, hd=True
+            )
+    # Foam fingers break off the crest into the play direction.
+    for j, (x, y, r) in enumerate(
+        [(93, 62, 1), (62, 61, 0.52), (80, 79, 0.72), (4, 119, 0.62), (-39, 75, 0.57), (-93, 22, 0.66)]
+    ):
+        with p.place(x, y, s=r, z=6, hd=j != 0):
+            a = stroke((-16, -2), (-12, 21), (21, 14), (19, -1), (18, -12), (4, -8), (8, -15), n=5)
+            taper(p, a, [7, 8, 9, 10, 10, 9, 8, 6, 5, 4, 2], foam, 0)
+            p.dot(8, -14, 6.1, foam, 1)
+            p.dot(19, -21, 4.52, foam, 1)
+            p.glow(7, 3, 58, 58, "76eeff" if cold else "ff8d43", 2, 0.28)
+    p.glow(-36, 54, 342, 211, "38b6d1" if cold else "ff662c", 7, 0.31)
+    p.glow(62, 82, 228, 99, "72e2f1" if cold else "ffaf4a", 7, 0.26, -19, hd=True)
+    mist(p, -14, -44, 803, 441, ("0b1632", 0.78), 8)
+
+
+def surge(p):
+    with plane(
+        p,
+        "surf | flood crest",
+        46.83,
+        58.6,
+        51.89,
+        cx=124,
+        y=118,
+        speed=51.7,
+        z=-385,
+        layer=17,
+        fade=1.43,
+    ):
+        crest = p.group()
+        p.move(47.01, crest, 0, 72, 1.34, ease=3)
+        p.move(48.38, crest, 0, -67, 3.4, ease=1)
+        p.move(51.82, crest, 0, 29, 2.8, ease=1)
+        p.move(54.63, crest, 0, -86, 3.79, ease=1)
+        with p.place(g=crest, s=0.843):
+            roller(p)
+        with p.place(343, -70, s=0.48, z=12, hd=True):
+            roller(p)
+    with plane(
+        p,
+        "surf | spray",
+        46.88,
+        58.97,
+        50.87,
+        cx=84,
+        y=130,
+        speed=40,
+        z=-234,
+        layer=20,
+        fade=1.01,
+        ld=True,
+    ):
+        rng = Random(8456)
+        for j in range(7):
+            seg = p.group()
+            at = 47.72 + j * 1.25
+            p.alpha(45, seg, 0)
+            p.alpha(at, seg, 0.74, 0.43)
+            p.move(at, seg, 46, 113, 3.17, ease=3)
+            p.alpha(at + 1.58, seg, 0, 1.49)
+            with p.place(j * 51 - 114, -29, g=seg):
+                for k in range(14):
+                    x, y = rng.uniform(-155, 122), rng.uniform(-76, 34)
+                    d = rng.uniform(1, 4.21)
+                    p.oval(x, y, d * 1.37, d, "62bfbf", 1, 25)
+                    if k % 4 == 0:
+                        p.glow(x, y, 16, 15, "67ffff", 2, 0.34)
+        shoal(p, -178, 26, 195, 28, 76, "08415c", 2, h=13, rise=-48)
+        shoal(p, 213, -46, 199, 26, 198, "164265", 2, h=12, rise=68)
+    with plane(
+        p, "surf | downstream", 47, 65.5, 56, cx=80, y=173, speed=17.3, z=-471, layer=15, fade=1.23
+    ):
+        for k in (-1, 1):
+            with mirrored(p, vertical=k < 0, horizontal=k < 0):
+                for j in range(5):
+                    pts = stroke(
+                        (-723, -44 - 5 * j),
+                        (-275, -212 - j * 12),
+                        (-17, 164 + j * 14),
+                        (371, 85 + j * 4),
+                        (464, 59 + j * 4),
+                        (512, 86),
+                        (624, 105 + j * 9),
+                        n=8,
+                    )
+                    path(p, pts, 1.63 if j == 0 else 0.91, ("5cdad1", 0.32), 2, hd=j >= 2)
+                    if j % 2 == 0:
+                        for a, b in itertools.pairwise(pts[::2]):
+                            streak(p, *a, *b, 2.52, ("87fff2", 0.37), 3, hd=True)
+        for j in range(12):
+            bubbles(p, -475 + j * 82, -136, 2.17, 361 + j, 8, 6, dx=-43, height=194)
+
+
+def jelly(p, x, y, s, z, name, b, color="f4859c", small=False, *, hd=None):
+    # Bell contracts and glides. A separate trigger rocks the two outer arms.
+    g = p.group(name)
+    dy = 18 if not small else 24
+    p.move(b, g, 0, dy, 1.48, ease=3)
+    p.move(b + 1.51, g, 0, -dy, 2.89, ease=1)
+    p.move(b + 4.45, g, 0, dy, 1.97, ease=3)
+    with p.place(x, y, s=s, z=z, g=g, hd=hd):
+        p.glow(0, 0, 151, 123, color, 0, 0.39)
+        n = 3 if small else 6
+        for j in range(n):
+            t = (j - (n - 1) / 2) / n
+            d = (1.6 - abs(t)) * 74
+            pts = stroke(
+                (t * 45, 0),
+                (t * 61, -25),
+                (t * 72 + 13, -29),
+                (t * 49 + 9, -52),
+                (t * 37 + 2, -68),
+                (t * 134 + 19, -d * 0.88),
+                (t * 135 + 11, -d),
+                n=4,
+            )
+            path(
+                p,
+                pts,
+                1.44 if j % 2 else 0.95,
+                color if j % 3 else "668db5",
+                0,
+                hd=bool(j % 2) or p.high,
+            )
+            if j % 2:
+                for i in range(0, len(pts) - 1, 2):
+                    p.dot(*pts[i], 3 - i * 0.2, color, 1, hd=True)
+        # The weight of the crown is borne by two curving ribs.
+        bell=bezier((-31,0),(-31,31),(31,31),(31,0),n=10)
+        poly(p,bell,("402963",.89),3)
+        path(p,bell,1.6,color,4)
+        p.oval(0,6,57,14,("c689a1",.35),4,hd=True)
+        for k in (-1,1):
+            path(p,bezier((0,23),(k*17,23),(k*15,10),(k*19,1),5),1.15,"c689a1",4,hd=True)
+            gem(p,k*28,0,4.5,15,color,3)
+        p.oval(0, 0.4, 62, 9, "372941", 5)
+        p.oval(0, -0.63, 56, 5, color, 6)
+        for j in range(7):
+            x = (j - 3) * 7.56
+            p.oval(x, -2.4, 7.76, 9.43 - j % 2 * 3, color, 7, hd=True)
+        p.glow(0, 4, 82, 89, color, 7, 0.55)
+        p.glow(0, -1, 77, 18, "ffe4a6", 8, 0.38)
+        for j in range(5):
+            p.dot((j - 2) * 7, 9 + 3 * (j % 2), 1.87, "ffe9bd", 8, hd=True)
+        if not small:
+            mon(p, 0, 8, 4, 9, dark=True, small=True)
+
+
+def bloom(p):
+    with plane(
+        p, "jellies | first bloom", 54, 66.6, 59, cx=106, y=151, speed=22.8, z=-334, layer=16, fade=1.49
+    ):
+        for j, (x, y, s) in enumerate(
+            [
+                (-341, 88, 0.46),
+                (-284, 10, 1.21),
+                (-151, 45, 0.79),
+                (-117, 1, 0.38),
+                (-77, 93, 0.66),
+                (28, 44, 1.91),
+                (97, 11, 0.65),
+                (138, 46, 0.76),
+                (219, 103, 1.16),
+                (320, 26, 1.94),
+                (407, 72, 0.99),
+            ]
+        ):
+            jelly(
+                p,
+                x,
+                y,
+                s,
+                1,
+                "jellies | bell " + str(j),
+                54.4 + 0.67 * j,
+                color="8268c1" if j % 2 else "409cb3",
+                small=s < 1.05,
+                hd=s < 0.72,
+            )
+        mist(p, 0, -58, 1149, 418, ("061535", 0.56), 28)
+        mist(p, 0, 167, 997, -256, ("121d42", 0.42), 29)
