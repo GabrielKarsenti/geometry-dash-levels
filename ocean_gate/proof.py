@@ -88,6 +88,8 @@ def prepare(p):
     m, _s, events = simulation()
     # The terminal wall fixes the camera while the ship finishes its dash.
     # The distance is estimated from the older 98% screenshot.
+    p.native_sort = True
+    p.track_vertical = True
     p.terminal_wall = p.end_x + 315
     p.tween = []
     p.m = m

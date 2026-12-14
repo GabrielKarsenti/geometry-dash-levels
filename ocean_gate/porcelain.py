@@ -25,12 +25,12 @@ def face(p, w, h, u, b, j, span=False):
         d = h
     # Never erase a solid's physical ends. Expose them as clear, softly
     # edged glass where a tall support used to obliterate the background.
-    p.rect(0, 0, w, h, ("07435b", 0.044) if d < h else JET, 0, hd=False)
+    p.rect(0, 0, w, h, ("07435b", 0.024) if d < h else JET, 0, hd=False)
     if d < h:
         tip = u * h * 0.5
         v = (h - d) / 2
         for sign in (-1, 1):
-            p.rect(sign * (w * 0.5 - 0.51), -0.5 * u * d, 1.02, h - d, ("559dbb", 0.121), 1)
+            p.rect(sign * (w * 0.5 - 0.51), -0.5 * u * d, 1.02, h - d, ("559dbb", 0.062), 1)
             fall = min(28.0, 2 * v)
             mist(
                 p,
@@ -38,7 +38,7 @@ def face(p, w, h, u, b, j, span=False):
                 tip - u * (d + fall * 0.5),
                 1.21,
                 -u * fall,
-                ("aed0df", 0.61),
+                ("aed0df", 0.34),
                 2,
                 hd=True,
             )

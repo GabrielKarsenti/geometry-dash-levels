@@ -1,0 +1,44 @@
+"""Light compositing for the game renderer.
+
+GD sorts additive effects before normal ink per draw layer. A large brush
+on the same draw layer as a flat sky will be completely lost. Reserve the
+additive head of each next layer for light on the preceding plane. No
+art is raised in front of the landing edges, the icon or the memory code.
+"""
+
+from collections import Counter
+
+from canvas import rgb
+from layout_groups import tags
+
+
+def luminous(color, opacity):
+    """Keep the color's light output in RGB. Alpha stays free for group fades."""
+    # A transparent additive stroke should provide its intended RGB energy
+    # even if the player has monitor color management or quality changes.
+    return bytes(round(u * opacity) for u in rgb(color)).hex()
+
+
+def lift(p):
+    channels = {i: (c, a, m, k) for (c, a, m, k), i in p.ch.items()}
+    disks = {p.labels[f"{t} | sun"] for t in ("sunset", "inlet")}
+    shifts = Counter()
+    for obj in p.ob[p.start_rows :]:
+        if 24 not in obj or 21 not in obj or obj.get(36):
+            continue
+        if obj[20] == 11 and disks.intersection(tags(obj)) and not channels[obj[21]][2]:
+            # Opaque sun and eclipse directly above their corona, before the
+            # columns and lanterns. Retain local order for the engraved strips.
+            assert obj[24] == -5
+            obj[24] = -3
+            obj[25] -= 86
+            assert -100 <= obj[25] < -62
+            continue
+        if not channels[obj[21]][2] or obj[24] >= 1:
+            continue
+        assert obj[24] in (-5, -3, -1)
+        shifts[(obj[24], obj[24] + 2)] += 1
+        obj[24] += 2
+        obj[25] = min(-1, obj[25] // 2 - 50)
+    p.backlights = {f"{a} to {b}": n for (a, b), n in sorted(shifts.items())}
+    assert set(shifts) == {(-5, -3), (-3, -1), (-1, 1)}

@@ -7,8 +7,9 @@ last gate. Every movement starts before the last original object.
 
 from random import Random
 
+from canvas import T
 from layout import X
-from layout_sunset import CATCH, HORIZON, SLOPE
+from layout_sunset import CATCH, HORIZON
 from vectors import bezier
 
 from .atelier import path, pivot, poly, streak, taper
@@ -264,7 +265,7 @@ def crossing(p):
     start = 180.62
     mount = p.group("flight | follow x")
     swim = p.group("flight | rise")
-    slope = p.group("flight | slope")
+    slope = p.group("flight | follow y")
     p.move(start, mount, 0, 0, 10.6, lock=True)
     p.alpha(176.3, mount, 0)
     # Let the rider see the ray travelling just under the last ledge.
@@ -274,9 +275,11 @@ def crossing(p):
     p.move(181.41, swim, 52, 57, 1.74, ease=1)
     p.move(183.17, swim, 61, 8, 1.81, ease=1)
     p.move(185, swim, 93, 53, 1.49, ease=3)
-    rise = (X(CATCH + 1) - X(CATCH)) * SLOPE
-    p.move(CATCH, slope, 0, rise * 5.7, 5.7)
-    origin = (X(start) - 206, HORIZON + 0.5 - 118)
+    # Start on the flat landing, before the last input. The ship carries
+    # the guardian in Y, so any small drift in the angle or the launch beat
+    # carries the whole saddle with it. No trigger targets the player.
+    p.trigger(CATCH - 0.21, 901, {51: slope, 28: 0, 29: 0, 10: 6.0 * T, 30: 0, 85: 2, 58: 0, 59: 1}, 1)
+    origin = (X(start) - 206, HORIZON - 118)
     with p.place(*origin, g=[mount, swim, slope], z=-96, layer=24):
         first = len(p.ob)
         wake(p)

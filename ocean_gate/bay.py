@@ -432,6 +432,8 @@ def greatbay(p, late=False):
             p.dot(0, 0, r * 2, "ffba4b" if late else "ff7425", 3)
             if late:
                 p.dot(0, 4, r * 1.82, "ffe986", 4)
+                p.shape(1888, 0, 7, 112, 111, ("fffac2", 0.84), 5)
+                mist(p, 0, -18, 97, 21, ("ffd36b", 0.39), 6)
                 p.glow(0, 14, 134, 126, "fffbae", 5, 0.8)
                 p.glow(0, -17, 204, 89, "ff8222", 6, 0.82)
                 for j in range(6):
@@ -452,6 +454,7 @@ def greatbay(p, late=False):
                     p.glow(3, 0, 338, 201, "ff7215", 0, 0.51)
                     p.dot(0, 0, r * 1.973, "ff9d33", 1)
                     p.dot(0, 1.1, r * 1.786, "ffcd6f", 2)
+                    p.shape(1888, 0, 4, 87, 78, ("fffbc9", 0.73), 3)
                     p.glow(0, 3, 113, 88, "fff89f", 3, 0.84)
                     for j in range(4):
                         line_y = 6 * j - 5
@@ -572,17 +575,17 @@ def overture(p):
         p,
         "inlet | inscription",
         0.012,
-        1.95,
+        1.52,
         0.04,
-        cx=39,
-        y=145,
-        speed=22.5,
-        fade=0.87,
+        cx=10,
+        y=155,
+        speed=31.5,
+        fade=0.93,
         z=-109,
         layer=27,
     ):
         p.shape(1888, -4, 5, 296, 127, ("030b20", 0.61), 1)
-        inscription(p, 0, 0, 1.012, 2)
+        inscription(p, 0, 0, 1.072, 2)
     with plane(p, "inlet | dive", 5.9, 17.99, 10.75, cx=66, speed=21.5, fade=2.12, z=-342, layer=17):
         wall(
             p,

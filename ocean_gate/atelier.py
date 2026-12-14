@@ -265,6 +265,16 @@ class Stage(Canvas):
         if key is not None:
             return super().color(c, alpha, blend, key)
         rgb = c.lower().lstrip("#")
+        if blend and 0 < alpha < 1:
+            from .daylight import luminous
+
+            if self.layer == 11:
+                alpha *= 0.56
+            elif self.layer == 22 and self.z < -300:
+                alpha *= 0.67
+            elif self.layer in (12, 13, 14, 16, 17, 19):
+                alpha *= 0.82
+            rgb, alpha = luminous(rgb, alpha), 1
         k = (rgb, round(alpha, 3), int(blend), None)
         if k in self.ch:
             return self.ch[k]
@@ -289,9 +299,11 @@ class Stage(Canvas):
         return [g for g in tags(o) if g not in (self.veil, self.conceal)]
 
     def settle(self):
+        from .daylight import lift
         from .pigments import proof
 
         proof(self)
+        lift(self)
         # Do not spend LDM draw calls on fine metallic inlays or brush
         # nicks. Physical silhouettes, native icons and cue glyphs are exempt.
         axes = {o[71] for o in self.ob if 71 in o}

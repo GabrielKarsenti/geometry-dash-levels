@@ -38,8 +38,8 @@ def pair(p, k):
     p.rotate(beat, tail_g, joint, -7.8, 0.46, ease=1)
     for j in range(15):
         p.rotate(beat + 0.5 + j, tail_g, joint, 15.6 if j % 2 == 0 else -15.6, 0.986, ease=1)
-    p.glow(2, 73, 213, 142, tint, 0, 0.47)
-    p.glow(64, 42, 78, 86, tint, 1, 0.41)
+    p.glow(2, 73, 213, 142, tint, 0, 0.27)
+    p.glow(64, 42, 78, 86, tint, 1, 0.26)
     for j in range(2):
         col = (tint, (0.39, 0.19)[j], True)
         arcwater(
@@ -80,8 +80,8 @@ def twin(p):
         fade=1.73,
         scale=1.087,
     ):
-        p.glow(0, 0, 677, 384, "265c9d", 0, 0.63)
-        p.glow(-79, 56, 527, 341, "552cad", 0, 0.52)
+        p.glow(0, 0, 677, 384, "265c9d", 0, 0.37)
+        p.glow(-79, 56, 527, 341, "552cad", 0, 0.32)
         p.glow(119, -12, 377, 441, "bd4134", 0, 0.23)
         pivotid = pivot(p)
         rotor = p.group("twin | orbit")
