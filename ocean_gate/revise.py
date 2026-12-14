@@ -27,7 +27,9 @@ def splice(xml, old, item):
     rows, points = records(xml)
     (k,) = [j for j, q in enumerate(rows) if q["k2"] == TITLE]
     q = rows[k]
-    assert k < len(rows) - 1 and digest(q) == old
+    assert k < len(rows) - 1 and digest(q) == old, (
+        "Ocean gate changed since the previous pass. The save was left alone."
+    )
     assert q.get("k13") == "t" and q.get("k14") != "t" and q.get("k15") != "t"
     assert not q.get("k3") and not q.get("k1", "0").strip("0")
     assert all(q[z] == item[z] for z in ("k2", "k13", "k45", "k72"))
@@ -81,8 +83,13 @@ def update(label, previous, write):
         and check["collider_skins"] + check["physical_edits"]["panels_removed"] == 1044
     )
     if write:
-        # Visibility and motion may change. The approved route stays fixed.
-        parity = read(f"checks/{label}-parity.json")
+        # Two art builds can have a common gameplay ancestor. Compare
+        # with the exact installed revision as well as that ancestor.
+        from .continuity import PREVIOUS, verify
+
+        assert previous == PREVIOUS
+        parity = verify(label)
+        assert parity == read(f"checks/{label}-continuity.json")
         assert parity["from"] == previous and parity["to"] == label
         assert parity["previous_decorated_sha256"] == receipt["raw"]
         assert parity["new_decorated_sha256"] == token
@@ -90,12 +97,13 @@ def update(label, previous, write):
         assert parity["physical_edits"] == check["physical_edits"]
         assert (
             check["physical_edits"]["all_other_changes"] == 0
-            and check["physical_edits"]["retimed_hazards"] == 13
+            and check["physical_edits"]["retimed_hazards"] == 42
         )
         assert parity["same_input_plan"] and parity["same_trial_log"]
         assert check["portal_ripples"] == 52 and check["speed_wakes"] == 10
         closed()
         assert path.read_bytes() == (OUT / "Ocean gate.gmd").read_bytes()
+    closed()
     backup = snapshot(label + ("_before_update" if write else "_dry_run"))
     prior = (backup / levels.name).read_bytes()
     manager = (backup / saves[0].name).read_bytes()

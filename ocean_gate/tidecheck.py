@@ -115,6 +115,8 @@ def carvings(p):
 
 
 def inspect(p):
+    from .cadence import fin_check
+    from .cadence import inspect as cadence
     from .schoolcheck import inspect as moving_ink
     from .silverside import inspect as shoals
 
@@ -178,6 +180,8 @@ def inspect(p):
         "lighting": {box.name: project(p, box) for box in p.route.musicboxes},
         "ink": chambers(p),
         "guardian": duel(p),
+        "music": cadence(p),
+        "recovery": fin_check(p),
         "carvings": carvings(p),
         "swimmers": moving_ink(p),
         "background_fish": shoals(p),

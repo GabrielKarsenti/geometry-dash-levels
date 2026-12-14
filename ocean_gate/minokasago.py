@@ -95,7 +95,7 @@ def carve(f, seed):
         pp = (-d[1], d[0])
         T(add(b, pp, -0.04), add(b, pp, 0.04), add(b, d, lens[i]), IVORY, 4)
 
-    f.s.limb("tail")
+    f.s.limb("tail", root=f.fit(P((0.6, 0)), 0.095))
     # ---- tail flowing back to the right
     T((0.60, 0.08), (1.26, 0.50 + sw), (1.04, 0.05 + 0.5 * sw), CREAM, 3)
     T((0.60, -0.08), (1.22, -0.46 + sw), (1.04, -0.01 + 0.5 * sw), CREAM, 3)
@@ -147,7 +147,7 @@ def carve(f, seed):
     T((-0.66, -0.20), (-0.52, -0.26), (-0.86, -0.72), RUST, 7)
     S((-0.62, -0.22), (-0.88, -0.76), 0.03, IVORY, 7)
 
-    f.s.limb("fan")
+    f.s.limb("fan", root=f.fit(P((-0.4, -0.16)), 0.095))
     # ---- pectoral fan: membranes (z8) + buttery rays (z9)
     root = (-0.40, -0.16)
     a0 = -1.82 - 0.12 * fan

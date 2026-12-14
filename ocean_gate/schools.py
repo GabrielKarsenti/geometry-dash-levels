@@ -70,6 +70,7 @@ class Stroke:
     exit: float
     bank: int
     limbs: dict
+    roots: dict
     radius: float
     near: float
     source: int
@@ -136,6 +137,13 @@ def motion(p, rig, i, g, joint):
         s = 1
     if joint in ("whip", "ribbons", "tail", "coil"):
         phase += 0.091
+    if joint == "tail" and g in rig.roots:
+        # Let a turn travel into the caudal fin. Its true hinge lets it
+        # describe a larger angle without tearing away from the spine.
+        s *= 1.52
+    if isinstance(joint, int) and name == "fish":
+        phase += 0.044
+        profile = (10, -12.6, 9.6, -14)
     a1, a2, a3, a4 = (s * f for f in profile)
     near = rig.near * (0.41 if body else 0.54)
     h = np.sign(a3) * min(near if is_bell else degrees(near), abs(a3) * 0.66)
@@ -168,7 +176,7 @@ def motion(p, rig, i, g, joint):
                 (b + period * (0.716 + 0.81 * phase), a3),
             ]
     seq.extend([(u, h), (v, 0 if is_bell else -h), (v + 0.345 + phase, a4)])
-    track(p, seq, g, rig.axis, is_bell)
+    track(p, seq, g, rig.roots.get(g, rig.axis), is_bell)
 
 
 def animate(p):
@@ -203,7 +211,15 @@ def animate(p):
         # Allocate an angular budget from the tighter avatar clearance.
         # An independent check below recomputes the moving envelope.
         near = max(0, min(radians(10), (0.36 * c.skin_gap - 1.45) / (1.61 * c.radius)))
-        rig = Stroke(axis, start, entry, exit, bank, limbs, c.radius, near, p.prior_ids[i], name)
+        # These anchors are part of the trunk. A fin turns around its own
+        # socket in local space before the whole animal banks.
+        roots = {}
+        if i in p.hinges:
+            assert bank
+            with p.place(q[2], q[3], g=[*parent, bank], z=-62, layer=31):
+                for j, (x, y) in p.hinges[i].items():
+                    roots[limbs[j]] = pivot(p, x, y)
+        rig = Stroke(axis, start, entry, exit, bank, limbs, roots, c.radius, near, p.prior_ids[i], name)
         if bank:
             motion(p, rig, i, bank, None)
         for j, g in limbs.items():

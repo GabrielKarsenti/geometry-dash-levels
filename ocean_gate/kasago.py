@@ -63,7 +63,7 @@ def carve(s, d, c, tip):
     f.tri(BV, G, BVl, DEEP, 3)
     f.tri(G, PC, BVl, DEEP, 3)
 
-    s.limb("tail")
+    s.limb("tail", root=q(0, -0.40))
     # z4: fan tail in four raked lobes, slit between them, notched centre.
     f.tri(PCv, q(-0.70, -0.42), q(-0.38, -0.63), CORAL, 4)
     f.tri(PCv, q(-0.31, -0.66), q(-0.05, -0.86), RED, 4)

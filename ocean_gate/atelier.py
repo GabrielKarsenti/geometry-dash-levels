@@ -155,7 +155,31 @@ def poly(p, pts, color, z=0, **kw):
             reduced = geom.simplify(tol / abs(p.s), preserve_topology=True)
             if not reduced.is_empty:
                 pts = list(reduced.exterior.coords)[:-1]
-    if p.layer in {28, 30, 31, 32, 38}:
+    if p.layer in {
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        28,
+        30,
+        31,
+        32,
+        38,
+        40,
+        42,
+        46,
+        48,
+    }:
         from .paper import trimmed
 
         trimmed(p, pts, color, z, **kw)

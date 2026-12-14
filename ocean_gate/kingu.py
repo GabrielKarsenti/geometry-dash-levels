@@ -139,6 +139,7 @@ def carve(s, d, c, tip):
         B1 = off(p, ns, hw(0.10) * 0.75)
         pb, _, nb = frame(0.26)
         B2 = off(pb, (nb[0] * sg, nb[1] * sg), hw(0.26) * 0.75)
+        s.limb(sg, root=mix(B1, B2, 0.52))
         O1 = off(off(B1, ns, 0.40 * a), tg, 0.02 * a)
         O2 = off(off(B1, ns, 0.44 * a), tg, (0.20 + sweep) * a)
         O3 = off(off(B1, ns, 0.26 * a), tg, (0.36 + sweep) * a)
@@ -152,6 +153,7 @@ def carve(s, d, c, tip):
                 mix(B1, O2, 0.35), mix(B1, O2, 0.92), lw * 0.35, CREAM if sg > 0 else GILT, 4, hd=True
             )
 
+        s.limb()
         # Small pelvic fin further back.
         p, tg, n = frame(0.58)
         ns = (n[0] * sg, n[1] * sg)
@@ -164,7 +166,7 @@ def carve(s, d, c, tip):
             2,
         )
 
-    s.limb("tail")
+    s.limb("tail", root=P(0.92))
     # Serrated fan tail: long and short tips alternate, notch at the fork.
     P6, tg6, _ = frame(1.0)
     A = P(0.92)

@@ -15,10 +15,14 @@ class Tooth:
         self.a = tilt
         self.coat = ""
         self.parts = []
+        self.roots = {}
 
-    def limb(self, region=None):
+    def limb(self, region=None, *, root=None):
         """Mark the next shapes for the joint that owns them."""
         self.parts.append((len(self.p.ob), region))
+        if root is not None:
+            assert region is not None and region not in self.roots
+            self.roots[region] = rot(*root, self.a)
 
     def ink(self, col):
         return menagerie.lacquer(self.coat, col) if self.coat else col
@@ -89,6 +93,9 @@ def pigments(b):
 
 
 def hazard(p, idx):
+    from .underpaint import pare
+
+    first = len(p.ob)
     c = sweep()[idx]
     d = shapes()[idx]
     s = Tooth(p, d.angle)
@@ -146,7 +153,11 @@ def hazard(p, idx):
         if style.name == "ray":
             wildlife.stoop(wildlife.Brush(s, d, c), p.volley[idx])
     s.limb()
+    pare(p, first, s.parts)
     p.anatomy[idx] = s.parts
+    if s.roots:
+        p.hinges = getattr(p, "hinges", {})
+        p.hinges[idx] = s.roots
     p.temper[idx] = d
 
 

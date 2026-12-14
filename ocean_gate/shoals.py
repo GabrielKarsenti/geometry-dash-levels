@@ -110,6 +110,7 @@ def supported(p, delta):
 # Short catches proven functional in the paired single-input omission sweep.
 # Coordinates are measured on the settled panel, from its left edge.
 GUARDS = {
+    105: (56, 137),  # catches an early jump into the ceiling before the first memory lock
     26: (146, 218),
     95: (204, 236),
     138: (270, 352),
@@ -120,7 +121,7 @@ GUARDS = {
     165: (167, 247),
     45: (155, 234),
     168: (213, 242),
-    187: (221, 263),
+    187: (0, 263),  # a released ship touches the near lip before the last climb
     119: (0, 40),
     29: (83, 111),
     97: (0, 44),

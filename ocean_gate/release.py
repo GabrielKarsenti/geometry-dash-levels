@@ -13,11 +13,33 @@ from .manta import stroke
 from .motifs import GLINT, HONEY, INK, lantern, smallgate
 
 
+def following_water(p, tail):
+    """A disturbance travels from the narrow base to the flexible tip.
+
+    Each downstream joint is drawn inside its upstream joint, so the two
+    ends at a bend share one moving point. The surrounding scenery keeps
+    its much slower independent current.
+    """
+    widths = [12, 10, 9.6, 6.1, 5, 4.2, 3.3, 3, 2.8, 2.6, 2.3, 1.72, 1.49, 1, 0.1]
+    p.return_joints = []
+    groups = []
+    for n, (i, j) in enumerate(((0, 5), (5, 10), (10, 14))):
+        with p.place(g=groups):
+            joint = pivot(p, *tail[i])
+        g = p.group()
+        groups.append(g)
+        p.return_joints.append((g, joint))
+        for m, da in enumerate((4, -9, 11, -12, 10, -6)):
+            p.rotate(161.96 + 0.39 * n + 1.87 * m, g, joint, da * (1 + 0.31 * n), 1.854, ease=1)
+        with p.place(g=groups):
+            taper(p, tail[i : j + 1], widths[i : j + 1], "354366", 1)
+            path(p, tail[i : j + 1], 0.72, "ce7f66", 2, hd=True)
+
+
 def freed(p, turn):
-    """A shorter silhouette seen against the light from above."""
+    """The rear fin presses down half a beat after the gold wing rises."""
     tail = stroke((-30, -5), (-113, 0), (-129, -22), (-185, -5), (-216, 6), (-251, 11), (-282, 7), n=7)
-    taper(p, tail, [12, 10, 9.6, 6.1, 5, 4.2, 3.3, 3, 2.8, 2.6, 2.3, 1.72, 1.49, 1, 0.1], "354366", 1)
-    path(p, tail, 0.72, "ce7f66", 2, hd=True)
+    following_water(p, tail)
     right = stroke(
         (-87, -4),
         (-35, -8),
@@ -31,8 +53,16 @@ def freed(p, turn):
         (55, 0),
         n=5,
     )
-    poly(p, right, "31344e", 1)
-    path(p, right[2:], 1.11, "e5986d", 2)
+    back = p.group()
+    joint = pivot(p, -7, -10)
+    p.return_joints.append((back, joint))
+    p.rotate(turn + 0.48, back, joint, 8, 3.12, ease=1)
+    p.rotate(turn + 3.64, back, joint, -15, 3.01, ease=1)
+    p.rotate(turn + 6.67, back, joint, 19, 3.82, ease=1)
+    p.rotate(turn + 10.54, back, joint, -12, 1.8, ease=1)
+    with p.place(g=back):
+        poly(p, right, "31344e", 1)
+        path(p, right[2:], 1.11, "e5986d", 2)
     body = stroke(
         (-76, -3),
         (-16, -5),
@@ -59,6 +89,7 @@ def freed(p, turn):
     p.glow(22, -22, 114, 19, "ffad3e", 9, 0.47, 6, hd=True)
     g = p.group()
     axis = pivot(p, 8, 0)
+    p.return_joints.append((g, axis))
     p.rotate(turn, g, axis, -14, 3.12, ease=1)
     p.rotate(turn + 3.16, g, axis, 22, 3.01, ease=1)
     p.rotate(turn + 6.19, g, axis, -29, 4.05, ease=1)
@@ -194,7 +225,7 @@ def returning(p):
         with p.place(g=body):
             from .ember import light as carried_sun
 
-            freed(p, 158.55)
+            freed(p, 161.68)
             carried_sun(p, "return")
             from .oath import marks
 
