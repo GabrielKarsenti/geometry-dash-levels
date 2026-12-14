@@ -10,6 +10,8 @@ from math import cos, hypot, radians, sin
 import numpy as np
 
 FIELD = {
+    "foam": "189aca",
+    "dragonfire": "fe8e22",
     "octopus": "b642b9",
     "tentacle": "813ea2",
     "ribbonfish": "3eb3bd",
@@ -27,6 +29,8 @@ FIELD = {
 # A clean hit boundary is backed with the animal's own shadow colour.
 # The pelagic forms splay beyond it. No dark medallion is drawn around them.
 WASH = {
+    "foam": "0f2953",
+    "dragonfire": "41202f",
     "octopus": "372359",
     "tentacle": "241040",
     "ribbonfish": "0f2953",
@@ -93,6 +97,11 @@ def draw(s, d, c, name):
     from .emissaries import PENS
     from .ribbons import PENS as animals
 
+    if name in {"foam", "dragonfire"}:
+        from .breath import carve
+
+        carve(Brush(s, d, c), s.source)
+        return
     if name in animals:
         animals[name](Brush(s, d, c), s.source)
         return

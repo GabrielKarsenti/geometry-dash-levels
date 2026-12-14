@@ -44,7 +44,7 @@ def run(name, directory, apply=False):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("label", choices=["SunsetW10E"])
+    ap.add_argument("label", choices=["SunsetW10F"])
     ap.add_argument("folder", type=Path)
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()

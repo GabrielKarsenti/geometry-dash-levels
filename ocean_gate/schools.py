@@ -37,6 +37,8 @@ BANK = {
     "dragon": (7.6, -8.2, 4.9, -6),
 }
 FIN = {
+    "foam": (-8, 11, -9, 7),
+    "dragonfire": (-10, 13, -10, 11),
     "fish": (-14, 16, -12.6, 14.5),
     "dart": (-8.5, 16, -14, 10.5),
     "moray": (-14.5, 11, -10, 13.7),
@@ -128,6 +130,11 @@ def motion(p, rig, i, g, joint):
         s *= joint
         if joint < 0:
             phase += 0.053
+    if name in {"foam", "dragonfire"}:
+        from .breath import FIRE, SURF
+
+        phase = ((SURF + FIRE).index(rig.source) % 4) * 0.048
+        s = 1
     if name == "ribbonfish" and joint == "tail":
         s *= 1.54
     if name == "claw":

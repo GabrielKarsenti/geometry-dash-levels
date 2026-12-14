@@ -320,6 +320,15 @@ def cast():
         animal = Animal(name, clothes(name, act, up), hand)
         picks[idx] = animal
         recent.append((animal, c))
+    # Art-direct the dragon's breath as one gesture after casting to
+    # preserve every other creature's type in the surrounding shoals.
+    from .breath import FIRE, SURF
+
+    for sources, name in ((SURF, "foam"), (FIRE, "dragonfire")):
+        for src in sources:
+            index = plan().lookup[src]
+            assert index not in VOLLEYS and index in picks
+            picks[index] = Animal(name, name)
     return picks
 
 

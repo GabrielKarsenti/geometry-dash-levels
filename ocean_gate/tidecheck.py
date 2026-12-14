@@ -115,6 +115,7 @@ def carvings(p):
 
 
 def inspect(p):
+    from .breath import inspect as dragon
     from .cadence import fin_check
     from .cadence import inspect as cadence
     from .schoolcheck import inspect as moving_ink
@@ -184,6 +185,7 @@ def inspect(p):
         "recovery": fin_check(p),
         "carvings": carvings(p),
         "swimmers": moving_ink(p),
+        "dragon": dragon(p),
         "background_fish": shoals(p),
         "islets": len(p.islets),
         "incised_lock_panels": len(p.panels),

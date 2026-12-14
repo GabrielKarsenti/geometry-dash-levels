@@ -490,6 +490,9 @@ def create():
     from .schools import animate
 
     p.section(animate)
+    from .breath import spring
+
+    p.section(spring)
     from .guardian import challenge
     from .homecoming import homecoming
     from .refraction import waves

@@ -107,7 +107,9 @@ def hazard(p, idx):
     if style.hand:
         c = replace(c, serial=c.serial // 2 * 2 + int(style.hand > 0))
     if style.name in wildlife.FIELD:
-        if style.name in {"surge", "crane", "spirit", "turtle", "octopus", "tentacle", "ribbonfish"}:
+        if style.name in {"foam", "dragonfire"}:
+            d = replace(d, angle=0)
+        elif style.name in {"surge", "crane", "spirit", "turtle", "octopus", "tentacle", "ribbonfish"}:
             d = replace(
                 d,
                 angle={
