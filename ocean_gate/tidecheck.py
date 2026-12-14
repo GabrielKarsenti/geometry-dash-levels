@@ -19,7 +19,14 @@ def project(p, box):
     current = p.labels[box.name + " | lantern current"]
     vertical = p.labels[box.name + " | lantern height"]
     moves = {o[51]: o for o in p.ob if o[1] == 901 and o[51] in (current, vertical)}
-    assert moves[current][58] and moves[vertical][59]
+    assert moves[current][58]
+    changes = [o for o in p.ob if o[1] == 901 and o[51] == vertical]
+    assert len(changes) == sum(n.switch for n in box.notes)
+    for note, o in zip((n for n in box.notes if n.switch), changes, strict=True):
+        assert not o.get(59) and not o.get(11) and not o.get(62)
+        when = X.beat(o[2]) - note.b
+        assert 0.089 < when < 0.104 and when + o[10] / T < 0.27
+        assert o[29] == box.lanes[note.to] - box.lanes[note.floor]
     assert current > p.original_groups and vertical > p.original_groups
     parts = [q for q in p.ob if current in tags(q)]
     assert all(vertical in tags(q) and q[24] == 1 and q[25] < 0 for q in parts)
@@ -39,7 +46,7 @@ def project(p, box):
             dx, _, fade = groups[current]
             dy = groups[vertical][1]
             assert abs(anchor[2] + dx - X(t) - (32 if late else 23)) < 0.1
-            assert abs(anchor[3] + dy - p.m.at(t) - (2 if late else 8)) < 0.2
+            assert abs(anchor[3] + dy - box.lanes[n.floor] - 32) < 0.14
             # Center in the action halo. This predicts attenuation only for
             # art behind it, never pixel brightness or native particle alpha.
             remain = 1
@@ -58,7 +65,19 @@ def project(p, box):
             remaining.append(remain)
         assert min(remaining) > 0.87, (n, remaining)
         spots.append([n.b, round(min(remaining), 3)])
-    return {"all_switches": spots, "tracks_actual_player": True, "above_hero": False}
+    for note in box.notes:
+        _, pre, _, _ = world(p, note.b + 0.08)
+        _, post, _, _ = world(p, note.b + 0.275)
+        assert abs(anchor[3] + pre[vertical][1] - box.lanes[note.floor] - 32) < 0.14
+        assert abs(anchor[3] + post[vertical][1] - box.lanes[note.answer] - 32) < 0.14
+    return {
+        "all_switches": spots,
+        "tracks_player_x": True,
+        "height_from_open_lane": True,
+        "vertical_steps": len(changes),
+        "early_lane_reveals": 0,
+        "above_hero": False,
+    }
 
 
 def inspect(p):

@@ -24,7 +24,7 @@ def active():
     return "GD active true" in subprocess.check_output(["./gdstate"], text=True)
 
 
-def inspect(label, until, stills, lead):
+def inspect(label, until, stills, lead, *, return_advance_ms=0):
     assert __debug__ and 2 <= until <= 187.62 and abs(lead) < 0.082
     record = read(f"checks/{label}-installation.json")
     assert record["raw"] == read(f"checks/{label}-art.json")["level_sha256"]
@@ -37,6 +37,14 @@ def inspect(label, until, stills, lead):
         "-0.050000 press 656 326",
         "0.000000 release 656 326",
     ]
+    # A diagnostic may move the return half of the ball's second double
+    # tap. It can never change a file used by a course or a verification.
+    if return_advance_ms:
+        assert label == "SunsetW7" and 0 < return_advance_ms <= 53 and until < 156 and lead == 0
+        i = commands.index("70.521281 down")
+        assert commands[i + 1] == "70.572844 up"
+        new_time = 70.521281 - return_advance_ms / 1000
+        commands[i : i + 2] = [f"{new_time:.6f} down", f"{new_time + 0.025:.6f} up"]
     end = until * T + 0.033
     entries = commands[:3]
     held = False
@@ -55,6 +63,8 @@ def inspect(label, until, stills, lead):
     im = snap()
     for box in [(251, 54, 561, 85), (297, 147, 498, 163), (363, 285, 455, 373), (621, 292, 680, 349)]:
         assert check(im, "SunsetW3-paused", box, tol=20), ("Check pause menu", box)
+    if return_advance_ms:
+        assert check(im, "SunsetW7-paused", (97, 30, 167, 44), tol=5)
     now = datetime.now(UTC)
     folder = Path("checks") / f"{label}-Mac" / now.strftime("%H%M%S")
     folder.mkdir(parents=True)
@@ -66,6 +76,7 @@ def inspect(label, until, stills, lead):
         "utc": now.isoformat(),
         "planned_seconds": end,
         "shift": lead,
+        "diagnostic_return_advance_ms": return_advance_ms,
         "mode": "Normal",
         "plan": sha(req.read_bytes()),
         "review": "visual only",
