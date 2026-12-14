@@ -159,7 +159,7 @@ def check(p):
         origins.append(dist(origin, actor.origin))
         lengths.append(stroke.pull + round(stroke.pull * 0.55))
     assert max(origins) < 0.56
-    assert all(world(p, 110.49)[1][v][2] == 0 for v in p.expressions.values())
+    assert all(world(p, 159.6)[1][v][2] == 0 for v in p.expressions.values())
     return {
         "body_lunges": len(p.strokes),
         "releases_checked_against_head": len(origins),

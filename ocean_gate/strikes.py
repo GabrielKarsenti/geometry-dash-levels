@@ -12,6 +12,7 @@ from canvas import T
 from layout import X
 from layout_groups import tags
 from vectors import rot
+from .pursuit import SCORE
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,7 @@ PORTS = (
     (-34, 5),
     (0, -13),
     (-43, 4),
+    *(a[1] for a in SCORE),
 )
 TYPES = (
     "fin",
@@ -66,6 +68,7 @@ TYPES = (
     "fin",
     "rise",
     "plunge",
+    *(a[2] for a in SCORE),
 )
 
 
@@ -105,7 +108,7 @@ def arm(rows):
         launch = X.beat(round(X((a + b) * 0.5), 3))
         x, y = socket(launch, port)
         y = height - round(height - y)
-        assert x > 98 and hypot(x - (X(beat) - X(launch)), y - socket(launch, port)[1]) < 0.52
+        assert x > 98 and hypot(x - (X(beat) - X(launch)), y - socket(launch, port)[1]) < 0.52,(j,beat,launch,x,y)
         impact = X.beat(X(beat) - (max(1.5 * r + 15 + 29, 77)))
         arc = round((impact - launch) * T, 5)
         assert arc > 0.046, (j, x, y, arc)

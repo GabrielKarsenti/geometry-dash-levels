@@ -14,7 +14,7 @@ from vectors import tri as split
 
 
 def tri(p, a, b, c, color, z=0, *, bleed=0.016, **kw):
-    tol = 0.215 / p.s
+    tol = 0.38 / p.s
     best = None
     score = 10
     for x, y, t in ((a, b, c), (b, c, a), (c, a, b)):
@@ -30,7 +30,7 @@ def tri(p, a, b, c, color, z=0, *, bleed=0.016, **kw):
         # Eliminate a sliver at a nearly perpendicular corner.
         # Positive 693 has its vertical side on the right in local space.
         dev = min(abs(l), abs(w - l))
-        if dev <= tol and dev <= 0.085 * w and dev < score:
+        if dev <= tol and dev <= 0.165 * w and dev < score:
             end, base = (x, l) if l > w / 2 else (y, l - w)
             best = (693, (end[0] + t[0]) / 2, (end[1] + t[1]) / 2, base, h, degrees(atan2(v, u)))
             score = dev
@@ -38,7 +38,7 @@ def tri(p, a, b, c, color, z=0, *, bleed=0.016, **kw):
         # midpoint lies on the shorter leg, so lower the crown rather
         # than slide either endpoint past the authored silhouette.
         ratio = 2 * abs(l - w * 0.5) / w
-        if ratio > 0.10:
+        if ratio > 0.175:
             continue
         alt = h / (1 + ratio)
         dev = hypot(l - w * 0.5, h - alt)

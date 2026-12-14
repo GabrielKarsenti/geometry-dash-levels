@@ -18,8 +18,10 @@ from .dissolve import ramp
 from .homecoming import keys
 from .shoals import plan as island_plan
 
+from .pursuit import BANK, BEATS, DEPTH, SCORE, TURNS
+
 ON = 93.7
-OFF = 114.12
+OFF = 162.62
 PITCH = 1.19
 
 
@@ -77,8 +79,7 @@ FOCUS = passage(
         (110.875, 203.7, 219.1),
         (111.375, 201.5, 222.1),
         (111.875, 217.7, 236.0),
-        (112.375, 256.0, 245.3),
-        (114.12, 361.0, 307.0),
+        *TURNS,
     )
 )
 DIVE = (
@@ -104,7 +105,7 @@ DIVE = (
     (109.47, 1.26),
     (110.51, 0.975),
     (111.64, 1.12),
-    (OFF, 0.37),
+    *DEPTH,
 )
 ROLL = (
     (ON, -12.0),
@@ -120,7 +121,7 @@ ROLL = (
     (108.86, -4.0),
     (110.43, 3.0),
     (111.96, -6.0),
-    (OFF, -23.0),
+    *BANK,
 )
 FLAPS = (
     (93.6, 0.86),
@@ -140,6 +141,7 @@ FLAPS = (
     (111.82, 1.0),
     (113.21, -0.72),
     (114.16, 0.63),
+    *BEATS,
 )
 
 
@@ -159,12 +161,12 @@ def event_key(source):
 
 BLOWS = (
     Blow("left", event_key(1206), (-25, 5), (-99, 61), -102),
-    Blow("right", event_key(1305), (25, 5), (122, 62), 127),
-    Blow("heart", event_key(1313), (0, 12), (-9, 105), -139),
+    Blow("right", event_key(1215), (25, 5), (122, 62), 127),
+    Blow("heart", event_key(1230), (0, 12), (-9, 105), -139),
 )
 # The darting hazards actually present at the crossing, in reading order.
 VOLLEYS = tuple(
-    map(event_key, (1537, 1539, 1541, 1547, 1549, 1552, 1554, 1556, 1559, 1561, 1563, 1567, 1569))
+    map(event_key, (1537, 1539, 1541, 1547, 1549, 1552, 1554, 1556, 1559, 1561, 1563, 1567, 1569, *(a[0] for a in SCORE)))
 )
 HONEY = "ffdc8b"
 PEARL = "fff6ce"
@@ -296,8 +298,8 @@ def glint(p, blow, t):
     p.alpha(t + 0.28, flare, 0, 0.64)
     rng = Random(248 + blow.switch)
     with p.place(*aim, g=flare, z=29):
-        p.glow(0, 0, 156, 139, "ff9949", 0, 0.78)
-        p.glow(0, 0, 94, 25, PEARL, 1, 0.62)
+        p.glow(0, 0, 156, 139, "ff9949", 0, 0.57)
+        p.glow(0, 0, 94, 25, PEARL, 1, 0.39)
         gem(p, 0, 0, 9, 16, PEARL, 2)
         for side in (-1, 1):
             g = p.group()
@@ -390,13 +392,13 @@ def answer(p, blow):
     """The tide turns on contact. One white filament from the active body.
 
     Its shape is timed to the original beat, but it cannot illuminate until
-    the original contact fires. The third opening is on the other lane.
+    the original contact fires. The final hit comes from the solo route above the last shelf.
     """
     import math
 
     m, _, events = simulation()
     beat = events[blow.switch]
-    lane = int(blow.target == "heart")
+    lane = 0
     y = float(m.at(beat, lane))
     assert math.isfinite(y)
     start = 16, y
@@ -487,7 +489,9 @@ def challenge(p):
     p.move(ON, lock, 0, 0, OFF - ON + 0.5, lock=True)
     p.alpha(81.667, group, 0)
     ramp(p, group, ON, 95.81, 0, 1)
-    ramp(p, group, 112.22, OFF, 1, 0)
+    ramp(p, group, 147.86,149.23,1,0.21)
+    ramp(p, group,151.38,152.44,0.21,1)
+    ramp(p, group, 161.27, OFF, 1, 0)
     p.trial_start = len(p.ob)
     with p.place(X(ON), 0, g=[group, lock], layer=48):
         hunting.drive(p)
@@ -496,4 +500,6 @@ def challenge(p):
             answer(p, blow)
         with p.place(z=-257):
             silhouette(p)
+        from .undertide import return_light
+        return_light(p)
     p.trial_last = len(p.ob)

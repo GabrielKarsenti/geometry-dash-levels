@@ -49,49 +49,33 @@ def react(p, gate):
     return group
 
 
-def spill(p, w, u, b, kind, c, extra):
-    """An interrupted reflection and a taper of stones support the socket."""
-    warm = 12.5 < b < 27 or 112 < b < 128 or 145 < b < 159 or b > 168
-    water = "f0a368" if warm else "44c8cd"
-    shore = "3a182e" if warm else "062033"
-    shadow = "10152a" if warm else "051527"
-    # In the high roof keys the tongue can retract past the old stud.
-    # Back even the longest of those leaves; its actual end is never free.
-    if extra > 14:
-        p.rect(0, -u * 0.5 * extra, w + 2.84, extra + 0.27, shadow, 0)
-        for side in (-1, 1):
-            x = (w * 0.5 + 1.04) * side
-            p.rect(x, -u * extra * 0.5, 1.31, extra, shore, 2)
-            p.line(x, -u * extra * 0.19, x, -u * extra * 0.97, 0.94, "905047", 3)
-            p.line(x, -u * extra * 0.72, side * (w * 0.5 + 6), -u * (extra - 2), 2.1, INK, 4)
-            p.line(x, -u * (extra - 4), 0, -u * (extra + 4), 1.41, GOLD, 4)
-    v = max(24, extra)
-    h = 52 if kind == "touch" else 74
-    mist(p, 0, -u * (v + h * 0.26), w * 1.33, h * u, (shadow, 0.72), 1)
-    p.shape(1888, 0, -u * (v + 11), w * 4.4, h * 2.03, (water, 0.14), 1, hd=True)
-    for side in (-1, 1):
-        distant = 1.1 if side < 0 else 0.9
-        length = h * (0.73 if kind == "touch" else 1)
-        x = side * w * 0.51
-        p.line(x, -u * 12, x * 0.65, -u * (v + length * 0.65 * distant), 2, shore, 1)
-        for i in range(3):
-            drift = (i**1.52) * side * 0.73
-            drift_y = -u * (v + 12 + i * (6 - 1.25 * side))
-            gem(
-                p,
-                x + drift,
-                drift_y,
-                (18 - i * 4) * distant,
-                1.49 - 0.19 * i,
-                (water, 0.49 - i * 0.11),
-                2,
-                hd=i > 0,
-            )
-        # Subtle tensioned straps terminate on the body of the post.
-        if kind != "touch":
-            p.line(x, -u * (v + 16), 2.04 * x, -u * (v * 0.67), 1.42, "7e4834", 2)
-            p.line(2.04 * x, -u * (v * 0.67), x * 2.73, -u * 12, 1.5, shore, 2)
-    p.shape(1888, 0, -u * 6, w * 3.7, 26, c, 3, hd=True)
+def keel(p, w, u, b, kind, c, extra):
+    """One two-colour socket under each shutter, sized to its true travel."""
+    red=(16.4<b<26.8 or 111.5<b<128 or 145<b<159 or b>170)
+    full=kind in ("split","flight")
+    edge="e0894e" if red else "619995"
+    beam=LACQUER if red else "134a50"
+    shadow="10152a" if red else "051527"
+    depth=max(26 if not full else 40,extra+5)
+    x=.5*w+4.2
+    p.rect(0,-u*depth*.5,w+6.8,depth,shadow,0)
+    p.rect(0,-u*depth*.49,w+2.8,depth*.94,beam,1)
+    p.rect(0,-u*depth*.47,w-3.1,depth*.86,INK,2)
+    p.rect(0,-u*(depth-2),w+8,3.8,shadow,2)
+    p.rect(0,-u*(depth-2.4),w+6,1.1,edge,3)
+    p.shape(3628,0,-u*(depth+2.9),w+6,-u*8.4,shadow,1)
+    gem(p,0,-u*depth,w*.42,7.5,GOLD,3)
+    gem(p,0,-u*depth,w*.29,5,beam,4)
+    for side in (-1,1):
+        p.line(side*x,-u*4,side*x,-u*(depth-3),1.2,edge,3)
+        # Two sloped rails run directly from the visible lip to the heel.
+        reach=(13 if full else 8) + (3 if red else 0)
+        p.shape(693,(x+reach*.5)*side,-u*depth*.55,-side*reach,u*depth*.69,beam,2)
+        p.line(side*(x+reach),-u*depth*.205,x*side,-u*depth*.89,2.2,shadow,3)
+        p.line(side*(x+reach-.4),-u*depth*.205,x*side,-u*depth*.8,1.0,edge,4,hd=True)
+        p.rect(side*(x+reach*.4),-u*6,reach+5,4.4,shadow,3)
+        p.rect(side*(x+reach*.4),-u*5,reach+4.3,1.2,GOLD,4)
+    p.shape(1888,0,-u*6,w*3.7,26,c,3,hd=True)
 
 
 def collar(p, w, u, b, kind, ch):
@@ -173,9 +157,7 @@ def mount(p, j, gate, shift):
             # sits above the shaft at z=-79..-52, below the player plane.
             extra = max(0, -u * (end - root))
             pier(p, j, gate, x, stud, w, beat, shift, extra)
-            spill(p, w, u, beat, gate.kind, c, extra)
-            with p.place(z=8):
-                cradle(p, w, u, travel, beat, gate.kind, c)
+            keel(p, w, u, beat, gate.kind, c, extra)
             # The jacket cannot overlap a pearl in the playable opening.
             with p.place(z=85):
                 collar(p, w, u, beat, gate.kind, c)

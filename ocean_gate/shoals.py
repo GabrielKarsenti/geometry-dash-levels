@@ -110,6 +110,20 @@ def supported(p, delta):
 # Short catches proven functional in the paired single-input omission sweep.
 # Coordinates are measured on the settled panel, from its left edge.
 GUARDS = {
+    119: (0, 40),
+    29: (83, 111),
+    97: (0, 44),
+    75: (117, 216),
+    135: (247, 324),
+    140: (294, 351),
+    144: (174, 234),
+    145: (221, 268),
+    152: (161, 214),
+    157: (244, 283),
+    10: (380, 461),
+    15: (218, 262),
+    43: (221, 302),
+    186: (0, 52),
     12: (54, 156),  # the two crown pieces share the roof's horizontal mover
     41: (184, 266),  # recovery lip up to the missed spider transfer
     124: (166, 237),  # a late descent comes back through the ferry ceiling
@@ -126,30 +140,32 @@ GUARDS = {
 def keep(m, deck, feet, index):
     # The memory corridors and the two different ship catch heights
     # are functional. Keep the recovery runs on the way into the dash.
-    if deck.kind in ("gallery", "lockbase", "landing"):
+    if deck.kind in ("gallery", "lockbase"):
         return [(deck.l, deck.r)]
-    ranges = requires(m, deck, 27, 24)
+    ranges = requires(m, deck, 10, 13)
     if index in GUARDS:
         a, b = GUARDS[index]
         ranges.append((deck.l + a, deck.l + b))
     for x, y, pad in feet:
         if abs(y - deck.y) < 0.36 and deck.l - 1 <= x <= deck.r + 1:
             ranges.append((x - pad, x + pad))
+    if index == 142:
+        ranges.append((deck.l+964, deck.l+1025))
     results = []
-    for x, y in joined(ranges, 64):
+    for x, y in joined(ranges, 22):
         l = max(deck.l, x)
         r = min(deck.r, y)
         if r - l < 1:
             continue
-        if l - deck.l < 25:
+        if l - deck.l < 8:
             l = deck.l
-        if deck.r - r < 25:
+        if deck.r - r < 8:
             r = deck.r
-        if r - l < 52:
-            mid = min(deck.r - 26, max(deck.l + 26, (l + r) / 2))
-            l, r = max(deck.l, mid - 26), min(deck.r, mid + 26)
+        if r - l < 39:
+            mid = min(deck.r - 19.5, max(deck.l + 19.5, (l + r) / 2))
+            l, r = max(deck.l, mid - 19.5), min(deck.r, mid + 19.5)
         results.append((l, r))
-    return joined(results, 64)
+    return joined(results, 22)
 
 
 @dataclass
@@ -181,6 +197,10 @@ def plan():
     for j, indices in assignments.items():
         deck = route.blocks[j]
         rests = keep(m, deck, feet, j)
+        # Group the closest spans until every island has a physical plate.
+        while sum(ceil((r - l) / 269.9) for l, r in rests) > len(indices):
+            k=min(range(len(rests)-1), key=lambda i: rests[i+1][0]-rests[i][1])
+            rests[k:k+2]=[(rests[k][0],rests[k+1][1])]
         before += deck.w
         after += sum(r - l for l, r in rests)
         if rests == [(deck.l, deck.r)]:
@@ -233,7 +253,7 @@ def plan():
         "length_before": round(before, 3),
         "length_after": round(after, 3),
         "blocks_cut": round((before - after) / 30, 2),
-        "protected_catches": [j for j, a in enumerate(route.blocks) if a.kind == "landing"],
+        "protected_catches": sorted(GUARDS),
         "edits": log,
     }
     return Cuts(panels, decks, dropped, lookup, brief)
@@ -330,13 +350,13 @@ def validate(rows_before, rows_after, casts):
         seen.add(src)
         transformed.append(copy_old)
     assert seen | cuts.dropped == set(range(2233)) and not (seen & cuts.dropped)
-    assert len(casts) == len(motions) == 13
+    assert len(casts) == len(motions) >= 13
     assert targets(rows_after) == targets(transformed)
     return {
         "source_rows": 2233,
         "course_rows": len(rows_after),
         "unchanged_except_group_numbering": identical,
-        "retained_geometry": len(rows_after) - len(cuts.panels) - 26,
+        "retained_geometry": len(rows_after) - len(cuts.panels) - 2 * len(casts),
         "retimed_hazards": len(casts),
         "panels_reshaped": len(cuts.panels),
         "panels_removed": cuts.brief["panels_removed"],

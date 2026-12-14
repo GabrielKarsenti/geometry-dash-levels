@@ -44,7 +44,7 @@ def landing(p, x, b, stud, u, offset):
         near = x1 - side * (0.5 * w - 8)
         dx = side * max((near - x) * side, min((x1 - x) * side, 40))
         dy = y1 - stud
-        if not 22 < abs(dx) < 96 or not -89 < dy * u < 34 or abs(dx - offset) > 111:
+        if not 20 < abs(dx) < 109 or not -89 < dy * u < 34 or abs(dx - offset) > 111:
             continue
         if x + dx - offset > p.end_x - 8:
             continue
@@ -52,7 +52,7 @@ def landing(p, x, b, stud, u, offset):
         if settled > b - 0.31:
             continue
         distance = hypot(abs(dx) - 12, dy * u + 14)
-        if distance <= 83:
+        if distance <= 101:
             candidates.append((distance, i, dx, dy, settled))
     return min(candidates, default=None)
 
@@ -81,8 +81,9 @@ def stay(p, j, u, berth, w, warm):
     timber = "663034" if warm else "24505b"
     light = "e59d55" if warm else "ab8c57"
     with p.place(g=g, z=-7):
-        taper(p, arch, [4.57, 3.93], shadow, 0)
-        taper(p, [(a, c + 0.38 * u) for a, c in arch], [2.23, 1.82], timber, 1)
+        for (x,y),(a,v) in zip(arch,arch[1:]):
+            p.line(x,y,a,v,4.1,shadow,0)
+            p.line(x,y+0.38*u,a,v+0.38*u,1.94,timber,1)
         for a, c in arch[1:-1:2]:
             p.line(a - 0.74, c - u * 0.83, a + 0.76, c + u * 1.09, 1.14, light, 2, hd=True)
         p.rect(dx, dy, 5.31, 7.8, shadow, 2)
@@ -175,9 +176,9 @@ def pier(p, j, gate, x, stud, w, b, shift, extra):
         stay(p, j, u, berth, w, warm)
     d = (41.5 if strong else 32.5 if phase == "key" else 25.5) + max(0, extra - 11) * 0.76
     first = len(p.ob)
-    tidepool(p, phase, warm, u, d, w, j, b, 0.9 if berth and not strong else 1)
     sleeve(p, j, gate, w, u, stud, d, warm)
-    splash(p, gate, j, w, u, d, b)
+    if strong or phase=="key":
+        splash(p, gate, j, w, u, d, b)
     p.piers[j] = (first, len(p.ob), round(stud - u * d, 3))
 
 

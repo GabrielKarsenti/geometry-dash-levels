@@ -78,7 +78,7 @@ def inspect(p):
         source = hit.switch
         start = ev[source]
         m, j, g, lo, hi = p.seals_broken[hit.target]
-        assert m == source and 96 < start < 111.25
+        assert m == source and 96 < start < 160
         assert all({j, g} <= set(tags(q)) for q in p.ob[lo:hi])
         assert any(not q.get(103) for q in p.ob[lo:hi])
         skip = {id(p.ob[k]) for k, v in p.boss_reactions.items() if v == source}
@@ -86,7 +86,7 @@ def inspect(p):
         omitted.tween = [r for r in p.tween if id(r[2]) not in skip]
         assert len(p.tween) - len(omitted.tween) == len(skip)
         lane, light, shot, anchor, destination = p.returns[source]
-        assert lane == (hit.target == "heart")
+        assert lane == 0
         assert abs(simulation()[0].at(start, lane) - anchor[1]) < 0.05
         _, visible, _, _ = world(p, start + 0.225)
         _, dormant, _, _ = world(omitted, start + 0.225)
@@ -122,7 +122,9 @@ def inspect(p):
     from .hunting import check as check_drive
     from .undertow_attack import inspect as check_attack
 
+    from .undertide import proof as check_ending
     attacks = check_attack(p)
+    attacks["release"]=check_ending(p)
     attacks.update(check_drive(p))
     frames, schedule = p.boss_frames
     inks = Counter(g for q in paint if not q.get(103) for g in tags(q))

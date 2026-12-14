@@ -9,12 +9,25 @@ from math import cos, hypot, radians, sin
 
 import numpy as np
 
-FIELD = {"crest": "147ed7", "star": "ff893d", "lion": "ffc16e", "squid": "42cae9"}
+FIELD = {
+    "surge": "189aca",
+    "turtle": "37cd94",
+    "crane": "fafeef",
+    "spirit": "c690ec",
+    "crest": "147ed7",
+    "star": "ff893d",
+    "lion": "ffc16e",
+    "squid": "42cae9",
+}
 
 
 # A clean hit boundary is backed with the animal's own shadow colour.
 # The pelagic forms splay beyond it. No dark medallion is drawn around them.
 WASH = {
+    "surge": "0e2c60",
+    "turtle": "0f4250",
+    "spirit": "2a2857",
+    "crane": "1b385b",
     "crest": "183970",
     "star": "653353",
     "lion": "54372d",
@@ -71,7 +84,11 @@ class Brush:
 
 def draw(s, d, c, name):
     from . import kageika, minokasago, onihitode, uzushio
+    from .emissaries import PENS
 
+    if name in PENS:
+        PENS[name](Brush(s, d, c), s.source)
+        return
     painter = {"crest": uzushio, "star": onihitode, "lion": minokasago, "squid": kageika}[name]
     f = Brush(s, d, c)
     if name == "lion":

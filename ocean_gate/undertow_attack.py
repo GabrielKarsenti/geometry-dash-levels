@@ -7,17 +7,29 @@ from canvas import T
 from layout import X
 from vectors import bezier, gem
 
-from .atelier import taper as linework
 from .strikes import socket
 
 
 def taper(p, points, widths, colour, z, **options):
-    import numpy as np
+    """One native stroke for each link, with a tapered tip at either end."""
+    from math import atan2, degrees
+    from itertools import pairwise
 
-    # Resample each painted pressure profile on its own curve.
-    if len(widths) != len(points):
-        widths = list(np.interp(np.linspace(0, 1, len(points)), np.linspace(0, 1, len(widths)), widths))
-    linework(p, points, widths, colour, z, **options)
+    n=len(points)-1
+    def width(t):
+        f=t*(len(widths)-1)/n
+        j=min(int(f),len(widths)-2)
+        return widths[j]+(widths[j+1]-widths[j])*(f-j)
+    for j, ((x,y),(u,v)) in enumerate(pairwise(points)):
+        a,b=width(j),width(j+1)
+        length=hypot(u-x,v-y)
+        if length<0.09 or max(a,b)<0.16:
+            continue
+        if min(a,b)<0.28*max(a,b):
+            da=degrees(atan2(v-y,u-x))
+            p.shape(3628,(x+u)*0.5,(y+v)*0.5,max(a,b),length+0.1,colour,z,da+(90 if b>a else -90),**options)
+        else:
+            p.line(x,y,u,v,0.5*(a+b),colour,z,**options)
 
 
 FOAM = "fff8df"
@@ -44,30 +56,20 @@ def stream(p, cast):
     hot, cold, deep = light(cast)
     bank = 1 if cast.height >= cast.origin[1] else -1
     p.glow(0, 0, 4.8 * r, 4.1 * r, hot, 1, 0.57)
-    for d in (-1, 1):
-        h = r * d
-        k = 1.0 if d == bank else 0.8
-        curl = bezier(
-            (-0.61 * r, 0.64 * h),
-            (0.21 * r, 1.64 * h),
-            (1.6 * r, 1.19 * h),
-            (2.73 * r * k, 0.26 * h),
-            6,
-        )
-        taper(p, curl, [0.022 * r, 0.245 * r, 0.025 * r], (deep, 0.67), 2)
-        taper(p, curl, [0.021 * r, 0.16 * r, 0.009 * r], (hot, 0.93, True), 3)
-        taper(p, curl, [0.01 * r, 0.079 * r, 0.007 * r], (cold, 0.99), 4)
-        taper(
-            p,
-            [(0.62 * r, 0.38 * h), (1.1 * r, 0.41 * h), (2.31 * r * k, 0.16 * h)],
-            [0.12 * r, 0.085 * r, 0.015 * r],
-            (hot, 0.88, True),
-            3,
-        )
-        gem(p, 1.66 * r, 0.8 * h, r * 0.43, r * 0.074, cold, 6, -d * 18, hd=True)
-        gem(p, 2.4 * r * k, 0.98 * h, r * 0.28, r * 0.081, cold, 6, -d * 12, hd=True)
-    gem(p, r * 1.41, 0, 2.23 * r, r * 0.15, (hot, 0.94, True), 5)
-    gem(p, r * 1.49, 0, 2.6 * r, r * 0.049, cold, 6)
+    # One streaming wake. Squid make a pair of jets. Wing beats shed a curl.
+    for d in (-1,1):
+        h=r*d
+        if cast.kind=="jaw" and d==bank:
+            continue
+        if cast.kind=="plunge":
+            curl=bezier((.63*r,.31*h),(1.46*r,.21*h),(1.9*r,.78*h),(2.12*r,.52*h),4)
+        elif cast.kind=="fin":
+            curl=bezier((-.27*r,.72*h),(.5*r,1.21*h),(1.7*r,1.42*h),(2.37*r,.45*h),5)
+        else:
+            curl=bezier((0,.72*h),(.58*r,1.12*h),(1.74*r,.80*h),(2.59*r,.11*h),4)
+        taper(p,curl,[.012*r,.145*r,.012*r],(hot,.93,True),3)
+        taper(p,curl,[.01*r,.048*r,.008*r],(cold,.99),4)
+        gem(p,1.62*r,.69*h,r*.31,r*.065,cold,6,-d*18,hd=True)
 
 
 def armaments(p):
@@ -194,34 +196,18 @@ def spray(p, a):
             pts = [a.pos(b + dt * j / 9) for j in range(4)]
             # Lacquer shadow with a cool rim and a hot streak down the spine.
             v = 1 if a.kind == "plunge" else 0.84
-            taper(p, pts, [12 * v, 17 * v], ("092239", 0.81), 0)
-            taper(p, pts, [9 * v, 12 * v], (deep, 0.68), 1)
-            taper(p, pts, [6 * v, 9 * v], (hot, 0.84, True), 2)
-            taper(p, pts, [1.1, 3.41], (cold, 0.91), 3)
-            dx = pts[-1][0] - pts[0][0]
-            dy = pts[-1][1] - pts[0][1]
-            s = hypot(dx, dy)
-            nx, ny = -dy / s, dx / s
-            for m in (-1, 1):
-                border = [
-                    (x + m * nx * u, y + m * ny * u)
-                    for (x, y), u in zip(pts, (8, 10, 11, 10), strict=True)
-                ]
-                taper(p, border, [0.09, 2.88, 0.6], (cold, 0.89), 4, hd=m < 0)
-                for j in (1, 2):
-                    x, y = border[j]
-                    u = rng.uniform(2.5, 8)
-                    gem(
-                        p,
-                        x + m * nx * u,
-                        y + m * ny * u,
-                        5.7,
-                        1.6,
-                        FOAM,
-                        6,
-                        16 if dive else -16,
-                        hd=True,
-                    )
+            taper(p, pts, [9*v,12*v], (deep,0.68),1)
+            taper(p, pts, [5*v,9*v], (hot,0.84,True),2)
+            taper(p, pts, [1.1,3.41], (cold,0.91),3)
+            if i!=1:
+                dx,dy=pts[-1][0]-pts[0][0],pts[-1][1]-pts[0][1]
+                s=hypot(dx,dy)
+                m=1 if dive else -1
+                if a.kind in {"rise","fin"}: m*=1-i
+                border=[(x-m*dy*u/s, y+m*dx*u/s) for (x,y),u in zip(pts,(8,10,11,10),strict=True)]
+                taper(p,border,[.09,2.88,.6],(cold,.89),4,hd=True)
+                x,y=border[2]
+                gem(p,x,y+m*rng.uniform(2,8),5.7,1.6,FOAM,6,16*m,hd=True)
     # Follow the same world-space X as the projectile after it settles.
     strike = p.group("trial | pressure break " + str(a.index))
     p.alpha(87.1, strike, 0)
@@ -281,7 +267,7 @@ def inspect(p):
         lo, hi = p.skin_bindings[j]
         art = p.ob[lo:hi]
         assert all({p.armaments[j], trigger[51]} <= set(tags(ink)) for ink in art)
-        assert p.inhabitants[j] == "ray"
+        assert p.inhabitants[j] in {"ray","lion","squid","dart","moray"}
 
         def at(t, q=q):
             vis = world(p, t)[1]

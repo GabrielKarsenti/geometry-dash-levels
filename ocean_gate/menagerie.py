@@ -9,6 +9,7 @@ from functools import cache, lru_cache
 
 from . import akagani, itomaki, kasago, kingu, kurage, ryujin, shellfire, shiosai, unagi, wardens
 from .clearwater import shapes, sweep
+from .emissaries import WAVES
 from .guardian import VOLLEYS
 from .shoals import plan
 from .wildlife import FIELD
@@ -211,6 +212,17 @@ CAST = {
     1635: "spine",
     1637: "spine",
     1639: "spine",
+    1681: "crane",
+    1684: "spirit",
+    1689: "turtle",
+    1690: "jelly",
+    1695: "crest",
+    1697: "crane",
+    1706: "jelly",
+    1714: "turtle",
+    1715: "conch",
+    1720: "spirit",
+    1723: "squid",
     1708: "claw-",
     1709: "crab",
     1710: "claw+",
@@ -220,6 +232,9 @@ CAST = {
     1721: "claw-",
     1722: "crab",
 }
+
+
+CAST.update(dict.fromkeys(WAVES, "surge"))
 
 
 @lru_cache(maxsize=1)
@@ -249,7 +264,8 @@ def cast():
         count[key] = off + 1
         hand = 0
         if idx in VOLLEYS:
-            name = "ray"
+            from .pursuit import SCORE
+            name = {a[0]:a[3] for a in SCORE}.get(old[idx],"ray")
         elif old[idx] in CAST:
             name = CAST[old[idx]]
             if name[-1] in "+-":

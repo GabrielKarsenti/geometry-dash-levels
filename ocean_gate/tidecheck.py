@@ -89,7 +89,8 @@ def carvings(p):
 
     assert len(p.inhabitants) == 413 and len(p.forests) == 227
     assert set(p.forests) == {j for j, q in enumerate(p.ob[: p.start_rows]) if q[1] == 216}
-    assert {j for j, kind in p.inhabitants.items() if kind == "ray"} == set(VOLLEYS)
+    assert set(p.armaments)==set(VOLLEYS)
+    assert all(p.inhabitants[j] in {"ray","lion","squid","dart","moray"} for j in VOLLEYS)
     details = 0
     low = 0
     for k in p.forests:
