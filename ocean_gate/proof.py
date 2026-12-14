@@ -90,11 +90,11 @@ def prepare(p):
     # The offline physics trace remains available unchanged for comparison.
     p.native_sort = True
     p.track_vertical = True
-    p.terminal_wall = p.end_x + 315
+    p.terminal_wall = p.finish_x + 315
     p.tween = []
     p.m = m
     p.course_trace = m
-    if "flight | follow y" in p.labels:
+    if "flight | follow y" in p.labels and not hasattr(p, "coda"):
         # Presentation only. Once the last gate has passed GD switches to
         # its completion arc. Estimate its rise from the native W4 stills.
         # A shallow copy isolates this from all input / collision audits.

@@ -16,7 +16,8 @@ from render_plan import montage
 from safe import sha
 from view_motion import camera_y
 
-from .atelier import END, OUT, SCENES
+from .atelier import OUT, SCENES
+from .homecoming import STOP as END
 from .proof import readback, still
 
 SHOTS = [
@@ -32,7 +33,9 @@ SHOTS = [
     (133.88, "Whales"),
     (145.37, "Daybreak"),
     (167.63, "Return"),
-    (187.54, "Horizon"),
+    (187.95, "Horizon"),
+    (192.3, "Wingbeat"),
+    (205.8, "Home"),
 ]
 
 
@@ -40,7 +43,7 @@ def review(p, label):
     # Count projected visible primitives and light changes. These are scene
     # complexity proxies only. Model render speed cannot stand in for GD FPS.
     samples = []
-    for i in range(380):
+    for i in range(round(END*2)):
         b = 0.125 + 0.5 * i
         fields = {"beat": b, "run_time": round(b * T, 5)}
         for setting, ld in (("full", False), ("low", True)):
@@ -137,7 +140,10 @@ def publish(p, label):
                 145.37,
                 150.24,
                 167.63,
-                187.54,
+                187.95,
+                192.25,
+                195.91,
+                205.8,
             ],
             w=524,
             n=3,
@@ -148,7 +154,7 @@ def publish(p, label):
         )
     montage(
         p,
-        [184.72, 185.61, 186.08, 186.68, 187.22, 187.54],
+        [185,186.68,187.96,189.34,191.56,192.27,194.03,196.4,201.65,205.82],
         w=715,
         n=2,
         aa=2,

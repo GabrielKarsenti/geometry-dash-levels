@@ -53,6 +53,8 @@ SCENES = (
     (144, "The second seal"),
     (160, "The return"),
     (176, "Through the horizon"),
+    (188.5, "The sea takes wing"),
+    (200, "A light comes home"),
 )
 SEA = "08162a"
 DARK = "040d1d"
@@ -318,11 +320,9 @@ class Stage(Canvas):
                     continue
                 if min(o.get(128, 1), o.get(129, 1)) < 0.021 and layer < 30:
                     o[103] = 1
-        # A few drawings beyond the last beat use a locked horizon. No artwork
-        # is allowed to move the level's native end line by even one unit.
-        assert all(o[2] <= self.end_x for o in self.ob), [
-            (o[1], o[2], o[20]) for o in self.ob if o[2] > self.end_x
-        ][:8]
+        # Enforce two distinct bounds. Only the final cut can extend the run.
+        assert max(q[2] for q in self.ob[:self.cut_index]) == self.end_x
+        assert max(q[2] for q in self.ob) == self.finish_x
         assert self.ng < 10000 and len(self.ch) < 999
         for o in self.ob:
             assert len(tags(o)) <= 10
@@ -427,4 +427,8 @@ def create():
     p.section(locks.receivers)
     p.section(fittings.traffic)
     p.section(fittings.cast)
+    from .homecoming import homecoming
+
+    p.cut_index = len(p.ob)
+    p.section(homecoming)
     return p.settle()

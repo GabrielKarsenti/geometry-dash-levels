@@ -160,10 +160,13 @@ def inspect(label, simulate=False):
     rows = [decode(s) for s in lines]
     restored = project_course(p, hdr, rows)
     before, after = rows[: p.start_rows], rows[p.start_rows :]
-    assert max(o[2] for o in rows) == max(o[2] for o in before) == p.end_x
+    assert max(o[2] for o in rows) == p.finish_x
+    assert max(o[2] for o in rows[: p.cut_index]) == max(o[2] for o in before) == p.end_x
+    from .aftercheck import verify_cut
+    coda = verify_cut(p,rows)
     assert all(math.isfinite(v) for o in rows for k, v in o.items() if k != 57)
     assert not any(o[1] in (31, 1933) for o in rows)
-    assert {o[1] for o in after} == ART | VISUAL | LIGHT | {1913}
+    assert {o[1] for o in after} == ART | VISUAL | LIGHT | {1913,33,1612,3600}
     # Only the second scroll can receive two additional display transforms.
     # Check every member, including the approved O and X strokes, is decorative.
     banner = p.labels["Daybreak memory"]
@@ -204,6 +207,9 @@ def inspect(label, simulate=False):
                         assert o[k] == source[k]
             else:
                 assert not o.get(11) and not o.get(62)
+            if v in (33,1612,3600):
+                assert index>=p.cut_index
+                continue
             if v == 1913:
                 assert set(o) <= {1, 2, 3, 10, 20, 30, 36, 85, 371}
             elif v in VISUAL:
@@ -321,7 +327,9 @@ def inspect(label, simulate=False):
         "contact_lights": len(p.responses),
         "approved_rows": p.start_rows,
         "original_groups": p.original_groups,
-        "last_x": p.end_x,
+        "gate_x": p.end_x,
+        "last_x":p.finish_x,
+        "ending": coda,
         "song_id": entry["k45"],
         "cache_sha256": CACHE_SHA,
         "song_offset": 22.5,

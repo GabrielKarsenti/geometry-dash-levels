@@ -69,7 +69,7 @@ def waterlight(p):
     wash = p.group("light | backlight")
     dim = p.group("light | blue hour")
     carrier = p.group("light | carriage")
-    p.move(0.02, carrier, 0, 0, 186.05, lock=True)
+    p.move(0.02, carrier, 0, 0, 190.25, lock=True)
     p.alpha(0.02, wash, initial[3])
     p.alpha(0.02, dim, initial[4] * 0.68)
     last = 0
@@ -88,5 +88,5 @@ def waterlight(p):
             p.shape(1888, 95, 264, 434, 473, p.lights["ray"], 4)
         # Whole-scene haze stops behind all gameplay, including the lowest rail.
         p.rect(0, 110, 1120, 804, "020d21", 548, g=dim)
-        mist(p, -285, 110, 613, 162, ("010c25", 0.38), 551, -90)
-        mist(p, 285, 110, 613, 162, ("010c25", 0.38), 551, 90)
+        mist(p, -396, 110, 792, 339, ("010c25", 0.23), 551, -90)
+        mist(p, 396, 110, 792, 339, ("010c25", 0.23), 551, 90)

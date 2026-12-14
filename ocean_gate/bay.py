@@ -322,7 +322,7 @@ def greatbay(p, late=False):
         cx=x,
         y=y,
         speed=4.21 if late else 4.9,
-        moor=186.42 if late else None,
+        moor=186.89 if late else None,
         fade=2.6,
         z=-621,
         layer=11,
@@ -417,13 +417,13 @@ def greatbay(p, late=False):
             miny=-21,
         )
         # The evening disc rises clear of the distant roofs and settles again
-        # as the carrier arcs up past the gate. The game lifts the real ship
-        # once it passes the wall. Leave room for that curve inside the sun.
+        # as the carrier passes the gate. The wall is now out at sea, so
+        # the last dash follows its true slope all the way to the match cut.
         g = p.group(prefix + " | sun")
         if late:
             p.move(171.4, g, 0, 82, 6.2, ease=1)
             p.move(177.78, g, 0, 54, 5.73, ease=1)
-            p.move(184.8, g, 0, -21, 4.7, ease=1)
+            p.move(184.8, g, 0, -49.7, 3.2, ease=1)
         else:
             p.move(0.1, g, 0, -7.3, 6.15, ease=1)
         with p.place(0, 10 if late else 66, z=10, g=g):
@@ -499,7 +499,7 @@ def greatbay(p, late=False):
         cx=x,
         y=y,
         speed=8.5,
-        moor=186.27 if late else None,
+        moor=187.26 if late else None,
         fade=2.75,
         z=-540,
         layer=14,
@@ -521,7 +521,7 @@ def greatbay(p, late=False):
         cx=x,
         y=y - 15,
         speed=22 if late else 13.4,
-        moor=186.29 if late else None,
+        moor=186.83 if late else None,
         fade=2.54,
         z=-436,
         layer=16,
@@ -638,7 +638,7 @@ def reprise(p):
         fade=2.0,
         z=-189,
         layer=26,
-        moor=186.44,
+        moor=187.54,
     ):
         wall(
             p,
@@ -653,7 +653,7 @@ def reprise(p):
                 (381, 105),
                 (451, 154),
                 (516, 127),
-                (633, 93),
+                (765, 93),
             ],
             "17152b",
             1,

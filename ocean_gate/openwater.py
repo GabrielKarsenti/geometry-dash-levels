@@ -97,7 +97,7 @@ def veil(p):
     # Joined gradients cover the abrupt lower edge of every painted backdrop.
     deck = p.group("water | continuous depth")
     depth = p.group("water | intensity")
-    p.move(0.011, deck, 0, 0, 186.059, lock=True)
+    p.move(0.011, deck, 0, 0, 190.059, lock=True)
     p.alpha(0.004, depth, 0.47)
     events = [
         (5, 0.81, 3),

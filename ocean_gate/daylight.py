@@ -34,7 +34,15 @@ def lift(p):
             obj[25] -= 86
             assert -100 <= obj[25] < -62
             continue
-        if not channels[obj[21]][2] or obj[24] >= 1:
+        if not channels[obj[21]][2]:
+            continue
+        if obj.get(20) in (44, 45, 46, 47):
+            # Above-player layers are reserved for the passenger-only sequence.
+            # Its light belongs above its own sea and mountains too.
+            if 3 <= obj[24] < 9:
+                obj[24] += 2
+            continue
+        if obj[24] >= 1:
             continue
         assert obj[24] in (-5, -3, -1)
         shifts[(obj[24], obj[24] + 2)] += 1

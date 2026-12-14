@@ -278,7 +278,7 @@ def crossing(p):
     # Start on the flat landing, before the last input. The ship carries
     # the guardian in Y, so any small drift in the angle or the launch beat
     # carries the whole saddle with it. No trigger targets the player.
-    p.trigger(CATCH - 0.21, 901, {51: slope, 28: 0, 29: 0, 10: 6.0 * T, 30: 0, 85: 2, 58: 0, 59: 1}, 1)
+    p.trigger(CATCH - 0.21, 901, {51: slope, 28: 0, 29: 0, 10: 4.16 * T, 30: 0, 85: 2, 58: 0, 59: 1}, 1)
     origin = (X(start) - 206, HORIZON - 118)
     with p.place(*origin, g=[mount, swim, slope], z=-96, layer=24):
         first = len(p.ob)

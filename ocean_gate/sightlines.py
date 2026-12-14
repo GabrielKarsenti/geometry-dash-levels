@@ -89,7 +89,7 @@ def edge_layers(p, rows):
     """
     from layout_groups import tags
 
-    upper = [q for q in rows[p.start_rows :] if q.get(24, 1) > 1]
+    upper = [q for q in rows[p.start_rows : p.cut_index] if q.get(24, 1) > 1]
     cards = {p.labels[box.name + " memory"] for box in p.route.musicboxes}
     assert len(cards) == 2 and upper
     assert all(q.get(20) == 37 and cards.intersection(tags(q)) for q in upper)
@@ -149,7 +149,7 @@ def last_flight(p):
         and p.labels["sunset | sun"] in tags(q)
         and shape_size(q)[0] > 110
     )
-    terminal = p.end_x
+    terminal = p.finish_x
     assert all(q[2] <= terminal for q in p.ob if q.get(36))
     assert not any(binds.intersection(tags(o)) for o in p.ob[: p.start_rows])
 
@@ -166,8 +166,8 @@ def last_flight(p):
     peak = 0
     crosses = []
     straight = []
-    # The carrier stays with the ship until it reaches the modelled camera
-    # edge. Both tips have folded in by the first interval checked here.
+    # Both tips have folded in. The new wall is more than eighteen beats
+    # away, so the side shot tracks the actual straight dash.
     for k in range(211):
         beat = 186.49 + k / 120
         _, gs, rots, _ = world(p, beat)
@@ -178,8 +178,7 @@ def last_flight(p):
         sx, sy = position((sun[2], sun[3]), tags(sun), gs)
         if beat >= 187.39:
             assert gs[p.tide_out][2] == 0 and gs[p.gate_out][2] == 0
-        # Even the straight continuation of the last dash must cross the
-        # solar disk. The second measure includes the game's projected lift.
+        # Compare the original dash trajectory and the decoded art.
         baseline = p.course_trace.at(beat)
         if px <= terminal:
             assert py == baseline
@@ -189,7 +188,7 @@ def last_flight(p):
             crosses.append((hypot(px - sx, py - sy), beat))
     dist, beat = min(crosses)
     assert min(straight) < shape_size(sun)[0] / 2
-    assert 187.48 < beat < 187.60 and dist < 3 and peak < 0.5 and len(crosses) > 60, (
+    assert 187.94 < beat < 188.06 and dist < 3 and peak < 0.5 and len(crosses) > 60, (
         beat,
         dist,
         peak,
@@ -204,7 +203,7 @@ def last_flight(p):
         "crossing_sec": round(T * beat, 3),
         "estimated_on_sun_sec": round(len(crosses) * T / 120, 3),
         "straight_min_units": round(min(straight), 4),
-        "camera": "Estimated camera stop and post-gate arc. Offline projection only.",
+        "camera": "Straight dash to the chase shot. Offline projection only.",
     }
 
 
