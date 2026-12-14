@@ -109,27 +109,27 @@ def verify(label):
     assert {
         q for q in original[k].keys() | after[k].keys() if original[k].get(q) != after[k].get(q)
     } == {"k4", "k48"}
-    # The previous, optional preview may have been installed since the
-    # last confirmed save. Validate both paths on the same archived bytes.
-    preview = "SunsetW10F"
-    preview_file = Path("build", preview + ".gmd")
-    prior_item, prior_raw, _, _ = contents(preview_file)
-    preview_art = read_info(preview, "art")
-    assert (
-        prior_raw == preview_art["level_sha256"]
-        and sha(preview_file.read_bytes()) == preview_art["file_sha256"]
-    )
-    for ext in ("Projected.gmd", "Projected.clicks"):
-        assert Path("build", preview + ext).read_bytes() == Path("build", label + ext).read_bytes()
-    alt = splice(current, old["raw"], prior_item)[0]
-    assert splice(alt, prior_raw, rows[1])[0] == result
+    # Optional releases may have been installed since the previous save.
+    # Rehearse each exact upgrade on archived bytes, including identical counts.
+    previews = []
+    for preview in ("SunsetW10F", "SunsetW11B"):
+        preview_file = Path("build", preview + ".gmd")
+        prior_item, prior_raw, _, _ = contents(preview_file)
+        preview_art = read_info(preview, "art")
+        assert prior_raw == preview_art["level_sha256"]
+        assert sha(preview_file.read_bytes()) == preview_art["file_sha256"]
+        for ext in ("Projected.gmd", "Projected.clicks"):
+            assert Path("build", preview + ext).read_bytes() == Path("build", label + ext).read_bytes()
+        alt = splice(current, old["raw"], prior_item)[0]
+        assert splice(alt, prior_raw, rows[1])[0] == result
+        previews.append({"name": preview, "raw": prior_raw, "identical_physics": True})
     old_cov, new_cov = [a["platform_coverage"] for a in art]
     summary = {
         **end,
         "from": PREVIOUS,
         "previous_decorated_sha256": old["raw"],
         "parent": PARENT,
-        "optional_preview": {"name": preview, "raw": prior_raw, "identical_physics": True},
+        "optional_previews": previews,
         "projected_comparisons": probe["cases"],
         "timing_side_effects": 0,
         "probes_sha256": probe["data"],

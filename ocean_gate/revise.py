@@ -49,6 +49,8 @@ def splice(xml, old, item):
 
         a, b = field(q[prop]), field(item[prop])
         assert chunk.count(a) == 1
+        if a == b:
+            continue
         swaps.append((a, b))
         chunk = chunk.replace(a, b, 1)
         updated[prop] = item[prop]
@@ -116,11 +118,13 @@ def update(label, previous, write):
         raw = digest(target)
         if raw == token:
             raise SystemExit("This build of Ocean gate is already installed. No changes were made.")
-        alt = parity["optional_preview"]
-        if raw == alt["raw"]:
-            assert alt["name"] == "SunsetW10F" and alt["identical_physics"]
-            previous = alt["name"]
-            allowed = alt["raw"]
+        for alt in parity["optional_previews"]:
+            if raw == alt["raw"]:
+                assert alt["name"] in {"SunsetW10F", "SunsetW11B"} and alt["identical_physics"]
+                previous = alt["name"]
+                allowed = alt["raw"]
+                break
+        changed = [key for key in ("k4", "k48") if target[key] != item[key]]
     new, k, rows = splice(xml, allowed, item)
     encoded = encode(new)
     assert valid(encoded) == new and digest(rows[k]) == token
@@ -149,7 +153,7 @@ def update(label, previous, write):
         "raw": token,
         "retained": len(rows) - 1,
         "new_count": len(rows),
-        "changed_fields": ["k4", "k48"],
+        "changed_fields": changed,
         "other_entries_byte_exact": True,
         "game_manager_unchanged": True,
         "save_sha256": sha(result),

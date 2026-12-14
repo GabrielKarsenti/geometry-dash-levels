@@ -136,7 +136,7 @@ def chamber(p, box, warm):
     layer = p.group(box.name + " | breaking ink")
     height = p.labels[box.name + " | lantern height"]
     p.move(start, layer, 0, 0, stop - start, lock=True)
-    p.alpha(start - 4, layer, 0)
+    p.alpha(start - 10, layer, 0)
     ramp(p, layer, start, start + 0.61, 0, 0.86)
     ramp(p, layer, fadeout, box.end + 0.69, 0.86, 0)
     x = X(start) + (32 if warm else 23)
@@ -175,7 +175,7 @@ def flying(p, scene):
     s = scene
     group = p.group(s.label)
     p.move(s.start, group, 0, 0, s.stop - s.start, lock=True)
-    p.alpha(s.start - 3, group, 0)
+    p.alpha(max(0.002, s.start - 10), group, 0)
     ramp(p, group, s.start, s.full, 0, s.strength)
     ramp(p, group, s.release, s.stop, s.strength, 0)
     extents = []

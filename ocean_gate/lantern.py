@@ -19,7 +19,9 @@ def lantern(p, box, late):
     stop = box.end + 0.66
     pool = p.group(box.name + " | lantern current")
     tide = p.group(box.name + " | lantern height")
-    p.alpha(start - 7, pool, 0)
+    # The oblique shade planes extend much farther left than the lamp.
+    # Hide them before they enter the incoming jellyfish and whale scenes.
+    p.alpha(start - 16, pool, 0)
     p.alpha(start, pool, 1.0, 0.40 if not late else 0.38)
     p.alpha(box.notes[-1].b + 0.17, pool, 0, 1.06 if not late else 0.91)
     p.move(start, pool, 0, 0, stop - start, lock=True)
@@ -68,7 +70,7 @@ def lantern(p, box, late):
         p.shape(1888, -17, -15, rx * 2.2, ry * 0.8, (warm, 0.27), 1, hd=True)
     # At the opening the individual flame joins the light on the water.
     fire = p.group(box.name + " | reflected flame")
-    p.alpha(start - 3, fire, 0)
+    p.alpha(start - 10, fire, 0)
     p.alpha(box.notes[-1].b + 0.12, fire, 0.80, 0.67)
     p.alpha(box.end + 0.13, fire, 0, 1.51)
     p.move(start, fire, 0, 0, stop - start + 2, lock=True)

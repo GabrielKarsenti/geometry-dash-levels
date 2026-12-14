@@ -327,7 +327,7 @@ def heart(p):
             p.glow(0, 0, 61, 100, "ff8d3a", 1, 0.39)
     # A short, local breath of warm light, never an opaque white flash.
     release = p.group("sanctum | fracture")
-    p.alpha(79.75, release, 0)
+    p.alpha(70, release, 0)
     p.alpha(95.6, release, 0.68, 0.395)
     p.alpha(96, release, 0, 1.3)
     # The same release refracts across the guardian before it leaves.
