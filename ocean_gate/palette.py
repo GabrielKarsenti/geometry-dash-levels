@@ -54,7 +54,7 @@ def light(p):
         prev = b
     p.locked("crest", "69dfd1")
     p.locked("embers", "ff974e")
-    p.locked("jade", "166364")
+    p.locked("jade", "235e64")
     p.locked("cold", "90ffef")
     # Staggered pulses of the water, the playable edge and the lamp behind it.
     # Dim the machinery on the breakdown rather than flashing the whole frame.

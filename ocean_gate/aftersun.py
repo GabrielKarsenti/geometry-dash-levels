@@ -25,9 +25,9 @@ DONE = 104.8
 Z = -300  # plane depth; inner offsets keep every shape in -313..-269
 LAYER = 22
 
-# shrine.sunset: plane(cx=1, y=144, speed=14.2, scale=S, peak=PEAK), then
+# shrine.sunset: plane(cx=1, y=144, speed=8.5, scale=S, peak=PEAK), then
 # p.place(*Ink(p).at(1088, 225)); heart() draws the disc about that origin.
-SUN_CX, SUN_Y, SUN_SPEED = 1, 144, 14.2
+SUN_CX, SUN_Y, SUN_SPEED = 1, 144, 8.5
 
 # ascent.sea_spirit: plane(cx=47, y=148, speed=-36.72, peak=107.85, scale=0.84).
 DRAGON_CX, DRAGON_Y, DRAGON_SPEED, DRAGON_PEAK, DRAGON_S = 47, 148, -36.72, 107.85, 0.84
@@ -168,7 +168,7 @@ def whiskers(p, pts):
         run = p.group(f"aft_ | whisker {j + 1}")
         on = front(3 * j, count)
         p.alpha(88, run, 0)
-        p.alpha(on, run, 1, 0.3)
+        p.alpha(on, run, 0.57, 0.3)
         p.move(on + 0.3, run, 0, 8, 1.6, ease=3)
         p.alpha(on + 1.0, run, 0, 0.9)
         idx = list(range(3 * j, 3 * j + 4))

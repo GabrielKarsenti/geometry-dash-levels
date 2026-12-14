@@ -212,7 +212,7 @@ def whales(p):
         135.2,
         cx=132,
         y=173,
-        speed=34.55,
+        speed=20.1,
         z=-344,
         layer=19,
         fade=1.73,
@@ -238,7 +238,7 @@ def whales(p):
         mist(p, 0, -76, 1419, 577, ("101c43", 0.22), 34)
         p.glow(12, 26, 461, 226, "1e70ac", 35, 0.19)
     with plane(
-        p, "pearl | seabed", 125.83, 145.4, 135, cx=102, y=26, speed=26.41, z=-433, layer=14, fade=2
+        p, "pearl | seabed", 125.83, 145.4, 135, cx=102, y=26, speed=10.2, z=-433, layer=14, fade=2
     ):
         for j in range(10):
             x = -622 + 138 * j
@@ -262,7 +262,7 @@ def whales(p):
         136,
         cx=90,
         y=0,
-        speed=54,
+        speed=23,
         z=-199,
         layer=19,
         fade=2.02,

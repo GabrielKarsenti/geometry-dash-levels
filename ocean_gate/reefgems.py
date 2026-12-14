@@ -33,10 +33,28 @@ def pane(p, w, h, u, code, flight, b):
     for j in (-1, 1):
         x = j * (0.5 * w - 1.08)
         p.rect(x, 0, 1.55, h - 1.2, "966034" if j > 0 else "d39953", 5)
-        streak(p, x, -u * tip * 0.68, x, u * tip * 0.76, 1.15, foil if j < 0 else gold, 6, hd=True)
+        streak(
+            p,
+            x,
+            -u * tip * 0.68,
+            x,
+            u * tip * 0.76,
+            1.15,
+            p.lights["metal"] if j < 0 else gold,
+            6,
+            hd=True,
+        )
         if h > 63:
             streak(
-                p, j * w * 0.227, -u * tip * 0.43, j * w * 0.227, u * tip * 0.78, 1.06, lit, 6, hd=True
+                p,
+                j * w * 0.227,
+                -u * tip * 0.43,
+                j * w * 0.227,
+                u * tip * 0.78,
+                1.06,
+                p.lights["wax"],
+                6,
+                hd=True,
             )
     from .damascene import shaft
 

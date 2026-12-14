@@ -45,7 +45,7 @@ def tidal(p):
         3.88,
         cx=88,
         y=0,
-        speed=23,
+        speed=12,
         fade=2.85,
         z=-113,
         layer=25,
@@ -88,7 +88,7 @@ def tidal(p):
             ripplepatch(p, x, y - 3, 97, 132, 2, 554 + i, hot=i % 2, detail=False)
             ripplepatch(p, x - 49, y - 14, 162, 62, 2, 43 + i, hot=False)
     with plane(
-        p, "palace | spill", 110.5, 128.8, 119, cx=106, y=8, speed=21, fade=1.71, z=-112, layer=25
+        p, "palace | spill", 110.5, 128.8, 119, cx=106, y=8, speed=12.4, fade=1.71, z=-112, layer=25
     ):
         for i in range(7):
             x = -362 + i * 129
@@ -103,7 +103,7 @@ def tidal(p):
         164,
         cx=121,
         y=-21,
-        speed=15.5,
+        speed=10.15,
         fade=3.6,
         z=-113,
         layer=25,

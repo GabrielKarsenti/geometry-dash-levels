@@ -12,7 +12,7 @@ import numpy as np
 from layout import X
 
 from .atelier import mist, simulation
-from .lacquer import JET, runway, scallop
+from .rafts import raft
 
 
 def face(p, w, h, u, b, j, span=False):
@@ -25,7 +25,7 @@ def face(p, w, h, u, b, j, span=False):
         d = h
     # Never erase a solid's physical ends. Expose them as clear, softly
     # edged glass where a tall support used to obliterate the background.
-    p.rect(0, 0, w, h, ("07435b", 0.024) if d < h else JET, 0, hd=False)
+    p.rect(0, 0, w, h, ("07435b", 0.024) if d < h else ("092b43", 0.21), 0, hd=False)
     if d < h:
         tip = u * h * 0.5
         v = (h - d) / 2
@@ -43,12 +43,10 @@ def face(p, w, h, u, b, j, span=False):
                 hd=True,
             )
     with p.place(0, u * h * 0.5, z=3):
-        if not span:
-            scallop(p, w, d, u, b, h - d)
-        runway(p, w, d, u, b, both=both, light=True)
+        raft(p, w, d, u, b, both=both)
     if span and not both:
         with p.place(0, -u * h * 0.5, z=3):
-            runway(p, w, min(12, (h - d) * 0.84), -u, b, simple=True)
+            raft(p, w, min(12, (h - d) * 0.84), -u, b, simple=True)
 
 
 def joined(intervals, gap=0):
@@ -110,15 +108,13 @@ def beaches(p):
                     with p.place(hd=True):
                         weep(p, hi - lo, depth, 1, beat, kind)
                     p.springs.append((x, beat, kind))
-                elif n == 1 or j == n // 2:
-                    scallop(p, hi - lo, depth, 1, X.beat(x), 20)
-                runway(
+                raft(
                     p,
                     hi - lo,
                     depth,
                     1,
                     X.beat(x),
-                    light=True,
+                    ground=True,
                     simple=hi - lo < 60 or (n > 1 and j != n // 2),
                 )
                 p.runways.append((lo, hi, first, len(p.ob)))

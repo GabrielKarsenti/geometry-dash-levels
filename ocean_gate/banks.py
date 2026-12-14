@@ -122,7 +122,7 @@ def procession(p):
         20.7,
         cx=73,
         y=65,
-        speed=12.86,
+        speed=8,
         z=-448,
         layer=17,
         fade=2.64,
@@ -154,7 +154,7 @@ def procession(p):
         22.51,
         cx=135,
         y=184,
-        speed=37.5,
+        speed=19.5,
         z=-300,
         layer=19,
         fade=1.76,
@@ -187,7 +187,7 @@ def procession(p):
         21.3,
         cx=82,
         y=22,
-        speed=-32,
+        speed=-24,
         z=-217,
         layer=19,
         fade=1.12,
@@ -229,7 +229,7 @@ def echo(p, x, y, s, z, c, *, hd=None, reverse=False):
 
 def dive(p):
     with plane(
-        p, "dive | cliffs", 37.73, 50.38, 44.82, cx=94, y=0, speed=27.4, z=-420, layer=15, fade=1.68
+        p, "dive | cliffs", 37.73, 50.38, 44.82, cx=94, y=0, speed=9.4, z=-420, layer=15, fade=1.68
     ):
         rng = Random(131)
         for i in range(13):
@@ -256,7 +256,7 @@ def dive(p):
         44.05,
         cx=119,
         y=202,
-        speed=-73,
+        speed=-33,
         z=-325,
         layer=17,
         fade=1.2,

@@ -383,7 +383,10 @@ def create():
     )
 
     p = Stage()
+    from . import rafts
+
     p.section(palette.light)
+    p.section(rafts.sun)
     p.section(exposure.waterlight)
     p.section(porcelain.beaches)
     p.section(bay.overture)

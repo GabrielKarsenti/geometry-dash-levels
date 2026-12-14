@@ -115,7 +115,7 @@ def surge(p):
         51.89,
         cx=124,
         y=118,
-        speed=51.7,
+        speed=31,
         z=-385,
         layer=17,
         fade=1.43,
@@ -135,7 +135,7 @@ def surge(p):
         50.87,
         cx=84,
         y=130,
-        speed=40,
+        speed=25.3,
         z=-234,
         layer=20,
         fade=1.01,
@@ -159,7 +159,7 @@ def surge(p):
         shoal(p, -178, 26, 195, 28, 76, "08415c", 2, h=13, rise=-48)
         shoal(p, 213, -46, 199, 26, 198, "164265", 2, h=12, rise=68)
     with plane(
-        p, "surf | downstream", 47, 65.5, 56, cx=80, y=173, speed=17.3, z=-471, layer=15, fade=1.23
+        p, "surf | downstream", 47, 65.5, 56, cx=80, y=173, speed=11.2, z=-471, layer=15, fade=1.23
     ):
         for k in (-1, 1):
             with mirrored(p, vertical=k < 0, horizontal=k < 0):
@@ -294,8 +294,8 @@ def bloom(p):
         65.49,
         59,
         cx=106,
-        y=151,
-        speed=22.8,
+        y=169,
+        speed=13.86,
         z=-334,
         layer=16,
         fade=1.97,
@@ -306,8 +306,8 @@ def bloom(p):
                 (-241, 27, 1.41),
                 (-151, 45, 0.79),
                 (-77, 93, 0.66),
-                (28, 54, 2.15),
-                (138, 46, 0.76),
+                (28, 60, 1.96),
+                (138, 52, 0.76),
                 (219, 103, 1.16),
                 (293, 5, 1.87),
             ]

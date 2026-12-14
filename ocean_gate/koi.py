@@ -74,7 +74,7 @@ def twin(p):
         34.65,
         cx=123,
         y=157,
-        speed=12.8,
+        speed=8.3,
         z=-241,
         layer=16,
         fade=1.73,
@@ -123,12 +123,12 @@ def twin(p):
                             hd=True,
                         )
         # The unlit seed at the beginning of the dual becomes a warm thread.
-        p.glow(0, 0, 99, 103, "ed8041", 42, 0.75)
-        p.glow(0, 0, 54, 43, "ffb463", 42, 0.87)
-        streak(p, -62, -1, 68, 1, 2.16, ("fcc273", 0.65, True), 43, hd=True)
-        p.glow(0, 0, 27, 25, "ffb14e", 52, 0.65)
+        p.glow(0, 0, 131, 91, "d9723c", 42, 0.31)
+        p.glow(0, 0, 54, 43, "ffb463", 42, 0.19)
+        streak(p, -62, -1, 68, 1, 2.16, ("fcc273", 0.38, True), 43, hd=True)
+        p.glow(0, 0, 27, 25, "ffb14e", 52, 0.05)
     with plane(
-        p, "twin | eddies", 26.64, 43, 34, cx=99, y=177, speed=29.32, z=-427, layer=18, fade=2.05
+        p, "twin | eddies", 26.64, 43, 34, cx=99, y=177, speed=16.2, z=-427, layer=18, fade=2.05
     ):
         for side in (-1, 1):
             with mirrored(p, horizontal=side < 0, vertical=side < 0):

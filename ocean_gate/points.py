@@ -132,7 +132,12 @@ def pair(s, d, c, tip):
     s.cut(base, (0.261 * waist, -0.683 * u), (-0.019 * waist, -0.821 * u), "ffb75c", 7)
     if c.radius > 14:
         s.seam(
-            (-0.068 * waist, 0.381 * t), (-0.003 * waist, -0.523 * u), rib * 0.58, "832630", 5, hd=True
+            (-0.068 * waist, 0.381 * t),
+            (-0.003 * waist, -0.523 * u),
+            rib * 0.58,
+            s.p.lights["wax"],
+            5,
+            hd=True,
         )
         s.cut(
             (-0.875 * waist, 0.061 * t),
@@ -148,7 +153,7 @@ def hazard(p, idx):
     c = sweep()[idx]
     d = shapes()[idx]
     s = Tooth(p, d.angle)
-    tip = pigments(c.beat)[3]
+    tip = p.lights["metal"] if c.radius >= 16 else pigments(c.beat)[3]
     shade(s, d, c)
     if d.design in ("tooth", "ridge", "fin"):
         point(s, d, c, tip)

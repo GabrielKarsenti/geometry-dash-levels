@@ -10,7 +10,7 @@ from .manta import stroke
 from .motifs import GILT, HONEY, INK, braid, tassel
 
 
-def runner(p,name,period,windows,seed,z,layer,draw,*,hd=False):
+def runner(p, name, period, windows, seed, z, layer, draw, *, hd=False):
     """One section of scenery. Drift only during the parts where it is seen.
 
     Let the moving water fall out of view during a dive. Transport the one
@@ -18,44 +18,58 @@ def runner(p,name,period,windows,seed,z,layer,draw,*,hd=False):
     a phrase, with margins for the widest native camera and frame stepping.
     """
     from math import ceil
+
     from layout import X
 
-    g=p.group(name+" | shore")
-    drift=p.group(name+" | drift")
-    bob=p.group(name+" | breathe") if draw is swells else None
-    start=windows[0][0]
-    p.tracks=getattr(p,"tracks",{})
-    p.tracks[name]=(g,drift,windows)
-    if start>.04:
-        p.alpha(.012,g,0)
-    last=None
+    g = p.group(name + " | shore")
+    drift = p.group(name + " | drift")
+    bob = p.group(name + " | breathe") if draw is swells else None
+    start = windows[0][0]
+    p.tracks = getattr(p, "tracks", {})
+    p.tracks[name] = (g, drift, windows)
+    if start > 0.04:
+        p.alpha(0.012, g, 0)
+    last = None
     # At zoom .678, x spans about -255 through +476. Overscan both sides.
-    run=period-798
-    assert run>55
-    for a,b,amount in windows:
-        fade=min(1.63,(b-a)*.21)
+    run = period - 798
+    assert run > 55
+    # The ends of these strips are never seen. Use a fixed world velocity
+    # for each depth even when a later phrase is considerably shorter.
+    drift_rate = {
+        "tapestry | distant": 4.3,
+        "tapestry | seabed": 10.4,
+        "water | overglass": 7.6,
+        "neritic | glass garden": 14.3,
+    }.get(name)
+    backtrack = 0
+    for a, b, amount in windows:
+        fade = min(1.63, (b - a) * 0.21)
         if last is not None:
-            distance=X(a)-X(last)+run
-            count=ceil(distance/3200)
-            assert a-last>2.4
+            distance = X(a) - X(last) + backtrack
+            count = ceil(distance / 3200)
+            assert a - last > 2.4
             for j in range(count):
-                pos=last+.55+(a-last-1.12)*j/count
-                p.move(pos,drift,distance/count,0,.074)
-        if a>.04:
-            p.alpha(a,g,amount,fade)
-        if b<190:
-            p.alpha(b-fade,g,0,fade)
-        p.move(a,g,0,0,b-a,lock=True)
-        p.move(a,drift,-run,0,b-a)
+                pos = last + 0.55 + (a - last - 1.12) * j / count
+                p.move(pos, drift, distance / count, 0, 0.074)
+        if a > 0.04:
+            p.alpha(a, g, amount, fade)
+        if b < 190:
+            p.alpha(b - fade, g, 0, fade)
+        p.move(a, g, 0, 0, b - a, lock=True)
+        backtrack = min(run, drift_rate * (b - a)) if drift_rate else run
+        p.move(a, drift, -backtrack, 0, b - a)
         if draw is swells:
-            n=max(1,round((b-a)/3.5))
-            step=(b-a)/n
+            n = max(1, round((b - a) / 3.5))
+            step = (b - a) / n
             for j in range(n):
-                p.move(a+j*step,bob,0,3.42,.465*step,ease=1)
-                p.move(a+j*step+.49*step,bob,0,-3.42,.466*step,ease=1)
-        last=b
-    with p.place(X(start)-281,0,g=[g,drift,bob] if bob else [g,drift],z=z,layer=layer,hd=hd):
-        draw(p,period,seed)
+                p.move(a + j * step, bob, 0, 3.42, 0.465 * step, ease=1)
+                p.move(a + j * step + 0.49 * step, bob, 0, -3.42, 0.466 * step, ease=1)
+        last = b
+    offset = (run - min(run, drift_rate * max(b - a for a, b, _ in windows))) / 2 if drift_rate else 0
+    with p.place(
+        X(start) - 281 - offset, 0, g=[g, drift, bob] if bob else [g, drift], z=z, layer=layer, hd=hd
+    ):
+        draw(p, period, seed)
     return g
 
 
@@ -83,8 +97,8 @@ def pilings(p, length, seed):
                 p.rect(0, -8, w - 0.83, 5.6, p.lights["lacquer"], 4)
                 gem(p, 0, -8, w * 0.74, 2.1, "b53a28", 5, hd=True)
                 p.rect(0, -13, w * 0.98, 1.11, "9c693a", 6, hd=True)
-                gem(p,0,-10,22,4.01,"f1a356",6,hd=True)
-                p.rect(0,-10.7,5.82,5.82,"422330",7,45,hd=True)
+                gem(p, 0, -10, 22, 4.01, "f1a356", 6, hd=True)
+                p.rect(0, -10.7, 5.82, 5.82, "422330", 7, 45, hd=True)
             else:
                 for i in (-1, 1):
                     braid(p, 0, -4, w * 0.5 * i, -4, 11, 2.11, 4, gold="cd8643", steps=5, hd=True)
@@ -196,7 +210,7 @@ def swells(p, length, seed):
                 line = [(a, b - k * 3.4) for a, b in slope]
                 path(p, line, 1.1, "1b5575" if k == 1 else "0c2548", 3, hd=True)
             streak(p, -0.28 * w, h - 3, 0.18 * w, h, 1.31, "699dba", 4, hd=True)
-        if j in (1,2,4,5):
+        if j in (1, 2, 4, 5):
             curl(p, x + w * 0.34, base - 2, rng.uniform(1, 1.4), 6, rng, hd=j != 1)
     # A separate near layer conceals the ends of the spray plates.
     p.rect(length / 2, -100, length + 1.5, 79.5, "08172b", 11)
@@ -229,20 +243,20 @@ def swells(p, length, seed):
 def scenery(p):
     with plane_flat(p):
         p.rect(0, -175, 1148, 350, "0c2440", 0)
-        mist(p, 0,-9,1117,-96,("050e23",.69),1)
-        p.rect(0,-14.4,1148,1.35,"233f59",1,hd=True)
-        p.rect(0,-29,1148,8,p.lights["ink"],1)
-        p.rect(0,-31.4,1148,.86,("8093b7",.53),2,hd=True)
-        p.rect(0, -1.8, 1148, 3.6,p.lights["jade"], 2)
-        p.rect(0,-4.84,1148,.74,p.lights["cold"],3,hd=True)
+        mist(p, 0, -9, 1117, -96, ("050e23", 0.69), 1)
+        p.rect(0, -14.4, 1148, 1.35, "233f59", 1, hd=True)
+        p.rect(0, -29, 1148, 8, p.lights["ink"], 1)
+        p.rect(0, -31.4, 1148, 0.86, ("8093b7", 0.53), 2, hd=True)
+        p.rect(0, -1.8, 1148, 3.6, p.lights["jade"], 2)
+        p.rect(0, -4.84, 1148, 0.74, p.lights["cold"], 3, hd=True)
         p.rect(0, -0.53, 1148, 1.06, p.lights["crest"], 3)
         p.glow(0, -1.1, 928, 12, "47efe0", 4, 0.42, hd=True)
     # Only the shore holds the dry rope bridges. The red quarter has
     # pilings too, without surface foam. The deep passages are underwater.
-    water = ((.015,12,1),(16,28,1),(81.4,96.3,1),(158.6,176.4,1))
-    land = ((.015,28.3,1),(80.5,96.29,1),(111.3,127.9,.79),(158.9,176.95,1))
-    runner(p,"harbor | trestle",990,land,94,-87,28,pilings)
-    runner(p,"harbor | breakers",1060,water,63,-20,29,swells)
+    water = ((0.015, 12, 1), (16, 28, 1), (81.4, 96.3, 1), (158.6, 176.4, 1))
+    land = ((0.015, 28.3, 1), (80.5, 96.29, 1), (111.3, 127.9, 0.79), (158.9, 176.95, 1))
+    runner(p, "harbor | trestle", 990, land, 94, -87, 28, pilings)
+    runner(p, "harbor | breakers", 1060, water, 63, -20, 29, swells)
 
 
 @contextmanager

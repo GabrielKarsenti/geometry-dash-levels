@@ -249,6 +249,18 @@ def cut(painter, d, c, tip):
         if tier >= 2:
             sh.seam(_mix(Ss, Ws, 0.06), _mix(Ss, Ws, 0.55), lip * 0.45, "e0582e", 6, hd=True)
 
+    # A thin plane catches the same changing water light as the deck.
+    # Its length depends on the cut, and the sun-facing point stays red.
+    if tier > 0:
+        sh.seam(
+            _mix(Sd, Wd, 0.10),
+            _mix(Sd, Wd, 0.46 + g2 * 0.36),
+            lip * 0.71,
+            painter.p.lights["wax"],
+            6,
+            hd=True,
+        )
+        sh.tri(_mix(T, Ss, 0.71), _mix(T, Ss, 0.95), _mix(T, K, 0.45), ("ffbb6b", 0.36), 7, hd=True)
     # One continuous reflected edge picks out the point even at phone
     # size. It becomes a broader triangular highlight on the free fins.
     k = 0.35 if kind == "ridge" else 0.56 if kind == "fin" else 0.45

@@ -81,7 +81,7 @@ def furnace(p):
         116.45,
         cx=130,
         y=16,
-        speed=29.26,
+        speed=10.25,
         z=-466,
         layer=14,
         fade=2.26,
@@ -98,8 +98,9 @@ def furnace(p):
         # Violet at the foot of the altar separates the hot glass teeth
         # from the lit windows, leaving the roof and crest in direct sun.
         mist(p, 0, 42, 1386, 266, ("110d28", 0.55), 69)
+        p.shape(1888, 0, 96, 699, 269, ("100e2a", 0.47), 71)
     with plane(
-        p, "palace | embers", 110.9, 129.98, 120.8, cx=110, y=0, speed=31, z=-199, layer=20, fade=1.37
+        p, "palace | embers", 110.9, 129.98, 120.8, cx=110, y=0, speed=19, z=-199, layer=20, fade=1.37
     ):
         # Count the successive drum phrases in moving bands of falling petals.
         rng = Random(348)
@@ -139,7 +140,7 @@ def furnace(p):
         123.84,
         cx=174,
         y=162,
-        speed=48.67,
+        speed=27,
         scale=0.84,
         z=-367,
         layer=17,

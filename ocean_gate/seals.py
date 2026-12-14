@@ -8,6 +8,8 @@ from vectors import bezier, gem
 from .art import bubbles, plane
 from .atelier import mist, path, pivot, streak
 from .banks import echo
+from .lantern import lantern as beam
+from .lantern import wader
 from .motifs import GILT, GLINT, HONEY, INK, lantern, mon, tassel
 from .nightwater import wall
 
@@ -57,6 +59,7 @@ def seal(p, index):
     spot = 70.3 + extra
     box = p.route.musicboxes[index]
     scrollwork(p, box, index)
+    beam(p, box, late)
     name = "daybreak" if late else "undertide"
     with plane(
         p,
@@ -118,6 +121,7 @@ def seal(p, index):
         p.alpha(t - 0.34, dusk, 0, 0.49)
         with p.place(g=dusk):
             mist(p, 0, 202, 1264, -359, ("050c22", 0.64), 79)
+        wader(p, t, late, name)
     with plane(
         p,
         name + " | ebb",
@@ -126,7 +130,7 @@ def seal(p, index):
         76 + extra,
         cx=87,
         y=147,
-        speed=37,
+        speed=16,
         z=-292,
         layer=18,
         fade=1.87,

@@ -16,7 +16,7 @@ from .manta import PEAK
 
 def inlet(p):
     """Stagger just two ridges, one school and a pagoda around the torii."""
-    with plane(p, "cove | pass", 78.2, 101.1, PEAK, cx=0, speed=8.2, z=-543, layer=15, fade=2.18):
+    with plane(p, "cove | pass", 78.2, 101.1, PEAK, cx=0, speed=5.6, z=-543, layer=15, fade=2.18):
         far = [
             (-490, 128),
             (-412, 206),
@@ -47,7 +47,7 @@ def inlet(p):
             p, -39, 167, 0.71, 3, levels=2, thin=True, wall="12243a", roof="0c273e", hd=True, lit=False
         )
         mist(p, 40, 101, 1122, 256, ("063456", 0.66), 45)
-    with plane(p, "cove | inlet", 77.93, 100.02, PEAK, cx=0, speed=18.6, z=-338, layer=18, fade=1.62):
+    with plane(p, "cove | inlet", 77.93, 100.02, PEAK, cx=0, speed=10.8, z=-338, layer=18, fade=1.62):
         bank = [
             (-536, 154),
             (-433, 181),
@@ -84,7 +84,7 @@ def inlet(p):
             p.rect(0, 18.2, 31, 3.7, "061c31")
         mist(p, 32, 89, 1220, 253, ("06385c", 0.56), 37)
     with plane(
-        p, "cove | shoal", 80, 98.35, PEAK, cx=0, speed=10.8, z=-299, layer=19, fade=2.6, ld=True
+        p, "cove | shoal", 80, 98.35, PEAK, cx=0, speed=9.7, z=-299, layer=19, fade=2.6, ld=True
     ):
         drift = p.group()
         p.move(82.3, drift, 0, 28, 8.02, ease=1)

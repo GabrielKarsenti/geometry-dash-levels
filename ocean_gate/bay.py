@@ -321,7 +321,7 @@ def greatbay(p, late=False):
         beat,
         cx=x,
         y=y,
-        speed=4.21 if late else 7.4,
+        speed=4.21 if late else 4.9,
         moor=186.42 if late else None,
         fade=2.6,
         z=-621,
@@ -498,7 +498,7 @@ def greatbay(p, late=False):
         beat,
         cx=x,
         y=y,
-        speed=11.3,
+        speed=8.5,
         moor=186.27 if late else None,
         fade=2.75,
         z=-540,
@@ -520,7 +520,7 @@ def greatbay(p, late=False):
         beat,
         cx=x,
         y=y - 15,
-        speed=40 if late else 16.2,
+        speed=22 if late else 13.4,
         moor=186.29 if late else None,
         fade=2.54,
         z=-436,
@@ -555,7 +555,7 @@ def greatbay(p, late=False):
 
 def overture(p):
     greatbay(p)
-    with plane(p, "inlet | shore", 0.012, 7.67, 0.41, cx=0, speed=42, fade=1.9, z=-158, layer=24):
+    with plane(p, "inlet | shore", 0.012, 7.67, 0.41, cx=0, speed=19, fade=1.9, z=-158, layer=24):
         wall(
             p,
             [(-286, 127), (-196, 114), (-160, 94), (-117, 58), (-77, 42), (-57, 13), (-19, 7)],
@@ -577,18 +577,18 @@ def overture(p):
         p,
         "inlet | inscription",
         0.012,
-        1.52,
+        3.18,
         0.04,
-        cx=10,
-        y=155,
-        speed=31.5,
-        fade=0.93,
+        cx=-12,
+        y=192,
+        speed=10.6,
+        fade=0.89,
         z=-109,
         layer=27,
     ):
         p.shape(1888, -4, 5, 296, 127, ("030b20", 0.61), 1)
-        inscription(p, 0, 0, 1.072, 2)
-    with plane(p, "inlet | dive", 5.9, 17.99, 10.75, cx=66, speed=21.5, fade=2.12, z=-342, layer=17):
+        inscription(p, 0, 0, 1.012, 2)
+    with plane(p, "inlet | dive", 5.9, 17.99, 10.75, cx=66, speed=11.2, fade=2.12, z=-342, layer=17):
         wall(
             p,
             [
@@ -634,7 +634,7 @@ def reprise(p):
         190,
         187.8,
         cx=0,
-        speed=24.7,
+        speed=12.8,
         fade=2.0,
         z=-189,
         layer=26,

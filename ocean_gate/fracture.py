@@ -9,7 +9,6 @@ from .atelier import mist, path, pivot, poly, streak, taper
 from .islands import shoal
 from .koi import ripple
 from .manta import stroke
-from .motifs import mon
 
 
 def shard(p, x, y, w, h, angle, z, b, hd):
@@ -31,7 +30,7 @@ def shard(p, x, y, w, h, angle, z, b, hd):
             tri(p, pts[0], pts[1], (-0.05 * w, 0.25 * h), "203957", 2)
             streak(p, *pts[0], *pts[2], 1.38, "3bacbc", 4)
             path(p, pts, 1.2, "398ba4", 3)
-            streak(p, *pts[0], *pts[1], 1.51, "eb9355", 4, hd=True)
+            streak(p, *pts[0], *pts[1], 1.51, ("eb9355", 0.67), 4, hd=True)
             streak(p, *pts[1], *pts[2], 2, "7cfdea", 4, hd=True)
             p.glow(*pts[2], 30, 34, "80cde5", 5, 0.38, hd=True)
             # The crack catches a band of gold as the panel turns. Branch
@@ -39,7 +38,7 @@ def shard(p, x, y, w, h, angle, z, b, hd):
             flash = p.group()
             shine = b + 0.39 + 0.44 * (y > 0)
             p.alpha(b - 4, flash, 0)
-            p.alpha(shine, flash, 0.87, 0.34)
+            p.alpha(shine, flash, 0.64, 0.34)
             p.alpha(shine + 0.38, flash, 0, 1.23)
             with p.place(g=flash, z=6):
                 seam = [
@@ -66,7 +65,7 @@ def glass(p):
         102.12,
         cx=92,
         y=148,
-        speed=61.8,
+        speed=39,
         z=-391,
         layer=17,
         fade=1.75,
@@ -109,8 +108,6 @@ def glass(p):
                 ripple(p, 0, 0, 87.8, 1, "bb785b", hd=True)
         p.glow(0, 0, 505, 298, "2d9bcb", 2, 0.33)
         p.glow(0, 0, 685, 26, "6bfff4", 2, 0.42, hd=True)
-        p.dot(0, 0, 55, "143154")
-        mon(p, 0, 0, 15, 3, dark=True)
     with plane(
         p,
         "breach | current lines",
@@ -119,7 +116,7 @@ def glass(p):
         103.4,
         cx=91,
         y=165,
-        speed=52,
+        speed=31,
         z=-215,
         layer=20,
         fade=1.23,
@@ -247,7 +244,7 @@ def twinflow(p):
         107.6,
         cx=133,
         y=151,
-        speed=72,
+        speed=44,
         z=-366,
         layer=16,
         fade=1.06,

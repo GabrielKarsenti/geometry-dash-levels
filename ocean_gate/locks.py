@@ -96,7 +96,7 @@ def wire(p):
             assert u == -1
         pair = name.rsplit(" ", 1)[0] if kind in ("flight", "split") else name
         if pair not in signals:
-            shade = "44757a" if kind == "flight" else "000000" if kind == "code" else "915840"
+            shade = "205062" if kind == "flight" else "000000" if kind == "code" else "316474"
             channel = p.locked("unseal | " + pair, shade, blend=kind == "code")
             flash(p, index, channel, kind == "flight", kind == "code")
             signals[pair] = channel
@@ -148,7 +148,7 @@ def receivers(p):
                 p.shape(1888, 0, end, w * 3.6, 32, c, 3, hd=True)
                 p.oval(0, end, w + 4, 3, c, 4)
                 if gate.kind in ("key", "flight", "split"):
-                    p.shape(1888, 0, (tip + end) * 0.5, w * 2.6, abs(tip - end) * 1.41, c, 1, hd=True)
+                    p.shape(1888, 0, (tip + end) * 0.5, w * 1.58, abs(tip - end) * 1.13, c, 1, hd=True)
 
 
 def caplight(p, gate, w, h):

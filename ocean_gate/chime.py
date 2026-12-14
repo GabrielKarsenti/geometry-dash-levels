@@ -117,13 +117,13 @@ def bronze_toll(p):
         43.84,
         51.13,
         47.98,
-        cx=53,
-        y=218,
-        speed=61.1,
+        cx=61,
+        y=237,
+        speed=21.5,
         z=-365,
         layer=19,
         fade=1.29,
-        scale=0.91,
+        scale=0.85,
     ):
         swing = p.group("dive | resonance")
         axis = pivot(p, 0, 74)

@@ -21,6 +21,25 @@ VINE = "723c45"
 JADE = "277176"
 
 
+def distance(p, b):
+    """Let the used portal sink into the fog and bring back the way out
+    after the final decision. The active portal always runs at full light."""
+    for case in p.route.musicboxes:
+        t = case.start
+        stop = case.end
+        if t - 0.44 < b < t + 0.16:
+            g = p.group()
+            p.alpha(t + 0.19, g, 0.17, 0.31)
+            p.alpha(stop + 0.25, g, 1, 1)
+            return [g]
+        if stop < b < stop + 0.37:
+            g = p.group()
+            p.alpha(t - 1.16, g, 0.18, 0.36)
+            p.alpha(case.notes[-1].b - 0.03, g, 1, 0.42)
+            return [g]
+    return []
+
+
 def traffic(p):
     thresholds.entrances(p)
     # Stop blocks and J blocks retain their normal behavior and have no illustration.
@@ -38,11 +57,15 @@ def traffic(p):
                 if x in p.keys:
                     locks.key(p, p.keys[x])
         elif i in PORTALS:
-            with p.place(x, y, z=-13, layer=36, g=p.companions(o)):
+            dim = distance(p, b)
+            first = len(p.ob)
+            with p.place(x, y, z=-13, layer=36, g=p.companions(o) + dim):
                 thresholds.aperture(p, idx, i, x, 45 * o.get(129, 1), o.get(128, 1))
         elif i in SPEED:
             hue, cnt = SPEED[i]
-            with p.place(x, y, z=-18, layer=34):
+            dim = distance(p, b)
+            first = len(p.ob)
+            with p.place(x, y, z=-18, layer=34, g=dim):
                 h = o.get(129, 1) * 16 + 3
                 thresholds.slipstream(p, idx, i, b, hue, cnt, h)
         elif i == 35:
@@ -115,6 +138,8 @@ def cast(p):
                     face(p, w, h, u, b, idx, floating)
         elif i == 216:
             with p.place(x, y, g=gs, z=-87, layer=31, hd=True):
+                if 26 < b < 65 or 81 < b < 146 or b > 151:
+                    p.shape(1888, 0, 0, w * 2.43, h * 2.44, ("030e28", 0.72), -12)
                 p.glow(0, 0, w * 1.95, h * 1.77, "f6391a", 0, 0.41)
             first = len(p.ob)
             with p.place(x, y, g=gs, z=-20, layer=31):
@@ -123,6 +148,17 @@ def cast(p):
             wheel = next(wheels)
             assert abs(wheel.x - X(b)) < 0.004
             with p.place(x, y, g=gs, z=-87, layer=31, hd=True):
+                if 26 < b < 65 or 81 < b < 146 or b > 151:
+                    # Negative fill beneath the ruby, like the shadow under a brass setting.
+                    p.shape(
+                        1888,
+                        0,
+                        0,
+                        w * 2.69,
+                        h * 2.72,
+                        ("030e28", 0.85 if 111.5 < b < 128 or b > 158 else 0.64),
+                        -12,
+                    )
                 p.glow(0, 0, w * 1.82, h * 1.9, "f3381a", 0, 0.34)
             first = len(p.ob)
             with p.place(x, y, g=gs, z=-37 + 8 * (j % 3), layer=31):
