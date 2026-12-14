@@ -80,6 +80,11 @@ def inspect(label, until, stills, lead):
     peak = 0
     index = 0
     pilot = None
+    plates = None
+    if os.environ.get("OCEAN_NATIVE_STILLS") == "1":
+        import sys
+
+        plates = subprocess.Popen([sys.executable, "-m", "ocean_gate.native_plates", str(folder)])
     with (
         (folder / "progress.txt").open("w", buffering=1) as bar,
         (folder / "events.txt").open("w", buffering=1) as pressed,
@@ -119,6 +124,9 @@ def inspect(label, until, stills, lead):
             (folder / "stop").touch()
             if pilot is not None:
                 pilot.wait(timeout=2)
+            if plates and plates.poll() is None:
+                plates.terminate()
+                plates.wait(timeout=1.2)
             if screen.poll() is None:
                 screen.terminate()
     events = (folder / "events.txt").read_text().splitlines()
