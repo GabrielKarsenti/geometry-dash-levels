@@ -122,6 +122,10 @@ def seats(p, rows):
         assert abs(d - ((s.keeper - s.root) * u + abs(e[29]))) < 0.002
         assert wash > 20
         if gate.kind in ("flight", "split"):
+            length = p.trimmed[j]
+            assert abs(length - ((q[3] - s.keeper) * u + h * 0.5 + 8.5)) < 0.005
+            # A panel stays inserted by at least a quarter block.
+            assert length - abs(e[29]) >= 0.25 * 30
             stopped = (s.nose - s.keeper) * u
             assert stopped > 20 and stopped < h - abs(e[29]) and s.paint is None
             travel.append(stopped)

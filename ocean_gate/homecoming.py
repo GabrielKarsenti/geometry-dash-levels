@@ -349,6 +349,6 @@ def homecoming(p):
     # downbeat. No touches, hazard groups, speed or mode changes in the coda.
     target = p.group("voyage | end")
     with p.place(layer=47):
-        o = p.dot(X(STOP) + 86, 151, 1, ("ffffff", 0), 211, g=target, hd=False)
+        o = p.dot(X(STOP) + 319, 151, 1, ("ffffff", 0), 211, g=target, hd=False)
         p.finish_x = o[2]
     p.trigger(STOP, 3600, {71: target, 460: 1, 487: 1}, 5)

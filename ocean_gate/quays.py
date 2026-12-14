@@ -240,13 +240,11 @@ def sleeve(p, j, gate, w, u, stud, d, warm):
     # A cap cannot extend onto the working side of the mouth.
     with p.place(z=58):
         if full and depth > d:
-            # The same dark glass covers the back of a caught blade at
-            # both extremes. End faces vanish inside broken water light.
-            y = -u * (d + depth) * 0.5
-            p.rect(0, y, w + 0.6, depth - d + 2, (ink, 0.91), 0)
-            mist(p, 0, y, w + 0.57, u * (depth - d + 1), (shadow, 0.83), 1)
-            for v in (-1, 1):
-                p.line(v * w * 0.47, -u * d, v * w * 0.47, -u * depth, 0.89, (edge, 0.22), 1)
+            # The dark reflection softens immediately into water.
+            height = min(41, depth - d)
+            y = -u * (d + height * 0.5)
+            mist(p, 0, y, w + 1.1, -u * height, (ink, 0.92), 0)
+            p.shape(1888, 0, -u * d, 3.1 * w, 49, (shadow, 0.45), 1)
             for i in range(5):
                 t = d + 2 + i * 4
                 if t > depth:

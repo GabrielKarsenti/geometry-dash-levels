@@ -1,7 +1,7 @@
 """Silent real-time preview rendered solely from the exported vector objects.
 
-A projection, not screen capture. The final gate leads into an estimated
-completion arc informed by native game stills. No additional game inputs.
+Projected game geometry. The final gate leads into an estimated completion
+arc informed by native game stills. No additional game inputs.
 """
 
 import argparse
@@ -26,17 +26,21 @@ from .proof import readback, still
 # baseline, so a 16:9 crop would lose the underside of its hull.
 W, H = 1440, 928
 FPS = 60
-START = 181.0
-END = STOP - 0.03
+CHAPTERS = {
+    "flight": (181.0, STOP - 0.03, "Last flight"),
+    "guardian": (93.25, 115.0, "The guardian"),
+    "tide": (46.25, 68.89, "The tide"),
+}
 
 
-def load_stage(label):
-    global stage
+def load_stage(label, start):
+    global stage, first
     stage = readback(label)
+    first = start
 
 
 def draw_frame(j):
-    beat = START + j / (FPS * T)
+    beat = first + j / (FPS * T)
     zoom = world(stage, beat)[-1]
     margin = None
     if beat < stage.hide_at:
@@ -48,7 +52,8 @@ def draw_frame(j):
     return im.tobytes(), margin
 
 
-def publish(label):
+def publish(label, chapter):
+    start, end, title = CHAPTERS[chapter]
     os.nice(4)
     exe = imageio_ffmpeg.get_ffmpeg_exe()
     export = Path(f"build/{label}.gmd")
@@ -56,9 +61,9 @@ def publish(label):
     assert receipt["new_decorated_sha256"] == contents(export)[1]
     scene = json.loads(Path(f"checks/{label}-sightlines.json").read_text())
     assert scene["issues"] == 0 and scene["masks"] == 0
-    file = Path(f"checks/{label}-flight.mp4")
+    file = Path(f"checks/{label}-{chapter}.mp4")
     temp = file.with_suffix(".tmp.mp4")
-    frames = round((END - START) * T * FPS)
+    frames = round((end - start) * T * FPS)
     cmd = [
         exe,
         "-hide_banner",
@@ -97,14 +102,14 @@ def publish(label):
         "-movflags",
         "+faststart",
         "-metadata",
-        "title=Ocean gate | Last flight",
+        f"title=Ocean gate | {title}",
         "-metadata",
         "comment=Silent offline projection of original level geometry. " + label,
         str(temp),
     ]
     clearance = []
     with (
-        ProcessPoolExecutor(max_workers=3, initializer=load_stage, initargs=(label,)) as pool,
+        ProcessPoolExecutor(max_workers=3, initializer=load_stage, initargs=(label, start)) as pool,
         subprocess.Popen(cmd, stdin=subprocess.PIPE) as worker,
     ):
         for offset in range(0, frames, 15):
@@ -118,7 +123,7 @@ def publish(label):
     assert n == frames and abs(seconds - n / FPS) < 0.02
     subprocess.run([exe, "-v", "error", "-xerror", "-i", str(temp), "-f", "null", "-"], check=True)
     temp.replace(file)
-    out = OUT / "Previews" / "Last flight.mp4"
+    out = OUT / "Previews" / f"{title}.mp4"
     pending = out.with_suffix(".staging")
     pending.write_bytes(file.read_bytes())
     pending.replace(out)
@@ -134,16 +139,20 @@ def publish(label):
         "fps": FPS,
         "runtime_sec": seconds,
         "resolution": [W, H],
-        "start_sec": START * T,
-        "last_frame_sec": START * T + (frames - 1) / FPS,
-        "sun_center_frame": round((scene["final_flight"]["crossing_beat"] - START) * FPS * T),
+        "chapter": title,
+        "start_sec": start * T,
+        "last_frame_sec": start * T + (frames - 1) / FPS,
         "sha256": sha(out.read_bytes()),
     }
-    Path(f"checks/{label}-flight.json").write_text(json.dumps(record, indent=2))
+    if chapter == "flight":
+        record["sun_center_frame"] = round((scene["final_flight"]["crossing_beat"] - start) * FPS * T)
+    Path(f"checks/{label}-{chapter}.json").write_text(json.dumps(record, indent=2))
     print(record)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("label")
-    publish(ap.parse_args().label)
+    ap.add_argument("--chapter", choices=CHAPTERS, default="flight")
+    args = ap.parse_args()
+    publish(args.label, args.chapter)

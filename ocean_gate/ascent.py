@@ -16,7 +16,7 @@ from .art import plane
 from .atelier import pivot, taper
 
 ROOTS = (0, 15, 30, 43, 56, 69, 82, 97, 112)
-BEGIN = 101.63
+BEGIN = 109.78
 KEYS = 31
 DT = 0.404
 
@@ -42,7 +42,7 @@ def pose(fr, index):
 def breathe(p):
     glow = p.group("tide | waking dragon")
     p.alpha(96, glow, 0.22)
-    for t in (104.12, 107.94, 111.46):
+    for t in (112.32, 116.14, 119.66):
         p.alpha(t, glow, 1, 0.46)
         p.alpha(t + 0.48, glow, 0.21, 1.02)
     with p.place(g=glow, z=42):
@@ -50,7 +50,7 @@ def breathe(p):
         p.oval(161, 61.33, 2.57, 1.72, "fff9ba", 1)
         p.glow(198, 49, 61, 55, "ff8a23", 0, 0.45)
     # A pair of currents is pulled ahead from the whiskers.
-    for j, b in enumerate((103.91, 107.82, 110.94)):
+    for j, b in enumerate((112.11, 116.02, 119.14)):
         g = p.group()
         p.alpha(99, g, 0)
         p.alpha(b, g, 0.87, 0.33)
@@ -116,15 +116,15 @@ def sea_spirit(p):
     with plane(
         p,
         "tide | dragon",
-        101.85,
-        114.09,
-        107.85,
-        cx=44,
-        y=168,
-        speed=-25.5,
-        z=-303,
+        110.05,
+        122.29,
+        116.05,
+        cx=54,
+        y=174,
+        speed=-19.5,
+        z=-305,
         layer=17,
-        scale=0.84,
+        scale=0.658,
         fade=1.38,
     ):
         p.glow(0, 12, 694, 330, "1256a9", -11, 0.45)
@@ -139,7 +139,7 @@ def sea_spirit(p):
             (108.93, -6, 0.84),
             (109.86, 24, 2.4),
         ):
-            p.move(t, ride, 0, h, n, ease=1)
+            p.move(t + 8.2, ride, 0, h * 0.82, n, ease=1)
         with p.place(g=ride):
             p.glow(111, 44, 300, 210, "2d86c0", -4, 0.33)
             p.glow(134, 73, 189, 106, "ff9635", -3, 0.18)
@@ -149,7 +149,7 @@ def sea_spirit(p):
             rng = Random(814)
             for k in range(4):
                 g = p.group()
-                b = 102.82 + k * 2.2
+                b = 111.02 + k * 2.2
                 p.alpha(100, g, 0)
                 p.alpha(b, g, 0.88, 0.44)
                 p.move(b, g, -121, 31, 2.73, ease=1)

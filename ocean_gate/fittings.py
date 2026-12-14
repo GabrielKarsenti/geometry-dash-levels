@@ -128,10 +128,34 @@ def cast(p):
                         for off in (-43.5, 43.5):
                             with p.place(y=off):
                                 latch(p, w, h - 87, -1, True, False, b)
+                    elif gate and gate.kind in ("flight", "split"):
+                        # Only the polished front emerges from the fixed casing.
+                        # The heel is always beyond its mouth in both poses.
+                        # Keep the back section as an exact, lightly tinted glass
+                        # footprint with a reflected seam at each physical edge.
+                        length = min(h, (y - p.seats[idx].keeper) * u + h / 2 + 8.5)
+                        assert 25 < length <= h
+                        p.rect(0, 0, w, h, ("174158", 0.078))
+                        back = h - length
+                        if back > 0.3:
+                            for side in (-1, 1):
+                                p.rect(
+                                    side * (w * 0.5 - 0.37),
+                                    -u * length * 0.5,
+                                    0.69,
+                                    back,
+                                    ("5793a5", 0.18),
+                                    1,
+                                )
+                        with p.place(y=u * back * 0.5):
+                            latch(p, w, length, u, False, c in (9, 10), b)
+                            locks.caplight(p, gate, w, length)
+                        p.trimmed = getattr(p, "trimmed", {})
+                        p.trimmed[idx] = length
                     else:
                         latch(p, w, h, u, c == 11, c in (9, 10), b)
-                    if gate and c != 11:
-                        locks.caplight(p, gate, w, h)
+                        if gate and c != 11:
+                            locks.caplight(p, gate, w, h)
             else:
                 u = -1 if c == 3 or (c == 4 and h > 128) else 1
                 final_y = y + sum(moves.get(g, 0) for g in gs)

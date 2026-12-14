@@ -12,6 +12,7 @@ from canvas import T
 from layout import X
 from layout_groups import tags
 
+from .duelcheck import inspect as duel
 from .proof import readback
 from .watercheck import chambers
 
@@ -121,6 +122,7 @@ def inspect(p):
     return {
         "lighting": {box.name: project(p, box) for box in p.route.musicboxes},
         "ink": chambers(p),
+        "guardian": duel(p),
         "islets": len(p.islets),
         "incised_lock_panels": len(p.panels),
         "median_opaque_width_ratio_long_plates": round(

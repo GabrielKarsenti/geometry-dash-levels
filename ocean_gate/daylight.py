@@ -42,6 +42,10 @@ def lift(p):
             if 3 <= obj[24] < 9:
                 obj[24] += 2
             continue
+        if obj[20] == 48 and p.boss_axis[1] in tags(obj) and obj[25] < 9:
+            # The mask intercepts the light of the heart and the cold light
+            # of the wing undersides. Its eyes and breaking flash stay hot.
+            continue
         if obj[24] >= 1:
             continue
         assert obj[24] in (-5, -3, -1)

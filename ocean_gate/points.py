@@ -1,16 +1,10 @@
-"""Garnet teeth, split crystals and swept fins cut around the live course.
-
-Hazards use bright sloping edges, never a central badge or a round outline.
-Large groups share a dark foot, so the ridge reads as a series of points.
-"""
+"""Live reefs, carved shellfish and guardian rays fitted to the approved path."""
 
 from vectors import rot
 
-from . import kabuto, kasago, shellfire, wardens
+from . import devilray, flowerbed, kabuto, kasago, reefbloom, shellfire, wardens
 from .clearwater import shapes, sweep
-from .garnet import cut as point
-
-SHADOW = "290f25"
+from .guardian import VOLLEYS
 
 
 class Tooth:
@@ -97,70 +91,16 @@ def shade(s, d, c):
             )
 
 
-def pair(s, d, c, tip):
-    """One long continuous lozenge of garnet, cut along the current.
-    Its flanks include the circular contact but taper into shadow.
-    """
-    a, t, u = d.width, d.top, d.foot
-    rib = min(1.44, 0.087 * c.radius)
-    apex = (0, 0.973 * t)
-    base = (0, -0.974 * u)
-    turn = 1 if d.design == "sliver" else -1
-    waist = 0.948 * a * turn
-    left = (-waist, 0)
-    right = (waist, 0)
-    # A single shared spine with a sunward bevel, never a center glyph.
-    s.cut(base, left, apex, "b23027", 3)
-    s.cut(base, right, apex, "671224", 3)
-    s.cut((0, -0.841 * u), (-waist * 0.793, 0), (0, 0.867 * t), "481220", 4)
-    s.cut((0, -0.842 * u), (waist * 0.889, 0), (0, 0.872 * t), "180c1f", 4)
-    # Mirrored warm planes on both ends tie these blades to the standing
-    # crystals. Opposite backlighting distinguishes the two-way hazards.
-    k = 0.31 if d.design == "current" else 0.14
-    keel = (k * waist, -0.042 * u)
-    s.cut(apex, (-0.864 * waist, 0), keel, "9e2928", 5)
-    s.cut(base, (0.848 * waist, 0), keel, "6f1425", 5)
-    s.cut(apex, (-0.823 * waist, 0), (-0.595 * waist, -0.124 * u), "d34228", 6)
-    s.cut(base, (0.755 * waist, 0), (0.53 * waist, 0.071 * t), "c03724", 6)
-    s.cut(apex, (-0.409 * waist, 0.412 * t), (-0.164 * waist, 0.584 * t), "f97238", 7)
-    s.cut(base, (0.38 * waist, -0.482 * u), (0.127 * waist, -0.66 * u), "ed6735", 7)
-    # The reflected light goes all the way to one tip.
-    s.seam((-waist, 0.015 * t), (0, 0.929 * t), rib * 0.927, "ff9b4b", 6)
-    s.seam((0.005 * a, 0.897 * t), (waist, 0.016 * t), rib * 0.941, "fb5e33", 6)
-    s.seam((0, -0.923 * u), (waist, 0.004 * u), rib * 0.971, "fd7036", 6)
-    s.seam((-waist, 0.006 * u), (0, -0.921 * u), rib * 0.83, "d34e31", 6)
-    s.cut(apex, (-0.322 * waist, 0.601 * t), (0.046 * waist, 0.73 * t), tip, 7)
-    s.cut(base, (0.261 * waist, -0.683 * u), (-0.019 * waist, -0.821 * u), "ffb75c", 7)
-    if c.radius > 14:
-        s.seam(
-            (-0.068 * waist, 0.381 * t),
-            (-0.003 * waist, -0.523 * u),
-            rib * 0.58,
-            s.p.lights["wax"],
-            5,
-            hd=True,
-        )
-        s.cut(
-            (-0.875 * waist, 0.061 * t),
-            (-0.168 * waist, 0.611 * t),
-            (-0.59 * waist, 0.254 * t),
-            "ee5c32",
-            6,
-            hd=True,
-        )
-
-
 def hazard(p, idx):
     c = sweep()[idx]
     d = shapes()[idx]
     s = Tooth(p, d.angle)
     tip = p.lights["metal"] if c.radius >= 16 else pigments(c.beat)[3]
     shade(s, d, c)
-    # The one place that keeps the shards is the actual breaking seal.
     b = c.beat
     vertical = abs((d.angle + 90) % 180 - 90) < 45
-    if 95.35 <= b < 101.38:
-        painter = point if d.design in ("tooth", "ridge", "fin") else pair
+    if idx in VOLLEYS or 95.35 <= b < 101.38:
+        painter = devilray.carve
     elif not vertical:
         painter = kasago.carve
     elif b > 174.8:
@@ -213,25 +153,28 @@ def hazard(p, idx):
     p.temper[idx] = d
 
 
+def species(b, flip):
+    # Choose a colony for each passage. Adjacent pieces belong together.
+    if 95.15 <= b < 112.1:
+        return "lionfish" if flip or b > 106 else "coral"
+    if b < 8.45 or 40 <= b < 48 or b > 166:
+        return "lotus" if flip or b < 4.87 or 41.75 < b < 44.89 else "koi"
+    if 48 <= b < 65 or 131 < b < 141 or 15 < b < 22:
+        return "nautilus" if flip or b < 21 or 133.7 < b < 139.93 else "coral"
+    if 65 < b < 77 or 146 < b < 156:
+        return "lotus" if b > 140 else "nautilus"
+    if 112 <= b < 127:
+        return "koi" if b < 115.42 or 117.2 < b < 118.24 else "lotus"
+    return "coral" if b < 26 or 80 < b < 95 or 141 < b < 145 else "lionfish"
+
+
 def fang(p, w, h, flip, j, b):
-    """One full triangle per native spike. The material tracks the phrase."""
-    z = Tooth(p, 180 if flip else 0)
-    edge, light, shade, tip = pigments(b)
-    # Sync the fine amber rim to the upper transients. The underlying
-    # red silhouette never changes color or disappears on a pulse.
-    z.blade(0, 0, w, h, p.lights["embers"], 0)
-    z.blade(0, -h * 0.027, 0.93 * w, 0.92 * h, edge, 1)
-    z.blade(0, -h * 0.058, 0.79 * w, 0.755 * h, SHADOW, 2)
-    if b < 16 or 64 < b < 80 or 112 < b < 128 or b > 160:
-        z.shape(693, -0.18 * w, -0.072 * h, 0.36 * w, 0.677 * h, light, 3)
-    elif 40 < b < 64 or 96 < b < 112:
-        z.blade(0, -h * 0.207, w * 0.42, h * 0.423, light, 3)
-    else:
-        z.shape(211, 0, -h * 0.435, 0.91 * w, 0.049 * h, "ff7230", 3)
-    z.seam((-0.405 * w, -0.38 * h), (-0.025 * w, 0.393 * h), min(1.39, w * 0.062), tip, 4, hd=True)
-    # Pressed folds, like the crimson glass visible on the bigger blades.
-    z.cut((0, h * 0.472), (-0.3 * w, -0.324 * h), (-0.088 * w, -0.063 * h), "c83721", 4)
-    z.cut((0, h * 0.437), (-0.048 * w, -0.284 * h), (0.274 * w, -0.377 * h), shade, 4, hd=True)
-    z.cut((0, h * 0.469), (-0.137 * w, 0.173 * h), (0.065 * w, 0.275 * h), tip, 5)
-    z.cut((0, h * 0.301), (-0.059 * w, -0.172 * h), (0.013 * w, 0.041 * h), "fb6627", 5, hd=True)
-    z.seam((0.019 * w, 0.396 * h), (0.421 * w, -0.435 * h), 0.85, "ff9c49", 6, hd=True)
+    """Keep the original triangular backplate but grow a sea creature on it."""
+    s = Tooth(p, 180 if flip else 0)
+    s.blade(0, 0, w, h, ("310f23", 0.39), 0)
+    kind = species(b, flip)
+    tip = p.lights["metal"] if w > 26 else pigments(b)[3]
+    painter = flowerbed if kind in ("coral", "nautilus") else reefbloom
+    painter.carve(s, w, h, kind, j, tip)
+    p.forests = getattr(p, "forests", {})
+    p.forests[j] = kind

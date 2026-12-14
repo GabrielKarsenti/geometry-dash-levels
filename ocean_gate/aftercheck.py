@@ -15,7 +15,7 @@ def verify_cut(p, rows):
     tail = rows[p.cut_index :]
     assert abs(X.beat(p.end_x) - 186.58) < 1e-4
     assert X(186.8) < X(BLOOM) < X(CUT) < X(STOP) < p.finish_x
-    assert X(STOP) + 85 <= p.finish_x and p.finish_x < X(STOP + 1)
+    assert X(STOP) + 317 <= p.finish_x and p.finish_x < X(STOP + 2)
     assert X(187.67) > p.end_x + 30
     assert not any(o[1] in (1612, 33, 3600) for o in rows[: p.cut_index])
     # This is an explicit allowlist for the non-interactive coda. Only

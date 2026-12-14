@@ -427,10 +427,12 @@ def create():
     p.section(locks.receivers)
     p.section(fittings.traffic)
     p.section(fittings.cast)
+    from .guardian import challenge
     from .homecoming import homecoming
     from .refraction import waves
     from .undertow import undertow
 
+    p.section(challenge)
     p.section(undertow)
     p.section(waves)
     p.cut_index = len(p.ob)

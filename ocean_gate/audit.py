@@ -195,7 +195,11 @@ def inspect(label, simulate=False):
             channels.add(o[21])
         else:
             assert o[36] and o[2] >= 1
-            if index in p.responses or index in p.wet_leaves:
+            if index in p.boss_reactions:
+                from .duelcheck import catch
+
+                catch(p, rows, index)
+            elif index in p.responses or index in p.wet_leaves:
                 m = p.responses.get(index, p.wet_leaves.get(index))
                 source = before[m]
                 assert source[1] == 901
@@ -348,6 +352,7 @@ def inspect(label, simulate=False):
         "pressure_waves": refraction.inspect(p, rows),
         "abutments": watercheck.seats(p, rows),
         "inhabitants": dict(Counter(p.inhabitants.values())),
+        "reef_designs": dict(Counter(p.forests.values())),
         "song_id": entry["k45"],
         "cache_sha256": CACHE_SHA,
         "song_offset": 22.5,
