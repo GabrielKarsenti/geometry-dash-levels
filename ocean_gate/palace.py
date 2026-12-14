@@ -94,7 +94,10 @@ def furnace(p):
             p.glow(x, 56, 115, 94, "fc6c1a", 34, 0.35)
             postgate(p, x + sign * 152, 39, 2.09, 14, lit=True, ropes=False)
             cloud(p, 196 * sign, 176, 1.29, "8a3147", "cd7950", 8, 5 + sign)
-        mist(p, 0, 143, 1331, -514, ("300d24", 0.23), 68)
+        mist(p, 0, 143, 1331, -514, ("300d24", 0.28), 68)
+        # Violet at the foot of the altar separates the hot glass teeth
+        # from the lit windows, leaving the roof and crest in direct sun.
+        mist(p, 0, 42, 1386, 266, ("110d28", 0.55), 69)
     with plane(
         p, "palace | embers", 110.9, 129.98, 120.8, cx=110, y=0, speed=31, z=-199, layer=20, fade=1.37
     ):
@@ -135,8 +138,9 @@ def furnace(p):
         130.3,
         123.84,
         cx=174,
-        y=130,
+        y=162,
         speed=48.67,
+        scale=0.84,
         z=-367,
         layer=17,
         fade=1.4,

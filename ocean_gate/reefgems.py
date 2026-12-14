@@ -4,8 +4,6 @@ Gold caps face the direction of travel. The opening edge takes light
 from its own contact. Both halves of a memory gate are deliberately alike.
 """
 
-from vectors import gem
-
 from .atelier import mist, streak
 
 
@@ -40,16 +38,10 @@ def pane(p, w, h, u, code, flight, b):
             streak(
                 p, j * w * 0.227, -u * tip * 0.43, j * w * 0.227, u * tip * 0.78, 1.06, lit, 6, hd=True
             )
-    # A single slender engraved flute with a leaf at either end.
-    if not code and h > 3.5 * cap:
-        reach = tip - cap - 2
-        p.rect(0, 0, 0.83, reach * 1.86, ("6fcbac", 0.47), 6, hd=True)
-        for sign in (-1, 1):
-            q = sign * (reach - 0.3)
-            d = min(18, reach * 0.48)
-            for k in (-1, 1):
-                streak(p, 0, q - sign * d * 0.18, k * w * 0.245, q - sign * d, 1.18, gold, 7, hd=True)
-            gem(p, 0, q - sign * d * 0.34, w * 0.17, d * 0.818, foil, 8, hd=True)
+    from .damascene import shaft
+
+    with p.place(hd=True):
+        shaft(p, w, h, u, code, flight, b)
     # The same front edge can face up, down or meet a second leaf in the middle.
     for side, depth in ((u, cap), (-u, cap * 0.58)):
         t = side * tip

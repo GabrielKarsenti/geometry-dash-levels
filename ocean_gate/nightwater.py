@@ -551,6 +551,9 @@ def wall(p, side, late):
             )
             path(p, q, 0.96, (high, 0.42, True), 8, hd=True)
         mist(p, 0, -131, 1337, -262, ("090e27", 0.84), 13)
+        from .silt import reflection as drown
+
+        drown(p, late)
     # Light travels along this horizon after each consumed slot.
     p.rect(0, 0.9 * side, 1040, 1.9, ink, 36)
     streak(p, -341, 1.42 * side, 353, 1.42 * side, 1.37, high, 37, hd=True)

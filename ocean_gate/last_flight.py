@@ -1,7 +1,7 @@
 """Silent real-time preview rendered solely from the exported vector objects.
 
-This is never screen capture. We stop on the last intact shot before the game's
-own completion sequence, whose physics and wall offset are not modeled.
+A projection, not screen capture. The final gate leads into an estimated
+completion arc informed by native game stills. No additional game inputs.
 """
 
 import argparse

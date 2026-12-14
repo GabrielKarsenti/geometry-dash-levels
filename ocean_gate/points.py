@@ -7,6 +7,7 @@ Large groups share a dark foot, so the ridge reads as a series of points.
 from vectors import rot
 
 from .clearwater import shapes, sweep
+from .garnet import cut as point
 
 SHADOW = "290f25"
 
@@ -68,97 +69,91 @@ def pigments(b):
     return "f47747", "8c2329", "340f21", "ffd689"
 
 
+def shade(s, d, c):
+    # Exact dark silhouette includes the two flanks of the old hit circle.
+    # Underlit mounting edges are subdued on joined coral banks.
+    hot = 112 < c.beat < 129 or 145.9 < c.beat < 159 or 168 < c.beat
+    s.field(d, 1, "180d21" if hot else "0a1220", 0)
+    if d.design in ("ridge", "tooth", "fin"):
+        # A cut bevel only on the side facing the open water.
+        # Never outline the whole hit volume as a ring.
+        lip = min(1.34, 0.076 * c.radius)
+        for k in (-1, 1):
+            s.seam(
+                (k * 0.934 * d.width, 0.92 * d.high),
+                (k * 0.049 * d.width, 0.926 * d.top),
+                lip,
+                "a93a2c" if hot else "963031",
+                2,
+            )
+            s.seam(
+                (k * 0.941 * d.width, 0.882 * d.high),
+                (k * 0.939 * d.width, -0.332 * d.foot),
+                lip * 0.743,
+                "693044",
+                2,
+                hd=True,
+            )
+
+
+def pair(s, d, c, tip):
+    """One long continuous lozenge of garnet, cut along the current.
+    Its flanks include the circular contact but taper into shadow.
+    """
+    a, t, u = d.width, d.top, d.foot
+    rib = min(1.44, 0.087 * c.radius)
+    apex = (0, 0.973 * t)
+    base = (0, -0.974 * u)
+    turn = 1 if d.design == "sliver" else -1
+    waist = 0.948 * a * turn
+    left = (-waist, 0)
+    right = (waist, 0)
+    # A single shared spine with a sunward bevel, never a center glyph.
+    s.cut(base, left, apex, "b23027", 3)
+    s.cut(base, right, apex, "671224", 3)
+    s.cut((0, -0.841 * u), (-waist * 0.793, 0), (0, 0.867 * t), "481220", 4)
+    s.cut((0, -0.842 * u), (waist * 0.889, 0), (0, 0.872 * t), "180c1f", 4)
+    # Mirrored warm planes on both ends tie these blades to the standing
+    # crystals. Opposite backlighting distinguishes the two-way hazards.
+    k = 0.31 if d.design == "current" else 0.14
+    keel = (k * waist, -0.042 * u)
+    s.cut(apex, (-0.864 * waist, 0), keel, "9e2928", 5)
+    s.cut(base, (0.848 * waist, 0), keel, "6f1425", 5)
+    s.cut(apex, (-0.823 * waist, 0), (-0.595 * waist, -0.124 * u), "d34228", 6)
+    s.cut(base, (0.755 * waist, 0), (0.53 * waist, 0.071 * t), "c03724", 6)
+    s.cut(apex, (-0.409 * waist, 0.412 * t), (-0.164 * waist, 0.584 * t), "f97238", 7)
+    s.cut(base, (0.38 * waist, -0.482 * u), (0.127 * waist, -0.66 * u), "ed6735", 7)
+    # The reflected light goes all the way to one tip.
+    s.seam((-waist, 0.015 * t), (0, 0.929 * t), rib * 0.927, "ff9b4b", 6)
+    s.seam((0.005 * a, 0.897 * t), (waist, 0.016 * t), rib * 0.941, "fb5e33", 6)
+    s.seam((0, -0.923 * u), (waist, 0.004 * u), rib * 0.971, "fd7036", 6)
+    s.seam((-waist, 0.006 * u), (0, -0.921 * u), rib * 0.83, "d34e31", 6)
+    s.cut(apex, (-0.322 * waist, 0.601 * t), (0.046 * waist, 0.73 * t), tip, 7)
+    s.cut(base, (0.261 * waist, -0.683 * u), (-0.019 * waist, -0.821 * u), "ffb75c", 7)
+    if c.radius > 14:
+        s.seam(
+            (-0.068 * waist, 0.381 * t), (-0.003 * waist, -0.523 * u), rib * 0.58, "832630", 5, hd=True
+        )
+        s.cut(
+            (-0.875 * waist, 0.061 * t),
+            (-0.168 * waist, 0.611 * t),
+            (-0.59 * waist, 0.254 * t),
+            "ee5c32",
+            6,
+            hd=True,
+        )
+
+
 def hazard(p, idx):
     c = sweep()[idx]
     d = shapes()[idx]
     s = Tooth(p, d.angle)
-    r = c.radius
-    rib = min(1.43, max(0.84, 0.059 * r))
-    edge, light, _shade, tip = pigments(c.beat)
-    # The outermost layer follows the tangents at full opacity. A darker
-    # reverse bevel keeps the tips legible even on the bright sunrise.
-    s.field(d, 1, "371122" if c.beat >= 111 else "45172c", 0)
-    s.field(d, 1 - rib * 0.33 / r, "883035", 1)
-    s.field(d, 1 - rib * 1.18 / r, "230f20", 2)
-    a, t, u = d.width, d.top, d.foot
-    l = d.low
-    crown = (0, t * 0.988)
-    foot = (0, -u * 0.953)
-    if d.design in ("ridge", "tooth", "fin"):
-        # A single bright, peaked form. The dark sides cover the old round
-        # contact; the gold edge reaches the true ridge on planted stones.
-        base = -0.527 * u if abs(l - u) < 0.001 else -0.91 * l
-        key = -1 if d.design == "fin" else 1
-        left = (-key * a * 0.843, base)
-        right = (key * a * 0.838, base)
-        stem = (0, base - 0.115 * u)
-        s.cut(crown, left, stem, "be2724", 3)
-        s.cut(crown, right, stem, light, 3)
-        s.cut(crown, left, (-0.271 * key * a, base + 0.18 * u), "ea3825", 4)
-        s.cut(
-            (key * a * 0.036, 0.84 * t),
-            (0, base + 0.045 * u),
-            (key * a * 0.666, base + 0.117 * u),
-            "490f23",
-            4,
-        )
-        s.cut(crown, (-key * a * 0.453, base + 0.137 * u), (-key * a * 0.113, 0.278 * t), edge, 5)
-        s.seam((-key * a * 0.787, base * 0.91), (0, 0.92 * t), rib * 1.36, tip, 5)
-        s.seam((key * a * 0.771, base * 0.91), (key * 0.019 * a, 0.893 * t), rib * 0.86, edge, 5)
-        s.cut(crown, (-key * 0.168 * a, 0.638 * t), (key * 0.129 * a, 0.69 * t), tip, 6)
-        if d.design == "fin":
-            s.cut((-key * a * 0.731, base), (key * a * 0.718, 0.071 * u), (0, base * 0.84), "a92824", 5)
-            s.cut(
-                (-key * a * 0.737, base),
-                (key * a * 0.423, -0.023 * u),
-                (0, base * 0.926),
-                edge,
-                6,
-                hd=True,
-            )
-            s.seam((key * a * 0.578, 0.02 * u), (0, base * 0.61), rib * 0.7, tip, 7, hd=True)
-        else:
-            s.cut(left, right, foot, "491423", 4)
-            s.seam(
-                (-0.61 * a, base - 0.018 * u),
-                (0.58 * a, base - 0.018 * u),
-                0.8 * rib,
-                "b62c2a",
-                5,
-                hd=True,
-            )
-            if d.design == "ridge":
-                # Pressed together, these are one plated, scalloped foot.
-                s.seam(
-                    (-0.624 * a, base - 0.138 * u),
-                    (0.635 * a, base - 0.138 * u),
-                    0.98 * rib,
-                    "9c2525",
-                    5,
-                )
-            else:
-                s.cut((-0.32 * a, base), (0.32 * a, base), foot, "77232e", 5, hd=True)
+    tip = pigments(c.beat)[3]
+    shade(s, d, c)
+    if d.design in ("tooth", "ridge", "fin"):
+        point(s, d, c, tip)
     else:
-        # Free teeth are paired opposite peaks that track the current.
-        w = a * 0.797 if d.design == "sliver" else a * 0.914
-        for k in (1, -1):
-            nose = crown if k > 0 else foot
-            v = nose[1]
-            trailing = (k * w, 0.03 * v)
-            lead = (-k * w, 0.015 * v)
-            mid = (0, 0)
-            s.cut(nose, lead, mid, "d13928", 3)
-            s.cut(nose, mid, trailing, light, 3)
-            s.cut((0, 0.83 * v), (k * 0.05 * w, 0.232 * v), (k * 0.753 * w, 0.11 * v), "49112a", 4)
-            s.cut(nose, lead, (-k * 0.247 * w, 0.311 * v), edge, 4)
-            s.seam((-k * w * 0.888, 0.055 * v), (0, 0.924 * v), rib * 1.11, tip, 5)
-            s.seam((0, 0.935 * v), (k * w * 0.906, 0.052 * v), rib * 0.7, edge, 5, hd=True)
-            if d.design != "current" or k == 1:
-                s.cut(nose, (-k * 0.267 * w, 0.634 * v), (k * 0.121 * w, 0.755 * v), tip, 6)
-        if d.design == "current":
-            s.seam((0, -0.71 * u), (0, 0.76 * t), rib * 1.15, p.lights["embers"], 6)
-        if d.design == "double":
-            s.cut((-w * 0.44, 0.119 * t), (0, -u * 0.431), (0, 0.21 * t), "ea5731", 5)
+        pair(s, d, c, tip)
     p.temper[idx] = d
 
 

@@ -86,13 +86,27 @@ HEIGHTS = (
 
 def prepare(p):
     m, _s, events = simulation()
-    # The terminal wall fixes the camera while the ship finishes its dash.
-    # The distance is estimated from the older 98% screenshot.
+    # Project the camera stop separately from the player's terminal arc.
+    # The offline physics trace remains available unchanged for comparison.
     p.native_sort = True
     p.track_vertical = True
     p.terminal_wall = p.end_x + 315
     p.tween = []
     p.m = m
+    p.course_trace = m
+    if "flight | follow y" in p.labels:
+        # Presentation only. Once the last gate has passed GD switches to
+        # its completion arc. Estimate its rise from the native W4 stills.
+        # A shallow copy isolates this from all input / collision audits.
+        from copy import copy
+
+        p.m = copy(m)
+        p.m.ys = m.ys.copy()
+        for i, beat in enumerate(m.b):
+            if X(beat) <= p.end_x:
+                continue
+            t = min(1.0, (X(beat) - p.end_x) / (p.terminal_wall - p.end_x))
+            p.m.ys[0, i] += 4 * t * (1 - t) * 55 - 18 * t**6
     tmp = empty(m)
     p.height = tmp.height
     p.spin = tmp.spin

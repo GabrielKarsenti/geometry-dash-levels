@@ -404,6 +404,10 @@ def create():
     p.section(palace.furnace)
     p.section(pearl.whales)
     p.section(release.returning)
+    from . import aftersun, pelagic
+
+    p.section(aftersun.goldbreak)
+    p.section(pelagic.currents)
     p.section(openwater.veil)
     p.section(openwater.rays)
     p.section(waterglass.blueglass)

@@ -72,6 +72,9 @@ def wash(p, idx, i, c, at, w, h):
     p.move(
         at + 0.006, trail, -40 if i in (99, 101) else -61, 6 if i in (745, 1331) else 0, life, ease=3
     )
+    # The entry catches only its own pool of light. A low-opacity ink wash
+    # recedes on contact, behind the frame, floor and dangers.
+    p.shape(1888, 0, 0, 8.95 * w, 4.8 * h, ("020921", 0.34), -99 - p.z, g=breath, hd=True)
     with p.place(z=-18, g=breath):
         p.glow(0, 0, 7.4 * w, 3.63 * h, c, 0, 0.44)
         for s in (-1, 1):
@@ -170,25 +173,13 @@ def slipstream(p, idx, i, b, hue, n, h):
 
 
 def watermark(p, w, h, c, approach):
-    """Two engraved waves on the inner wall of the gate, lit on entry."""
-    # The glyph lives above everything, inside the empty middle third.
-    for j in (-1, 1):
-        y = j * h
-        r = w - 5.8
-        a = -j
-        p.glow(0, y * 0.64, 2 * r, 0.41 * h, c, 0, 0.39)
-        for side in (-1, 1):
-            x = 0.75 * side * r
-            streak(p, x, 0.502 * y, 0.15 * x, 0.788 * y, 1.33, "e9ac5a", 1)
-            streak(p, 0.67 * x, 0.476 * y, 0.33 * x, 0.653 * y, 0.82, IVORY, 1)
-            p.dot(x * 0.67, 0.415 * y, 1.31, HONEY, 1)
-            p.oval(side * w * 0.915, 0.37 * y, 2.77, 8.3, BRONZE, 2, j * side * 9)
-            p.oval(side * w * 0.915, 0.37 * y, 1.82, 6.4, IVORY, 3, j * side * 9)
-        gem(p, 0, 0.655 * y, r * 0.61, 0.189 * h, "cf8242", 3)
-        gem(p, 0, 0.655 * y, r * 0.395, 0.133 * h, NIGHT, 4)
-        with p.place(g=approach):
-            p.oval(0, 0.638 * y, 1.7, 0.13 * h, c, 5)
-            p.glow(0, y * 0.637, 1.61 * r, 0.52 * h, c, 5, 0.91)
+    """An enamel collar catches the player's light. Keep the center empty."""
+    from .damascene import shrinepins
+
+    shrinepins(p, w, h, c)
+    with p.place(g=approach):
+        for j in (-1, 1):
+            p.glow(0, j * h * 0.721, w * 1.56, h * 0.5, c, 5, 0.83)
             for k in (-1, 1):
-                p.oval(k * (w + 0.69), j * h * 0.31, 1.9, h * 0.205, IVORY, 4, -a * k * 7)
-                p.dot(k * w * 0.808, j * h * 0.591, 2.68, "fff8ce", 4)
+                p.oval(k * (w + 0.47), j * h * 0.31, 1.85, h * 0.211, IVORY, 4, j * k * 7)
+                streak(p, k * 0.42 * w, j * h * 0.76, k * 0.27 * w, j * h * 0.86, 0.89, "fff4be", 6)

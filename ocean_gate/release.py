@@ -187,7 +187,10 @@ def returning(p):
         p.move(162.18, body, 0, 34, 4, ease=1)
         p.move(166.2, body, 0, 38, 4.2, ease=1)
         with p.place(g=body):
+            from .ember import light as carried_sun
+
             freed(p, 158.55)
+            carried_sun(p, "return")
             shoal(p, -86, -68, 233, 25, 640, "365474", 4, h=10, rise=44)
             echo(p, -199, -75, 0.51, 7, "0d2036", hd=True)
             echo(p, -255, -49, 0.31, 7, "0d2036", hd=True)

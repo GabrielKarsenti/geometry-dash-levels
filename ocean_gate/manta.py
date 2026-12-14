@@ -638,4 +638,7 @@ def passage(p):
         ]:
             p.move(beat, body, 0, delta, n, ease=1)
         with p.place(g=body):
+            from .ember import light as carried_sun
+
             animal(p)
+            carried_sun(p, "catch")

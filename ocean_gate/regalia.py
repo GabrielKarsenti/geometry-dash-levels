@@ -22,6 +22,14 @@ def pearl(p, i, b, o):
     # Render beneath the real ring. No extra trail or target on a dash.
     edge = mix(c, "ffe5a6", 0.47)
     d = 40.1 if i in DASH else 38.6
+    # Avoid bright haze around simultaneous inputs. This shadow belongs to
+    # the background. The live orb and its exact clickable area stay put.
+    if 0.91 < b < 185 and not (63.8 < b < 72.42 or 143.9 < b < 152.32):
+        ink = p.group()
+        p.alpha(max(0.015, b - 6.11), ink, 0)
+        p.alpha(b - 0.76, ink, 1, 0.46)
+        p.alpha(b + 0.01, ink, 0, 0.35)
+        p.shape(1888, 0, 0, d * 3.49, d * 3.33, ("030822", 0.31), -99 - p.z, g=ink, hd=True)
     p.glow(0, 0, d * 2.19, d * 2.14, c if i != 1330 else "ffc769", 0, 0.50, hd=True)
     p.dot(0, 0, d + 2.44, INK, 1)
     p.dot(0, 0, d, edge, 2)

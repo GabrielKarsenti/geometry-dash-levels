@@ -130,8 +130,7 @@ def last_flight(p):
     # Draw order is lexicographic. The tail spray lives one entire layer
     # behind the rider. Within-layer order restarts at -100 on each layer.
     assert all(
-        binds.issubset(tags(q)) and -100 <= q[25] < 100 and (q[24], q[25]) < (1, 0)
-        for q in still_parts
+        binds.issubset(tags(q)) and -100 <= q[25] < 100 and (q[24], q[25]) < (1, 0) for q in still_parts
     )
     for fin, root in fin_roots:
         (anchor,) = [q for q in still_parts if root in tags(q)]
@@ -166,6 +165,7 @@ def last_flight(p):
     assert start[0] + 80 < X(185.05) and start[1] + 45 < p.m.at(185.05)
     peak = 0
     crosses = []
+    straight = []
     # The carrier stays with the ship until it reaches the modelled camera
     # edge. Both tips have folded in by the first interval checked here.
     for k in range(211):
@@ -178,11 +178,23 @@ def last_flight(p):
         sx, sy = position((sun[2], sun[3]), tags(sun), gs)
         if beat >= 187.39:
             assert gs[p.tide_out][2] == 0 and gs[p.gate_out][2] == 0
+        # Even the straight continuation of the last dash must cross the
+        # solar disk. The second measure includes the game's projected lift.
+        baseline = p.course_trace.at(beat)
+        if px <= terminal:
+            assert py == baseline
+        straight.append(hypot(px - sx, baseline - sy))
         if hypot(px - sx, py - sy) < shape_size(sun)[0] / 2:
             assert all(gs[g][2] > 0.98 for g in tags(sun))
             crosses.append((hypot(px - sx, py - sy), beat))
     dist, beat = min(crosses)
-    assert 187.48 < beat < 187.60 and dist < 1 and peak < 0.5 and len(crosses) > 60
+    assert min(straight) < shape_size(sun)[0] / 2
+    assert 187.48 < beat < 187.60 and dist < 3 and peak < 0.5 and len(crosses) > 60, (
+        beat,
+        dist,
+        peak,
+        len(crosses),
+    )
     return {
         "samples": 211,
         "motion_pivots": len(fin_roots),
@@ -191,7 +203,8 @@ def last_flight(p):
         "crossing_beat": round(beat, 4),
         "crossing_sec": round(T * beat, 3),
         "estimated_on_sun_sec": round(len(crosses) * T / 120, 3),
-        "camera": "Estimated final wall. Offline projection only.",
+        "straight_min_units": round(min(straight), 4),
+        "camera": "Estimated camera stop and post-gate arc. Offline projection only.",
     }
 
 

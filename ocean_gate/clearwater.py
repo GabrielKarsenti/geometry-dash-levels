@@ -180,7 +180,7 @@ def styles(c, near):
     # Keep outsize hit circles quiet. The crown projects progressively
     # less as the radius gets larger, even in completely open water.
     def crest(f):
-        return max(1.13, min(f, 1 + 6.15 / c.radius))
+        return max(1.13, min(f, 1 + 8.4 / c.radius))
 
     rooted = (
         c.kind in ("boil", "crown", "barnacle")
@@ -195,7 +195,7 @@ def styles(c, near):
         up = 180
     if rooted:
         family = "ridge" if near or c.y < 15 or c.kind == "boil" else "tooth"
-        wanted = [(1.006, crest(1.29), 1), (1.008, 1.21, 1.16), (1.006, 1.108, 1.108)]
+        wanted = [(1.006, crest(1.41), 1), (1.008, 1.21, 1.16), (1.006, 1.108, 1.108)]
         slopes = [0, -6, 6]
     elif c.both or c.kind == "needle" or (64 < b < 81) or (144 < b < 155):
         family = "double"
@@ -216,11 +216,11 @@ def styles(c, near):
         slopes = [7 * k, 0, -7 * k, 90]
     elif b < 16 or 48 < b < 64 or 112 < b < 128 or 160 < b < 176:
         family = "fin"
-        wanted = [(1.006, crest(1.38), 1.165), (1.006, 1.23, 1.15), (1.004, 1.16, 1.12)]
+        wanted = [(1.006, crest(1.46), 1.143), (1.006, 1.23, 1.15), (1.004, 1.16, 1.12)]
         slopes = [-7, 5, 0] if j % 4 < 2 else [5, -7, 0]
     else:
         family = "tooth"
-        wanted = [(1.008, crest(1.33), 1), (1.006, 1.21, 1), (1.004, 1.16, 1)]
+        wanted = [(1.008, crest(1.42), 1), (1.006, 1.21, 1), (1.004, 1.16, 1)]
         slopes = [0, 9, -9]
     # The two closing teeth run tangent to the 12-degree held dash.
     if b > 185:

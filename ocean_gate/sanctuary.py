@@ -123,7 +123,8 @@ def threshold(p, late):
     ):
         figures = p.group(name + " | still stone")
         p.alpha(t - 13, figures, 0)
-        p.alpha(t - 1.08, figures, 0.34, 0.99)
+        p.alpha(t - 5.51, figures, 0.25 if not late else 0.18, 1.81)
+        p.alpha(t - 1.08, figures, 0.41, 0.99)
         p.alpha(t - 0.06, figures, 1, 1.13)
         p.alpha(t + 4.11, figures, 0.72, 2.43)
         for sign in (-1, 1):

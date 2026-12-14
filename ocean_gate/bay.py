@@ -416,23 +416,25 @@ def greatbay(p, late=False):
             rim="d56553" if late else "573850",
             miny=-21,
         )
-        # The sun moves only upward in the closing shot.
+        # The evening disc rises clear of the distant roofs and settles again
+        # as the carrier arcs up past the gate. The game lifts the real ship
+        # once it passes the wall. Leave room for that curve inside the sun.
         g = p.group(prefix + " | sun")
         if late:
-            p.move(171.4, g, 0, 22, 7.3, ease=1)
-            p.move(178.9, g, 0, 32, 6.04, ease=1)
-            p.move(185, g, 0, 15, 2.5, ease=3)
+            p.move(171.4, g, 0, 82, 6.2, ease=1)
+            p.move(177.78, g, 0, 54, 5.73, ease=1)
+            p.move(184.8, g, 0, -21, 4.7, ease=1)
         else:
             p.move(0.1, g, 0, -7.3, 6.15, ease=1)
         with p.place(0, 10 if late else 66, z=10, g=g):
-            r = 57 if late else 42
+            r = 65 if late else 42
             p.glow(0, 0, r * 5.9, r * 5.35, "ff972f", 0, 0.92 if late else 0.48)
             p.glow(0, 0, r * 3.87, r * 3.81, "ffbe59", 1, 0.75)
             p.dot(0, 0, r * 2.06, "ffeaac", 2)
             p.dot(0, 0, r * 2, "ffba4b" if late else "ff7425", 3)
             if late:
                 p.dot(0, 4, r * 1.82, "ffe986", 4)
-                p.shape(1888, 0, 7, 112, 111, ("fffac2", 0.84), 5)
+                p.shape(1888, 0, 5, 127, 126, ("fffac2", 0.84), 5)
                 mist(p, 0, -18, 97, 21, ("ffd36b", 0.39), 6)
                 p.glow(0, 14, 134, 126, "fffbae", 5, 0.8)
                 p.glow(0, -17, 204, 89, "ff8222", 6, 0.82)

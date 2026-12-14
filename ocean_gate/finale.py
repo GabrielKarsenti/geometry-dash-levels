@@ -260,8 +260,8 @@ def crossing(p):
     # ship are wholly the player's. No hiding, new portals or player triggers.
     p.tide_out = p.group("flight | spent obstacles")
     p.gate_out = p.group("flight | open gate")
-    p.alpha(186.47, p.tide_out, 0, 0.61)
-    p.alpha(186.56, p.gate_out, 0, 0.81)
+    p.alpha(186.4, p.tide_out, 0, 0.29)
+    p.alpha(186.57, p.gate_out, 0, 0.37)
     start = 180.62
     mount = p.group("flight | follow x")
     swim = p.group("flight | rise")
@@ -286,7 +286,10 @@ def crossing(p):
         tail(p)
         wings(p)
         body(p)
+        from .ember import light as carried_sun
+
         fingers = catch(p)
+        carried_sun(p, "release")
         # A warm veil of sunlight slides over the markings as the creature
         # and its passenger reach the disc. It never paints over the ship.
         eclipse = p.group("flight | sunlit underside")

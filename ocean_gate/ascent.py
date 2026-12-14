@@ -64,6 +64,8 @@ def breathe(p):
 
 
 def swim(p):
+    from .lacquerdragon import scale_light, whisker
+
     fr = art.frames()
     assert len(fr) == ROOTS[-1] + 1
     poses = [pose(fr, n) for n in range(KEYS)]
@@ -83,11 +85,13 @@ def swim(p):
             with p.place(g=flex):
                 art.dorsal_flames(p, fr, i, j)
                 art.body(p, fr, max(0, i - 1), min(j + 1, ROOTS[-1]))
+                scale_light(p, fr, i, j)
                 if k == 0:
                     art.barbels(p, False)
                     art.antlers(p, False)
                     art.mane(p)
                     art.head(p)
+                    whisker(p)
                     art.beard(p)
                     art.antlers(p, True)
                     art.barbels(p, True)

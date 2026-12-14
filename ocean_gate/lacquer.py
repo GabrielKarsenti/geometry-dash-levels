@@ -109,6 +109,8 @@ def edge(p, w, s, d, y, b, light, glint):
     col = p.lights["jade"] if s > 0 else "905fbe"
     ice = "ccfff0" if s > 0 else "f6daff"
     pulse = p.lights["crest"] if s > 0 else "d5aff6"
+    if s < 0 and (65 < b < 72.7 or 145 < b < 152.7):
+        col, ice, pulse = "664887", "d1b4ed", "be87d9"
     p.rect(0, y - s * t * 1.08, w, 0.93, JET, 25)
     p.rect(0, y - s * t * 0.5, w, t, col, 26)
     p.rect(0, y - s * t * 0.246, w, t * 0.493, ice, 27)
@@ -133,6 +135,70 @@ def edge(p, w, s, d, y, b, light, glint):
             p.glow(0, 0, 39, 12, "e8ffc9", 31, 0.74)
 
 
+def etched(p, w, d, s, b, kind, field, gold, shine, both):
+    """Engrave the current landmark into one or two matching slabs.
+
+    The art lives between the collision traces. A double-facing beam has
+    a much smaller field. Give only the middle one a flat braid there.
+    """
+    from canvas import mix
+
+    from .enamel import inlay
+
+    if not hasattr(p, "inlays"):
+        p.inlays = []
+    if w < 112 or d < 15:
+        return False
+    motif = {
+        "opening": "harbor",
+        "harbor": "harbor",
+        "koi": "twin",
+        "dive": "twin",
+        "memory": "seal",
+        "manta": "flight",
+        "glass": "twin",
+        "furnace": "harbor",
+        "whale": "twin",
+        "bay": "flight",
+        "ship": "flight",
+    }[kind]
+    if both:
+        if kind != "memory" or abs(p.oy - 174) > 7:
+            return False
+        y, room = -s * d * 0.5, d - 2 * min(3.37, d * 0.21) - 1.9
+    else:
+        if 85.2 < b < 93.3 or b < 1.2 or s < 0 and kind == "opening":
+            return False
+        if kind == "memory" and 67.45 < (b - 80 if b > 100 else b) < 72.9:
+            return False
+        if kind == "glass" and b < 102:
+            return False
+        y, room = -s * d * 0.474, 0.752 * d - min(3.37, d * 0.21) - 1.42
+    spacing = 145 if both else 472 if kind in ("memory", "glass") else 320
+    if any(abs(q[0] - p.ox) < spacing for q in p.inlays):
+        return False
+    size = min(room / 10.9, (w - 18) / 116, 1.61)
+    if size < 0.64:
+        return False
+    lo = len(p.ob)
+    mid = mix(shine, gold, 0.46)
+    gleam = mix(gold, "fffadc", 0.67)
+    slide = 0 if both else min((w - size * 116) * 0.22, 23) * (1 if int(b) % 2 else -1)
+    if motif == "flight":
+        slide = min(w * 0.5 - 21 * size - 10, slide + 17 * size)
+    if both:
+        for side in (-1, 1):
+            x = side * (0.5 * w - 12)
+            gem(p, x, y, 9.4, 5.42, gold, 6)
+            gem(p, x, y, 6.91, 3.32, field, 7)
+            streak(p, x - side * 6, y, side * size * 53, y, 0.9, mid, 6, hd=True)
+    offset_left = p.ox
+    with p.place(slide, y, s=size, z=5, hd=True):
+        inlay(p, motif, gold, field, mid, gleam)
+    p.inlays.append((offset_left, p.oy, b, motif, lo, len(p.ob), w, d, s, both))
+    return True
+
+
 def runway(p, w, d, s, b, *, both=False, light=False, simple=False):
     """Two usable faces for short floating ledges. Gold always sits inside."""
     kind = biome(b)
@@ -142,8 +208,11 @@ def runway(p, w, d, s, b, *, both=False, light=False, simple=False):
     p.rect(0, y * 0.5, w, d, JET)
     p.rect(0, y * 0.5, w - 1.25, d - 1.5, field, 1)
     mist(p, 0, y * 0.445, w - 2, -s * 0.78 * d, (shine, 0.62), 2, hd=True)
+    engraved = etched(p, w, d, s, b, kind, field, gold, shine, both)
     if not both:
-        if d >= 15 and w >= 48 and kind not in ("memory", "glass"):
+        if engraved:
+            pass
+        elif d >= 15 and w >= 48 and kind not in ("memory", "glass"):
             # Offset foil runs to avoid repeating a centered stamp.
             sign = (-1, 0, 1, 0)[int(b * 0.85) % 4]
             waves(p, w - 2, s, d, field, gold, sign * w * 0.125, cold)
@@ -156,7 +225,7 @@ def runway(p, w, d, s, b, *, both=False, light=False, simple=False):
         p.rect(0, y * 0.954, w * 0.99, 0.86, BRONZE if not cold else shine, 20, hd=True)
         if w >= 44:
             streak(p, -w * 0.45, y * 0.812, w * 0.13, y * 0.812, 1.45, IVORY, 21, hd=True)
-    elif d >= 12 and w > 35:
+    elif not engraved and d >= 12 and w > 35:
         kikko(p, w, s, d, field, gold, shine)
     if w > 26 and d > 9:
         cleat(p, w, s, d, field, gold, both)
