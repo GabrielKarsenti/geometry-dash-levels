@@ -357,6 +357,33 @@ def sunset(p):
             layer=22,
             fade=2.1,
         ),
-        p.place(*Ink(p).at(1088, 238)),
+        p.place(*Ink(p).at(1088, 225)),
     ):
         heart(p)
+        gilded_rays(p)
+
+
+def gilded_rays(p):
+    """Late, low-angled light comes through the opening in the glass."""
+    live = p.group("sanctum | spill")
+    p.alpha(75, live, 0)
+    p.alpha(84.55, live, 0.65, 3.34)
+    p.alpha(88.17, live, 1, 2.07)
+    p.alpha(91.45, live, 0.77, 1.44)
+    p.alpha(95.45, live, 1, 0.49)
+    p.alpha(96.07, live, 0, 0.66)
+    with p.place(g=live, z=33):
+        p.glow(0, 9, 347, 331, "ff6122", 0, 0.57)
+        p.glow(-18, -30, 539, 311, "ff8526", 1, 0.28)
+        p.glow(0, -19, 241, 76, "ffbc52", 2, 0.68)
+        for k in (-1, 1):
+            for j in range(3):
+                x = k * (123 + j * 8)
+                p.glow(x, -47, 18, 356, "ffb148", 1, 0.48, -k * (6 + j * 0.47), hd=True)
+        for j in range(7):
+            a = 213 + 12 * j
+            x, y = center(262, a)
+            p.glow(x, y, 486, 24 if j % 2 else 51, "ff9826", 3, 0.24, a, hd=True)
+            x1, y1 = center(31, a)
+            x2, y2 = center(544, a)
+            streak(p, x1, y1, x2, y2, 3.6, ("ffd480", 0.19, True), 4, hd=True)

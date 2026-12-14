@@ -4,6 +4,7 @@ The abyss is below the player. Fine gradients wipe out the cut-off bases
 of distant islands without making a bar along the bottom of the viewport.
 """
 
+import itertools
 from math import cos, radians, sin
 from random import Random
 
@@ -41,11 +42,11 @@ def inlet(p):
             (614, 184),
         ]
         wall(p, far, "0a3451", shade=("132447", 0.36), columns=7, miny=-214)
-        shrine(p, -102, 200, 1.05, 3, levels=3, thin=True, wall="12243a", roof="0c273e")
+        shrine(p, -113, 192, 1.42, 4, levels=3, thin=False, wall="1c2441", roof="06182f")
         shrine(
             p, -39, 167, 0.71, 3, levels=2, thin=True, wall="12243a", roof="0c273e", hd=True, lit=False
         )
-        mist(p, 40, 101, 1122, 256, ("063456", 0.83), 45)
+        mist(p, 40, 101, 1122, 256, ("063456", 0.66), 45)
     with plane(p, "cove | inlet", 77.93, 100.02, PEAK, cx=0, speed=18.6, z=-338, layer=18, fade=1.62):
         bank = [
             (-536, 154),
@@ -72,7 +73,8 @@ def inlet(p):
             (559, 194),
             (676, 119),
         ]
-        wall(p, bank, "061d37", shade=("02172e", 0.59), columns=8, miny=-240)
+        wall(p, bank, "061d37", rim="113353", shade=("02172e", 0.59), columns=8, miny=-240)
+        shoreline(p, bank)
         # A gate in silhouette on the second headland.
         with p.place(-74, 170, z=8):
             for s in (-1, 1):
@@ -80,7 +82,7 @@ def inlet(p):
                 p.rect(s * 14.6, 18.8, 10.7, 2.51, "061c31", 0, 8 * s)
             p.rect(0, 13, 31, 1.86, "061c31")
             p.rect(0, 18.2, 31, 3.7, "061c31")
-        mist(p, 32, 89, 1220, 253, ("06385c", 0.82), 37)
+        mist(p, 32, 89, 1220, 253, ("06385c", 0.56), 37)
     with plane(
         p, "cove | shoal", 80, 98.35, PEAK, cx=0, speed=10.8, z=-299, layer=19, fade=2.6, ld=True
     ):
@@ -119,15 +121,15 @@ def veil(p):
     for b, v, t in events:
         p.alpha(b, depth, v, t)
     with p.place(90, 0, layer=9, z=-121, g=[deck, depth]):
-        p.rect(0, -110, 1120, 860, ("041936", 0.102))
+        p.rect(0, -110, 1120, 860, ("041936", 0.051))
         # Each gradient blends from a matching deep field below the screen.
         # No free edge can line up with a landing or a moving camera.
         for k, (y, h, col, alpha) in enumerate(
             [
-                (-105, 454, "08305a", 0.94),
-                (-127, 332, "031a39", 0.96),
-                (-184, 303, "020f25", 0.94),
-                (-82, 289, "064466", 0.39),
+                (-113, 393, "073a64", 0.70),
+                (-135, 306, "031637", 0.88),
+                (-185, 275, "010f23", 0.97),
+                (-92, 243, "065078", 0.26),
             ]
         ):
             mist(p, 0, y + h / 2, 1128, h, (col, alpha), 1 + k)
@@ -173,7 +175,7 @@ def veil(p):
         (175, 0, 1.12),
     ]:
         p.alpha(beat, wave, a, n)
-    with p.place(95, 0, layer=12, z=-336, g=[deck, wave]):
+    with p.place(95, 0, layer=12, z=-453, g=[deck, wave]):
         p.shape(1888, 42, 214, 710, 525, p.lights["upper"], 0)
         p.glow(34, 229, 665, 181, "43b3f5", 1, 0.27)
 
@@ -182,7 +184,7 @@ def rays(p):
     """Breathing shafts of refracted light above the action."""
     rng = Random(88)
     with plane(
-        p, "underwater | shafts", 0.018, 175.64, 0, cx=93, y=496, speed=0, z=-323, layer=12, fade=2.92
+        p, "underwater | shafts", 0.018, 175.64, 0, cx=93, y=496, speed=0, z=-466, layer=12, fade=2.92
     ):
         # Beams enter from above even at the widest zoom. Neighboring rays
         # run in loose parallel bundles and dissolve before the bottom decks.
@@ -231,3 +233,69 @@ def rays(p):
                     if j % 6 == 1:
                         p.glow(x, y, 9, 10, "6bcfff", 1, 0.24)
                         p.oval(x, y + 1.2, d * 0.86, d * 0.51, "86aeb8", 2)
+
+
+def shoreline(p, bank):
+    """Relief and villages on the sloping pass, lit by the captive sun."""
+    from vectors import gem
+
+    from .art import coral
+    from .atelier import streak
+    from .islands import terrace
+
+    rng = Random(922)
+    for j, ((x, y), (u, v)) in enumerate(itertools.pairwise(bank)):
+        w = u - x
+        for k in range(max(1, int(w * 0.23))):
+            t = rng.random()
+            a, b = x + t * w, y + t * (v - y)
+            depth = rng.uniform(23, 82)
+            streak(
+                p,
+                a,
+                b,
+                a + 4,
+                b - depth,
+                rng.uniform(2, 10),
+                "092840" if k % 2 else "020e25",
+                2,
+                hd=True,
+            )
+            p.oval(a, b + 1, rng.uniform(4, 23), rng.uniform(1.24, 6.3), "071e34", 3, hd=True)
+            if k % 4 == 1:
+                streak(p, a - 6, b + 1, a + 5, b + 4, 1.43, "224556", 4, hd=True)
+        if j in (5, 7, 8, 9, 15, 16, 17, 18):
+            # Broken arcades follow the ground. Nothing projects from an edge.
+            terrace(p, x, y + 2, w, v - y, max(2, round(w / 8)), "051a2d", 6)
+        if j in (7, 8, 14, 17, 18):
+            for k in range(4):
+                a = x + rng.random() * w
+                b = y + (v - y) * (a - x) / w + rng.uniform(-4, 5)
+                p.rect(a, b, 2.14, 3.17, "f3aa60", 8, hd=True)
+                p.glow(a, b, 19, 14, "f98732", 9, 0.48, hd=True)
+        if j in (6, 9, 11, 14, 16, 18):
+            coral(
+                p,
+                x,
+                y - 6,
+                21 if j == 11 else 32,
+                "422540",
+                "b6454a",
+                9,
+                j + 671,
+                n=5,
+                sg=-1 if j % 2 else 1,
+                hd=True,
+            )
+        if j in (5, 8, 17, 19):
+            layer = p.group()
+            p.alpha(75, layer, 0.17)
+            p.alpha(84 + 0.19 * j, layer, 0.87, 1.26)
+            p.alpha(94.51, layer, 0.13, 1.42)
+            with p.place(g=layer):
+                for k in range(3):
+                    gem(p, x + 4 * k, y - 7 - k * 5, (3 + k) * 2, 0.92, "e9844b", 16, hd=True)
+    shrine(p, 327, 162, 1.06, 10, levels=2, thin=False, wall="261731", roof="031125", hd=True)
+    shrine(p, -19, 146, 0.76, 10, levels=2, thin=False, wall="181730", roof="061731", hd=True)
+    shoal(p, -48, 113, 127, 24, 615, "1c5373", 31, h=4, rise=-49, direction=1, scale=1.17, hd=True)
+    shoal(p, 236, 92, 86, 21, 749, "285b74", 31, h=8, rise=45, scale=0.93, hd=True)

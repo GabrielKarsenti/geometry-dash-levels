@@ -71,14 +71,14 @@ def waterlight(p):
     carrier = p.group("light | carriage")
     p.move(0.02, carrier, 0, 0, 186.05, lock=True)
     p.alpha(0.02, wash, initial[3])
-    p.alpha(0.02, dim, initial[4])
+    p.alpha(0.02, dim, initial[4] * 0.68)
     last = 0
     for at, t, colors, op, opacity in STOPS[1:]:
         assert at - t > last - 0.01
         for channel, col in zip(ch, colors.split(), strict=True):
             p.tint(at - t, channel, col, t)
         p.alpha(at - t, wash, op, t)
-        p.alpha(at - t, dim, opacity, t)
+        p.alpha(at - t, dim, opacity * 0.68, t)
         last = at
     with p.place(94, 0, g=carrier, z=-671, layer=9):
         with p.place(g=wash):

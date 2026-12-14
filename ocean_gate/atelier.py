@@ -255,43 +255,25 @@ class Stage(Canvas):
         self.initial.update({1000: "061420", 1001: "050e1b", 1009: "071324"})
         self.end_x = max(o[2] for o in self.builtins)
         self._colors = {}
-        self._pool = []
+        self.palette_ready = False
 
     def color(self, c, alpha=1, blend=False, key=None):
-        # Reuse near-identical pigments on the painting only. Keep independent
-        # all keyed lights, engine channels and 18 accepted layout pigments.
         if isinstance(c, int):
             return c
         if isinstance(c, tuple):
             return self.color(*c)
         if key is not None:
             return super().color(c, alpha, blend, key)
-        c = c.lower().lstrip("#")
-        k = (c, round(alpha, 3), int(blend), None)
+        rgb = c.lower().lstrip("#")
+        k = (rgb, round(alpha, 3), int(blend), None)
         if k in self.ch:
             return self.ch[k]
-        if k in self._colors:
-            return self._colors[k]
-        rgb = bytes.fromhex(c)
+        if k not in self._colors:
+            from .pigments import FIRST_SWATCH
 
-        def delta(pen):
-            r, a, b, _ = pen
-            if bool(b) != bool(blend) or (a == 0) != (alpha == 0) or (a == 1) != (alpha == 1) and not b:
-                return 1e7
-            return sum((x - y) ** 2 for x, y in zip(rgb, r)) + (255 * (a - alpha)) ** 2
-
-        candidate = min(self._pool, key=delta, default=None)
-        if (
-            candidate
-            and delta(candidate)
-            <= (10.5 if len(self.ch) < 736 else 18 if len(self.ch) < 882 else 490) ** 2
-        ):
-            i = candidate[-1]
-        else:
-            i = super().color(c, alpha, blend)
-            self._pool.append((rgb, alpha, blend, i))
-        self._colors[k] = i
-        return i
+            assert not self.palette_ready
+            self._colors[k] = FIRST_SWATCH + len(self._colors)
+        return self._colors[k]
 
     def locked(self, name, c, a=1, blend=False):
         if name not in self.lights:
@@ -307,6 +289,9 @@ class Stage(Canvas):
         return [g for g in tags(o) if g not in (self.veil, self.conceal)]
 
     def settle(self):
+        from .pigments import proof
+
+        proof(self)
         # Do not spend LDM draw calls on fine metallic inlays or brush
         # nicks. Physical silhouettes, native icons and cue glyphs are exempt.
         axes = {o[71] for o in self.ob if 71 in o}
@@ -357,15 +342,18 @@ class Stage(Canvas):
 
 def create():
     from . import (
+        ascent,
         banks,
         bay,
         breakers,
+        chime,
         curtains,
         exposure,
         finale,
         fittings,
         fracture,
         koi,
+        littoral,
         locks,
         manta,
         openwater,
@@ -374,8 +362,12 @@ def create():
         pearl,
         porcelain,
         release,
+        river,
+        sanctuary,
         seals,
         shrine,
+        soaring,
+        waterglass,
     )
 
     p = Stage()
@@ -386,23 +378,31 @@ def create():
     p.section(bay.reprise)
     p.section(banks.scroll)
     p.section(banks.procession)
+    p.section(river.lantern_ferry)
     p.section(koi.twin)
     p.section(banks.dive)
+    p.section(chime.bronze_toll)
     p.section(breakers.surge)
     p.section(breakers.bloom)
     p.section(seals.locks)
+    p.section(sanctuary.courtyard)
     p.section(fracture.glass)
     p.section(fracture.twinflow)
+    p.section(ascent.sea_spirit)
     p.section(palace.furnace)
     p.section(pearl.whales)
     p.section(release.returning)
     p.section(openwater.veil)
     p.section(openwater.rays)
+    p.section(waterglass.blueglass)
+    p.section(waterglass.pollen)
     p.section(openwater.inlet)
     p.section(shrine.torii)
     p.section(shrine.sunset)
     p.section(manta.passage)
     p.section(curtains.wings)
+    p.section(littoral.shelf)
+    p.section(soaring.flight)
     p.section(finale.crossing)
     p.section(locks.wire)
     p.section(locks.receivers)

@@ -114,12 +114,18 @@ def cast(p):
                 with p.place(x, y, g=gs, z=-79, layer=30):
                     face(p, w, h, u, b, idx, floating)
         elif i == 216:
-            with p.place(x, y, g=gs, z=-18, layer=31):
+            with p.place(x, y, g=gs, z=-87, layer=31, hd=True):
+                p.glow(0, 0, w * 1.95, h * 1.77, "f6391a", 0, 0.41)
+            first = len(p.ob)
+            with p.place(x, y, g=gs, z=-20, layer=31):
                 fang(p, w, h, o.get(6, 0) == 180, idx, b)
         elif i == 1707:
             wheel = next(wheels)
             assert abs(wheel.x - X(b)) < 0.004
-            with p.place(x, y, g=gs, z=-34 + 6 * (j % 3), layer=31):
+            with p.place(x, y, g=gs, z=-87, layer=31, hd=True):
+                p.glow(0, 0, w * 1.82, h * 1.9, "f3381a", 0, 0.34)
+            first = len(p.ob)
+            with p.place(x, y, g=gs, z=-37 + 8 * (j % 3), layer=31):
                 hazard(p, idx)
             j += 1
         p.skin_bindings[idx] = (first, len(p.ob))

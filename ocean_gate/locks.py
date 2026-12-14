@@ -160,3 +160,10 @@ def caplight(p, gate, w, h):
         # A pair of dashes embedded in the foot, matching the orb ears.
         for t in (-1, 1):
             p.rect(t * w * 0.32, yy - u * 4.75, w * 0.072, 5.6, c, 27, hd=True)
+    # The same contact that frees the player's path travels across the
+    # engraved center. These are reflections on the actual moving door.
+    for t in (-1, 1):
+        x = t * (0.5 * w - 1.33)
+        p.oval(x, yy - 0.246 * u * h, 1.26, h * 0.414, c, 25, hd=True)
+        p.rect(x, yy - 0.025 * u * h, 1.73, 0.049 * h, c, 26)
+    p.oval(0, yy - u * min(23, h * 0.34), w * 0.29, 1.72, c, 26, hd=True)

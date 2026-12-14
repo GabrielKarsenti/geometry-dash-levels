@@ -8,8 +8,8 @@ from vectors import bezier, gem
 from .art import bubbles, plane
 from .atelier import mist, path, pivot, streak
 from .banks import echo
-from .innercourt import wall
 from .motifs import GILT, GLINT, HONEY, INK, lantern, mon, tassel
+from .nightwater import wall
 
 
 def scrollwork(p, box, j):
@@ -108,8 +108,8 @@ def seal(p, index):
                 echo(p, 0, 0, 1.08, 2, "092646")
             p.glow(0, 0, 731, 78, edge, 38, 0.53)
             gem(p, 0, 0, 772, 4.2, edge, 39, hd=True)
-        mist(p, 0, -48, 1157, 498, ("090e29", 0.66), 77)
-        mist(p, 0, 124, 1091, -175, ("1b0f27", 0.42), 78)
+        mist(p, 0, -48, 1157, 498, ("090e29", 0.43), 77)
+        mist(p, 0, 124, 1091, -175, ("1b0f27", 0.28), 78)
     with plane(
         p,
         name + " | ebb",

@@ -127,7 +127,12 @@ def last_flight(p):
         assert len(roots) == 1
         fin_roots.append((fin, roots.pop()))
     still_parts = [q for q in p.ob[lo:hi] if not q.get(36)]
-    assert all(binds.issubset(tags(q)) and q[24] <= 1 and q[25] < 0 for q in still_parts)
+    # Draw order is lexicographic. The tail spray lives one entire layer
+    # behind the rider. Within-layer order restarts at -100 on each layer.
+    assert all(
+        binds.issubset(tags(q)) and -100 <= q[25] < 100 and (q[24], q[25]) < (1, 0)
+        for q in still_parts
+    )
     for fin, root in fin_roots:
         (anchor,) = [q for q in still_parts if root in tags(q)]
         assert not anchor.get(103) and fin not in tags(anchor)

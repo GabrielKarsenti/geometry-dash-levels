@@ -12,6 +12,7 @@ from layout_sunset import CATCH, HORIZON, SLOPE
 from vectors import bezier
 
 from .atelier import path, pivot, poly, streak, taper
+from .brocade import engrave, wake
 from .manta import stroke
 
 NAVY = "191832"
@@ -118,6 +119,7 @@ def wings(p):
             poly(p, tint, "47547a" if far else "6a4b67", 1, hd=True)
             path(p, sweep, 1.28, "f2a85e", 2)
             path(p, edge, 1.87, IVORY, 3)
+            engrave(p, sweep, far)
             # Spots turn with the wing. Light follows the actual leading edge.
             rng = Random(727 if far else 327)
             for k in range(13):
@@ -227,6 +229,14 @@ def catch(p):
         fingers.append((fin, root))
         with p.place(g=fin, z=34):
             arc = bezier((1.5 * side, -19), (23 * side, -15), (31 * side, -5), (21 * side, 13), 9)
+            taper(p, arc, [10.7, 11.4, 10.25, 9.7, 8.83, 7.7, 6.36, 5.06, 3.18, 0.41], "471d36", -2)
+            taper(
+                p,
+                [(x + 0.27 * side, y) for x, y in arc],
+                [8.51, 9.71, 9.03, 8.4, 7.4, 6.08, 5.2, 4.3, 2.19, 0.37],
+                "a63827",
+                -1,
+            )
             taper(p, arc, [7.1, 8.3, 7.2, 6.6, 5.9, 4.8, 4.2, 3.3, 1.8, 0.2], "ec8749", 0)
             path(p, [(x - side * 1.06, y + 0.3) for x, y in arc], 1.57, IVORY, 1)
             p.glow(side * 21, -10, 36, 47, "ffac43", 2, 0.58, hd=True)
@@ -269,6 +279,7 @@ def crossing(p):
     origin = (X(start) - 206, HORIZON + 0.5 - 118)
     with p.place(*origin, g=[mount, swim, slope], z=-96, layer=24):
         first = len(p.ob)
+        wake(p)
         tail(p)
         wings(p)
         body(p)

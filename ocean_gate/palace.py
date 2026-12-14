@@ -9,6 +9,7 @@ from .atelier import mist, path, poly
 from .bay import cloud, postgate
 from .breakers import roller
 from .islands import shrine, terrace
+from .lanterncourt import channel, screens
 from .manta import stroke
 from .motifs import GILT, HONEY, INK, lantern, mon
 
@@ -29,8 +30,8 @@ def imperial(p):
             p.rect(0, -8, 227, 11, "2b1729", 5)
             p.rect(0, -12, 223, 1.5, GILT, 6, hd=True)
             p.rect(0, 13, 224, 22, "c54a2e", 5)
-            p.rect(0, 14, 219, 17, "ec782d", 6)
-            p.glow(0, 14, 236, 58, "ffb331", 7, 0.55)
+            p.rect(0, 14, 219, 17, "8a3823", 6)
+            p.glow(0, 14, 236, 58, "f17925", 7, 0.36)
             for j in range(-7, 8):
                 p.rect(15 * j, 5.3, 4.2, 55, "2f182b", 8, hd=j % 2 != 0)
                 if not j % 2:
@@ -56,6 +57,7 @@ def imperial(p):
                     p.rect(109, 0, 1.3, 69, GILT, 10)
                     lantern(p, 128, 14, 1.69, 8, lit=True, cord=5, hd=True)
                     p.glow(134, 24, 54, 66, "ff8735", 13, 0.31, hd=True)
+            screens(p, i)
             if i == 2:
                 p.rect(0, 87, 3, 43, INK, 11)
                 gem(p, 0, 112, 12, 33, "702133", 11)
@@ -63,6 +65,7 @@ def imperial(p):
                 p.dot(0, 110, 4, HONEY, 12)
     mon(p, 0, 121, 12, 42, dark=True, light=False)
     mon(p, 0, 86, 19, 44, dark=True)
+    channel(p)
     terrace(p, -193, 17, 386, 0, 42, "20162b", 60)
     p.rect(0, -6, 386, 47, "1e1528", 57)
     mist(p, 0, 29, 640, 258, ("1f132c", 0.87), 63)
@@ -91,7 +94,7 @@ def furnace(p):
             p.glow(x, 56, 115, 94, "fc6c1a", 34, 0.35)
             postgate(p, x + sign * 152, 39, 2.09, 14, lit=True, ropes=False)
             cloud(p, 196 * sign, 176, 1.29, "8a3147", "cd7950", 8, 5 + sign)
-        mist(p, 0, 143, 1331, -514, ("250c23", 0.48), 68)
+        mist(p, 0, 143, 1331, -514, ("300d24", 0.23), 68)
     with plane(
         p, "palace | embers", 110.9, 129.98, 120.8, cx=110, y=0, speed=31, z=-199, layer=20, fade=1.37
     ):

@@ -52,31 +52,44 @@ def whale(p, adult):
         ink,
         1,
     )
-    # Two flukes crest in silhouette.
-    tail = stroke(
-        (150, 1),
-        (194, 45),
-        (158, 61),
-        (190, 92),
-        (183, 70),
-        (205, 72),
-        (201, 37),
-        (212, 53),
-        (233, 52),
-        (241, 72),
-        (239, 37),
-        (214, 27),
-        (181, 18),
-        (163, 7),
-        (166, -9),
-        (142, -12),
-        n=5,
-    )
-    poly(p, tail, back, 3)
-    path(p, tail[1:12], 1.33, mid, 4)
-    path(p, tail[12:22], 1.45, glow, 4, hd=True)
-    streak(p, 202, 38, 175, 17, 2.43, glow, 4, hd=True)
-    taper(p, stroke((189, 84), (186, 65), (200, 49), (184, 32), n=5), [0.4, 6], mid, 5, hd=True)
+    # The flukes roll about the narrowest point of the tail. There is
+    # enough overlap with the peduncle to keep the joint watertight.
+    joint = pivot(p, 154, 1)
+    fluke = p.group("pearl | fluke " + ("mother" if adult else "calf"))
+    at = 126.58 if adult else 127.23
+    for j, ang in enumerate((-7.5, 16, -17, 16, -15, 16, -16, 12)):
+        p.rotate(at + j * 2.18, fluke, joint, ang, 2.16, ease=1)
+    with p.place(g=fluke):
+        # Two flukes crest in silhouette.
+        tail = stroke(
+            (150, 1),
+            (194, 45),
+            (158, 61),
+            (190, 92),
+            (183, 70),
+            (205, 72),
+            (201, 37),
+            (212, 53),
+            (233, 52),
+            (241, 72),
+            (239, 37),
+            (214, 27),
+            (181, 18),
+            (163, 7),
+            (166, -9),
+            (142, -12),
+            n=5,
+        )
+        poly(p, tail, back, 3)
+        path(p, tail[1:12], 1.33, mid, 4)
+        path(p, tail[12:22], 1.45, glow, 4, hd=True)
+        streak(p, 202, 38, 175, 17, 2.43, glow, 4, hd=True)
+        taper(p, stroke((189, 84), (186, 65), (200, 49), (184, 32), n=5), [0.4, 6], mid, 5, hd=True)
+        p.glow(184, 61, 61, 81, "76ffec", 5, 0.21, hd=True)
+        path(p, tail[1:8], 0.98, "7fc7ca", 6, hd=True)
+        for ix in (5, 6, 7, 8, 13, 14, 15):
+            a, b = tail[ix]
+            streak(p, a, b, 176, 21, 1.22, "4c97a8", 6, hd=True)
     # Ventral wash with pale pleats.
     jaw = stroke(
         (-179, 20),
@@ -113,12 +126,18 @@ def whale(p, adult):
         )
         path(p, pts, 0.84, "537794", 5, hd=(j % 2 != 0 or not adult))
     # A long white flipper rolls under the body, with scalloped tubercles.
-    appendage = p.group() if adult else None
+    appendage = p.group()
     if adult:
         axis = pivot(p, -64, -5)
         p.rotate(128.41, appendage, axis, 14, 3.1, ease=1)
         p.rotate(131.55, appendage, axis, -21, 4.6, ease=1)
         p.rotate(136.17, appendage, axis, 16, 4.4, ease=1)
+    else:
+        axis = pivot(p, -64, -5)
+        p.rotate(128.23, appendage, axis, -12, 2.8, ease=1)
+        p.rotate(131.05, appendage, axis, 21, 3.32, ease=1)
+        p.rotate(134.39, appendage, axis, -27, 2.88, ease=1)
+        p.rotate(137.35, appendage, axis, 33, 3.76, ease=1)
     with p.place(g=appendage, z=6):
         fin = stroke((-74, -6), (-27, -10), (-14, -63), (42, -74), (3, -87), (-48, -51), (-74, -6), n=8)
         poly(p, fin, glow, 0)
@@ -150,6 +169,38 @@ def whale(p, adult):
         p.glow(-24, 26, 221, 74, "1fa99e", 13, 0.21, -14, hd=True)
         p.glow(-75, 49, 124, 14, "5bb6e1", 14, 0.41, hd=True)
     p.glow(97, -7, 183, 54, "52b9d2", 13, 0.28, hd=True)
+    # A chain of refracted light travels down the back in the opposite
+    # direction to the swim. Each narrow band is clipped to the brow.
+    for j in range(6):
+        section = brow[2 + j * 3 : 7 + j * 3]
+        if len(section) < 2:
+            continue
+        g = p.group()
+        p.alpha(123, g, 0)
+        for t in (127.84, 132.05, 136.12) if adult else (130.29, 134.35, 138.31):
+            mark = t + 0.38 * j
+            p.alpha(mark, g, 0.95, 0.46)
+            p.alpha(mark + 0.5, g, 0, 1.48)
+        with p.place(g=g, z=15):
+            a, b = section[1]
+            p.glow(a, b, 117, 67, "19cbdc", 0, 0.68)
+            p.glow(a, b - 1, 83, 17, "adfed9", 1, 0.59)
+            path(p, section, 1.62, "c0ffe9", 2)
+            for k, (x, y) in enumerate(section[:-1]):
+                p.dot(x, y - 4 - k % 2 * 1.87, 1.74, "d7fff8", 3, hd=True)
+                p.dot(x - 4, y - 10 - k % 3, 1.19, "c2f8c5", 3, hd=True)
+                taper(
+                    p,
+                    bezier((x + 1, y - 0.6), (x + 3, y - 6), (x - 9, y - 7), (x - 5, y - 14), n=4),
+                    [1.83, 0.2],
+                    ("62ebe5", 0.49, True),
+                    1,
+                    hd=True,
+                )
+    if not adult:
+        p.glow(0, 6, 479, 216, "17b8d4", 4, 0.42)
+        p.glow(-89, 9, 122, 104, "8affeb", 6, 0.38)
+        p.glow(-99, 7, 21, 15, "fbb959", 19, 0.57)
 
 
 def whales(p):
@@ -166,6 +217,7 @@ def whales(p):
         layer=19,
         fade=1.73,
     ):
+        wake(p)
         school(p, 76, 14, 11, 23, "2d5985", 0, seed=421, direction=-1)
         school(p, -128, 63, 6.1, 24, "2c6880", 0, seed=210, direction=-1)
         g = p.group()
@@ -177,11 +229,13 @@ def whales(p):
         h = p.group()
         p.move(128, h, 0, 29, 6.92, ease=1)
         p.move(135, h, 0, -18, 3.67, ease=1)
-        with p.place(122, -105, z=16, s=0.407, g=h):
+        p.move(127, h, -38, 0, 6.17, ease=1)
+        p.move(133.25, h, 38, 0, 8.53, ease=1)
+        with p.place(99, -90, z=16, s=0.479, g=h):
             whale(p, False)
         for i in range(4):
             bubbles(p, -120 + i * 10, 18, 3.66 - i * 0.34, 128 + i, 14, 32, dx=51, height=120)
-        mist(p, 0, -76, 1419, 577, ("101c43", 0.42), 34)
+        mist(p, 0, -76, 1419, 577, ("101c43", 0.22), 34)
         p.glow(12, 26, 461, 226, "1e70ac", 35, 0.19)
     with plane(
         p, "pearl | seabed", 125.83, 145.4, 135, cx=102, y=26, speed=26.41, z=-433, layer=14, fade=2
@@ -226,3 +280,36 @@ def whales(p):
                     p.dot(x, y, 4.72, ("81efe9", 0.68), 2)
                     p.dot(x - 0.7, y + 0.71, 2.35, "e1fff0", 3)
                     p.glow(x, y, 31, 27, "2bc7e5", 4, 0.57)
+
+
+def wake(p):
+    from .islands import shoal
+
+    # Three schools wheel away from the fluke stroke, their upper edges
+    # catching the columns of light above the arches.
+    for j in range(3):
+        glide = p.group()
+        p.move(126.51, glide, -168 + j * 28, 35 - j * 39, 16.5, ease=1)
+        with p.place(101 + j * 89, -58 + j * 83, z=-7, g=glide):
+            c = ("54e9cf", 0.32, True) if j != 1 else ("8cbfc9", 0.32, True)
+            pts = stroke(
+                (-402, -26),
+                (-192, 13),
+                (-184, -81),
+                (-36, -45),
+                (74, -20),
+                (195, 54),
+                (293, 48),
+                (378, 39),
+                (464, 117),
+                (537, 60),
+                n=9,
+            )
+            p.glow(118, 16, 433, 122, "14b3c6", 1, 0.29, 24)
+            taper(p, pts, [0.24, 3.02], c, 1, hd=True)
+            for q in (0, 1, 2):
+                section = pts[5 + q * 6 : 14 + q * 6]
+                for k, (x, y) in enumerate(section):
+                    p.dot(x, y + 1.9 * (k % 3), 1.74, c, 2, hd=True)
+            shoal(p, 101, 5, 382, 46, 1131 + j, c, 3, h=16, rise=118, scale=1.08, direction=-1)
+            shoal(p, -208, -28, 191, 27, 1276 + j, c, 4, h=16, rise=-47, scale=0.82, direction=-1)

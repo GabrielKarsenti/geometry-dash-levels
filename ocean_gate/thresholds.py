@@ -131,6 +131,9 @@ def aperture(p, idx, i, x, h, width):
         p.move(at + 0.23, pin, 0, -5.65 * s, 0.52, ease=1)
         with p.place(s=0.82 if narrow else 1):
             crown(p, h / (0.82 if narrow else 1), s, c, pin)
+    if not narrow:
+        with p.place(z=7, hd=True):
+            watermark(p, w, h, c, p.ripples[idx][1])
     with p.place(z=23, s=0.84 if narrow else 1):
         glyph(p, i, c)
     p.thresholds[idx] = (start, len(p.ob), at, i)
@@ -164,3 +167,28 @@ def slipstream(p, idx, i, b, hue, n, h):
             streak(p, 0, 5 * s, -24, 3 * s, 1.18, IVORY, 1, hd=True)
             p.dot(-34, 5.37 * s, 2.83, IVORY, 1, hd=True)
     p.speed_wakes[idx] = (first, len(p.ob), at, swell, *trails)
+
+
+def watermark(p, w, h, c, approach):
+    """Two engraved waves on the inner wall of the gate, lit on entry."""
+    # The glyph lives above everything, inside the empty middle third.
+    for j in (-1, 1):
+        y = j * h
+        r = w - 5.8
+        a = -j
+        p.glow(0, y * 0.64, 2 * r, 0.41 * h, c, 0, 0.39)
+        for side in (-1, 1):
+            x = 0.75 * side * r
+            streak(p, x, 0.502 * y, 0.15 * x, 0.788 * y, 1.33, "e9ac5a", 1)
+            streak(p, 0.67 * x, 0.476 * y, 0.33 * x, 0.653 * y, 0.82, IVORY, 1)
+            p.dot(x * 0.67, 0.415 * y, 1.31, HONEY, 1)
+            p.oval(side * w * 0.915, 0.37 * y, 2.77, 8.3, BRONZE, 2, j * side * 9)
+            p.oval(side * w * 0.915, 0.37 * y, 1.82, 6.4, IVORY, 3, j * side * 9)
+        gem(p, 0, 0.655 * y, r * 0.61, 0.189 * h, "cf8242", 3)
+        gem(p, 0, 0.655 * y, r * 0.395, 0.133 * h, NIGHT, 4)
+        with p.place(g=approach):
+            p.oval(0, 0.638 * y, 1.7, 0.13 * h, c, 5)
+            p.glow(0, y * 0.637, 1.61 * r, 0.52 * h, c, 5, 0.91)
+            for k in (-1, 1):
+                p.oval(k * (w + 0.69), j * h * 0.31, 1.9, h * 0.205, IVORY, 4, -a * k * 7)
+                p.dot(k * w * 0.808, j * h * 0.591, 2.68, "fff8ce", 4)

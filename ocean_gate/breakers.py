@@ -6,10 +6,11 @@ from random import Random
 from vectors import bezier, gem, mirrored
 
 from .art import bubbles, plane
-from .atelier import mist, path, poly, streak, taper
+from .atelier import mist, path, pivot, poly, streak, taper
 from .islands import shoal
 from .manta import stroke
 from .motifs import mon
+from .spindrift import foam as foam_tips
 
 
 def roller(p, cold=True):
@@ -83,7 +84,7 @@ def roller(p, cold=True):
         )
     rng = Random(775)
     for i, (x, y) in enumerate(edge[7:19]):
-        s = rng.uniform(3, 12.58)
+        s = rng.uniform(3, 7.6)
         p.dot(x, y, s * 1.56, foam, 5, hd=bool(i % 2))
         for _ in range(3):
             p.dot(
@@ -99,9 +100,10 @@ def roller(p, cold=True):
             p.dot(8, -14, 6.1, foam, 1)
             p.dot(19, -21, 4.52, foam, 1)
             p.glow(7, 3, 58, 58, "76eeff" if cold else "ff8d43", 2, 0.28)
+    foam_tips(p, cold)
     p.glow(-36, 54, 342, 211, "38b6d1" if cold else "ff662c", 7, 0.31)
     p.glow(62, 82, 228, 99, "72e2f1" if cold else "ffaf4a", 7, 0.26, -19, hd=True)
-    mist(p, -14, -44, 803, 441, ("0b1632", 0.78), 8)
+    mist(p, -14, -44, 803, 441, ("0b1632", 0.63), 8)
 
 
 def surge(p):
@@ -203,43 +205,85 @@ def jelly(p, x, y, s, z, name, b, color="f4859c", small=False, *, hd=None):
                 (t * 135 + 11, -d),
                 n=4,
             )
-            path(
-                p,
-                pts,
-                1.44 if j % 2 else 0.95,
-                color if j % 3 else "668db5",
-                0,
-                hd=bool(j % 2) or p.high,
-            )
-            if j % 2:
-                for i in range(0, len(pts) - 1, 2):
-                    p.dot(*pts[i], 3 - i * 0.2, color, 1, hd=True)
-        # The weight of the crown is borne by two curving ribs.
-        bell = bezier((-31, 0), (-31, 31), (31, 31), (31, 0), n=10)
-        poly(p, bell, ("402963", 0.89), 3)
-        path(p, bell, 1.6, color, 4)
-        p.oval(0, 6, 57, 14, ("c689a1", 0.35), 4, hd=True)
-        for k in (-1, 1):
-            path(
-                p,
-                bezier((0, 23), (k * 17, 23), (k * 15, 10), (k * 19, 1), 5),
-                1.15,
-                "c689a1",
-                4,
-                hd=True,
-            )
-            gem(p, k * 28, 0, 4.5, 15, color, 3)
-        p.oval(0, 0.4, 62, 9, "372941", 5)
-        p.oval(0, -0.63, 56, 5, color, 6)
-        for j in range(7):
-            x = (j - 3) * 7.56
-            p.oval(x, -2.4, 7.76, 9.43 - j % 2 * 3, color, 7, hd=True)
-        p.glow(0, 4, 82, 89, color, 7, 0.55)
-        p.glow(0, -1, 77, 18, "ffe4a6", 8, 0.38)
-        for j in range(5):
-            p.dot((j - 2) * 7, 9 + 3 * (j % 2), 1.87, "ffe9bd", 8, hd=True)
-        if not small:
-            mon(p, 0, 8, 4, 9, dark=True, small=True)
+            root = pivot(p, *pts[0])
+            strand = p.group()
+            # The current lags the thrust of the bell. Keep each root
+            # pinned to a different pleat so there is no rigid pendulum.
+            for q, offset in enumerate((0.16, 4.51)):
+                tm = b + offset + 0.063 * j
+                if tm >= 65.76:
+                    break
+                turn = 4.4 + 6.7 * t + (2.0 if j % 2 else 0.0)
+                p.rotate(tm, strand, root, turn, 1.22, ease=1)
+                p.rotate(tm + 1.26, strand, root, -turn, 2.7, ease=1)
+            with p.place(g=strand):
+                path(
+                    p,
+                    pts,
+                    1.44 if j % 2 else 0.95,
+                    color if j % 3 else "668db5",
+                    0,
+                    hd=bool(j % 2) or p.high,
+                )
+                if j % 2:
+                    for i in range(0, len(pts) - 1, 2):
+                        p.dot(*pts[i], 3 - i * 0.2, color, 1, hd=True)
+                if j % 3 == 0 and not small:
+                    path(p, [(a + 0.6, d - 1.4) for a, d in pts[:-2]], 0.69, "ecb5fb", 1, hd=True)
+                    p.glow(*pts[3], 13, 18, "dc56fc", 2, 0.43, hd=True)
+        shell = p.group()
+        axis = pivot(p)
+        flash = p.group()
+        p.alpha(46, flash, 0)
+        for hold in (b, b + 4.45):
+            if hold > 65.75:
+                break
+            p.scale(hold, shell, axis, 0.868, 0.73, ease=1)
+            p.scale(hold + 0.78, shell, axis, 1 / 0.868, 2.65, ease=1)
+            p.alpha(hold - 0.3, flash, 1, 0.53)
+            p.alpha(hold + 0.28, flash, 0.06, 2.37)
+        with p.place(g=shell):
+            # The weight of the crown is borne by two curving ribs.
+            bell = bezier((-31, 0), (-31, 31), (31, 31), (31, 0), n=10)
+            poly(p, bell, ("402963", 0.89), 3)
+            path(p, bell, 1.6, color, 4)
+            p.oval(0, 6, 57, 14, ("c689a1", 0.35), 4, hd=True)
+            for k in (-1, 1):
+                path(
+                    p,
+                    bezier((0, 23), (k * 17, 23), (k * 15, 10), (k * 19, 1), 5),
+                    1.15,
+                    "c689a1",
+                    4,
+                    hd=True,
+                )
+                gem(p, k * 28, 0, 4.5, 15, color, 3)
+            p.oval(0, 0.4, 62, 9, "372941", 5)
+            p.oval(0, -0.63, 56, 5, color, 6)
+            for j in range(7):
+                x = (j - 3) * 7.56
+                p.oval(x, -2.4, 7.76, 9.43 - j % 2 * 3, color, 7, hd=True)
+            p.glow(0, 4, 82, 89, color, 7, 0.55)
+            p.glow(0, -1, 77, 18, "ffe4a6", 8, 0.38)
+            for j in range(5):
+                p.dot((j - 2) * 7, 9 + 3 * (j % 2), 1.87, "ffe9bd", 8, hd=True)
+            if not small:
+                mon(p, 0, 8, 4, 9, dark=True, small=True)
+
+            with p.place(g=flash, z=14):
+                p.glow(0, 7, 143, 110, "f36aac", 0, 0.71)
+                p.glow(0, 3, 82, 27, "ffbe8d", 0, 0.85)
+                path(p, bell, 1.57, "ffcdaf", 1)
+                for sign in (-1, 1):
+                    segment = bezier((0, 22), (12 * sign, 22), (23 * sign, 17), (26 * sign, 6), n=6)
+                    taper(p, segment, [0.35, 0.72, 1.42, 1.59, 2, 1.91, 0.28], "ffd3ab", 2, hd=True)
+                for q in range(5):
+                    p.dot(q * 7 - 14, 7.4 - 0.42 * (q - 2) ** 2, 1.78, "ffdfaa", 1, hd=True)
+            # Thin curved radial filaments below the cap.
+            for q in (-2, -1, 1, 2):
+                seg = bezier((0, 22), (q * 7, 22), (q * 3, 12), (q * 6, 3), n=5)
+                path(p, seg, 0.72, "c189c3", 5, hd=True)
+                p.dot(*seg[-1], 2.12, "ffb7b2", 7, hd=True)
 
 
 def bloom(p):
@@ -247,25 +291,25 @@ def bloom(p):
         p,
         "jellies | first bloom",
         54.96,
-        66.6,
+        65.49,
         59,
         cx=106,
         y=151,
         speed=22.8,
         z=-334,
         layer=16,
-        fade=1.49,
+        fade=1.97,
     ):
         for j, (x, y, s) in enumerate(
             [
                 (-341, 88, 0.46),
-                (-284, 10, 1.21),
+                (-241, 27, 1.41),
                 (-151, 45, 0.79),
                 (-77, 93, 0.66),
-                (28, 44, 1.91),
+                (28, 54, 2.15),
                 (138, 46, 0.76),
                 (219, 103, 1.16),
-                (320, 26, 1.94),
+                (293, 5, 1.87),
             ]
         ):
             jelly(
@@ -276,9 +320,9 @@ def bloom(p):
                 1,
                 "jellies | bell " + str(j),
                 55.24 + 0.81 * j,
-                color="8268c1" if j % 2 else "409cb3",
+                color="b56edc" if j % 2 else "53cbc9",
                 small=s < 1.05,
                 hd=s < 0.72,
             )
         mist(p, 0, -58, 1149, 418, ("061535", 0.56), 28)
-        mist(p, 0, 167, 997, -256, ("121d42", 0.42), 29)
+        mist(p, 0, 167, 997, -256, ("121d42", 0.26), 29)

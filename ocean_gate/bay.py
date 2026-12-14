@@ -1,6 +1,6 @@
 """Opening and ending share a horizon, a torii and a reflection.
 
-The first image contains an empty eclipse. In the return the sun is outside
+The first image catches an eclipse. In the return the sun is outside
 the glass and the same bay is bright enough to see the farther islands.
 """
 
@@ -437,8 +437,42 @@ def greatbay(p, late=False):
                 for j in range(6):
                     gem(p, rng.uniform(-6, 6), -16 - 5 * j, 105 - 7 * j, 1.42, "ffedb8", 8, hd=True)
             else:
-                p.dot(0, 1, r * 1.93, "1a2037", 4)
-                p.dot(1, 2, r * 1.89, "203155", 5)
+                # Leave a warm crescent in the glass. Sunlight drains into
+                # the water with the first four notes, like a tide mark.
+                p.dot(0.26, 1.6, r * 1.868, "2c314b", 4)
+                p.dot(1, 2, r * 1.789, "203155", 5)
+                p.glow(0, -22, 121, 91, "ed5a23", 6, 0.67)
+                p.glow(-9, 17, 72, 79, "479fc6", 6, 0.24)
+                dawn = p.group("inlet | fading spark")
+                p.alpha(0.042, dawn, 1)
+                p.alpha(0.81, dawn, 0.21, 2.49)
+                p.alpha(3.3, dawn, 0, 2.44)
+                with p.place(g=dawn, z=10):
+                    p.glow(0, 4, 172, 155, "fc6e16", 0, 0.95)
+                    p.glow(3, 0, 338, 201, "ff7215", 0, 0.51)
+                    p.dot(0, 0, r * 1.973, "ff9d33", 1)
+                    p.dot(0, 1.1, r * 1.786, "ffcd6f", 2)
+                    p.glow(0, 3, 113, 88, "fff89f", 3, 0.84)
+                    for j in range(4):
+                        line_y = 6 * j - 5
+                        gem(
+                            p,
+                            9.1 * cos(j * 0.7),
+                            line_y,
+                            57 + 5 * cos(j),
+                            0.75 + j * 0.51,
+                            "ffe4a4",
+                            4,
+                            hd=True,
+                        )
+                    p.glow(0, -27, 86, 26, "ffb53b", 1, 0.88)
+                    p.glow(0, -30, 218, 13, "ffca66", 1, 0.55)
+                    for j in range(6):
+                        caustic_y = -7 - j * 5.05
+                        a = 32.8 - j * 2.1
+                        gem(p, 3.5 * cos(j), caustic_y, a * 1.78, 1.18 + j * 0.19, "fff3c7", 5, hd=True)
+                for j in range(3):
+                    cloud(p, 47 - 50 * j, 4 + 10 * j, 0.63, "865352", "edad6a", 18, 813 + j)
                 p.glow(0, -r * 0.92, r * 2.4, r * 0.76, "ff861b", 7, 0.94)
                 p.glow(0, -r, r * 0.94, r * 0.42, "ffdb63", 8, 0.83)
                 arc(p, 0, 0, r * 0.87, 9, 139, 1, "5c6581", 6, n=12, hd=True)
@@ -547,8 +581,7 @@ def overture(p):
         z=-109,
         layer=27,
     ):
-        p.oval(1, 6, 308, 124, ("051127", 0.10), 0)
-        p.shape(1888, 1, 6, 358, 168, ("040b20", 0.8), 1)
+        p.shape(1888, -4, 5, 296, 127, ("030b20", 0.61), 1)
         inscription(p, 0, 0, 1.012, 2)
     with plane(p, "inlet | dive", 5.9, 17.99, 10.75, cx=66, speed=21.5, fade=2.12, z=-342, layer=17):
         wall(

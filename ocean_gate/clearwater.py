@@ -129,10 +129,14 @@ def hull(profile, angle, radius):
     a, t, u = profile
     hi = max(0, t - a * sqrt(t * t - 1))
     lo = max(0, u - a * sqrt(u * u - 1))
-    verts = [(-a, -lo)]
-    if u > 1:
-        verts.append((0, -u))
-    verts.append((a, -lo))
+    if u == 1:
+        # Clip the two dead corners on a planted hazard with tangent
+        # planes at 45 degrees. These corners used to look like blocks.
+        btm = sqrt(2) - 1
+        slope = sqrt(2) - a
+        verts = [(-a, -slope), (-btm, -1), (btm, -1), (a, -slope)]
+    else:
+        verts = [(-a, -lo), (0, -u), (a, -lo)]
     if hi + lo > 0.0001:
         verts.append((a, hi))
     if t > 1:
@@ -172,6 +176,12 @@ def styles(c, near):
     # The paired dives have long arrow tips and the codes have quiet maroon fins.
     b = c.beat
     up = 0 if c.above else 180
+
+    # Keep outsize hit circles quiet. The crown projects progressively
+    # less as the radius gets larger, even in completely open water.
+    def crest(f):
+        return max(1.13, min(f, 1 + 6.15 / c.radius))
+
     rooted = (
         c.kind in ("boil", "crown", "barnacle")
         or c.y < 31
@@ -185,32 +195,32 @@ def styles(c, near):
         up = 180
     if rooted:
         family = "ridge" if near or c.y < 15 or c.kind == "boil" else "tooth"
-        wanted = [(1.007, 1.34, 1), (1.008, 1.21, 1.16), (1.006, 1.108, 1.108)]
+        wanted = [(1.006, crest(1.29), 1), (1.008, 1.21, 1.16), (1.006, 1.108, 1.108)]
         slopes = [0, -6, 6]
     elif c.both or c.kind == "needle" or (64 < b < 81) or (144 < b < 155):
         family = "double"
-        wanted = [(1.069, 1.47, 1.47), (1.042, 1.34, 1.34), (1.028, 1.24, 1.24)]
+        wanted = [(1.010, crest(1.32), crest(1.32)), (1.009, 1.22, 1.22), (1.005, 1.167, 1.167)]
         slopes = [0, 90, 8, -8] if c.both else [0, 8, -8, 90]
     elif (28 < b < 40) or (128 < b < 144) or (104 < b < 112):
         family = "current" if c.radius >= 18 else "sliver"
         if family == "current":
-            wanted = [(1.065, 1.80, 1.147), (1.048, 1.54, 1.118), (1.029, 1.36, 1.09)]
+            wanted = [(1.007, crest(1.46), 1.17), (1.005, 1.23, 1.154), (1.004, 1.17, 1.14)]
             slopes = [90, 82, 98, 0]
         else:
-            wanted = [(1.054, 1.58, 1.26), (1.027, 1.34, 1.16)]
+            wanted = [(1.015, crest(1.44), 1.19), (1.005, 1.22, 1.16)]
             slopes = [0, 90]
     elif c.kind == "pin" or c.kind == "ratchet" or c.radius < 15:
         family = "sliver"
-        wanted = [(1.073, 1.72, 1.23), (1.039, 1.51, 1.18), (1.018, 1.36, 1.16)]
+        wanted = [(1.019, crest(1.43), 1.21), (1.012, 1.24, 1.18), (1.005, 1.2, 1.16)]
         k = 1 if int(b // 4) % 2 else -1
         slopes = [7 * k, 0, -7 * k, 90]
     elif b < 16 or 48 < b < 64 or 112 < b < 128 or 160 < b < 176:
         family = "fin"
-        wanted = [(1.035, 1.68, 1.045), (1.022, 1.43, 1.033), (1.012, 1.21, 1.07)]
-        slopes = [-13, 9, 0] if j % 4 < 2 else [9, -13, 0]
+        wanted = [(1.006, crest(1.38), 1.165), (1.006, 1.23, 1.15), (1.004, 1.16, 1.12)]
+        slopes = [-7, 5, 0] if j % 4 < 2 else [5, -7, 0]
     else:
         family = "tooth"
-        wanted = [(1.07, 1.43, 1), (1.05, 1.29, 1), (1.01, 1.20, 1)]
+        wanted = [(1.008, crest(1.33), 1), (1.006, 1.21, 1), (1.004, 1.16, 1)]
         slopes = [0, 9, -9]
     # The two closing teeth run tangent to the 12-degree held dash.
     if b > 185:

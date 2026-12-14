@@ -617,7 +617,7 @@ def passage(p):
         97.74,
         PEAK,
         cx=9,
-        y=161,
+        y=149,
         speed=-28,
         scale=S,
         z=-263,

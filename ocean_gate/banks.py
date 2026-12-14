@@ -186,15 +186,15 @@ def procession(p):
         28.31,
         21.3,
         cx=82,
-        y=116,
+        y=22,
         speed=-32,
         z=-217,
         layer=19,
         fade=1.12,
         ld=True,
     ):
-        shoal(p, 0, 16, 284, 35, 142, "6a4653", 0, h=11, rise=91)
-        shoal(p, -120, 42, 158, 28, 601, "643545", 0, h=7, rise=62)
+        shoal(p, 0, 16, 284, 35, 142, "365572", 0, h=11, rise=51)
+        shoal(p, -120, 42, 158, 28, 601, "3e6076", 0, h=7, rise=38)
 
 
 def echo(p, x, y, s, z, c, *, hd=None, reverse=False):

@@ -6,7 +6,6 @@ from vectors import mirrored, tri
 
 from .art import bubbles, plane
 from .atelier import mist, path, pivot, poly, streak, taper
-from .banks import echo
 from .islands import shoal
 from .koi import ripple
 from .manta import stroke
@@ -35,6 +34,27 @@ def shard(p, x, y, w, h, angle, z, b, hd):
             streak(p, *pts[0], *pts[1], 1.51, "eb9355", 4, hd=True)
             streak(p, *pts[1], *pts[2], 2, "7cfdea", 4, hd=True)
             p.glow(*pts[2], 30, 34, "80cde5", 5, 0.38, hd=True)
+            # The crack catches a band of gold as the panel turns. Branch
+            # angles follow the fragment, never the edge of the screen.
+            flash = p.group()
+            shine = b + 0.39 + 0.44 * (y > 0)
+            p.alpha(b - 4, flash, 0)
+            p.alpha(shine, flash, 0.87, 0.34)
+            p.alpha(shine + 0.38, flash, 0, 1.23)
+            with p.place(g=flash, z=6):
+                seam = [
+                    pts[0],
+                    (-0.23 * w, -0.23 * h),
+                    (0.112 * w, 0.078 * h),
+                    (0.045 * w, 0.153 * h),
+                    (0.26 * w, 0.279 * h),
+                    pts[2],
+                ]
+                path(p, seam, 1.36, "ffb050", 0)
+                path(p, [seam[2], (w * 0.31, 0.013 * h), pts[3]], 0.84, "ffd692", 1, hd=True)
+                streak(p, *seam[2], *seam[4], 1.13, "fff1c9", 1, hd=True)
+                p.glow(*seam[2], 27, 37, "fb8324", 2, 0.51)
+                p.glow(*pts[2], 68, 71, "6cfff1", 2, 0.53, hd=True)
 
 
 def glass(p):
@@ -114,14 +134,12 @@ def glass(p):
             if i % 3 == 0:
                 p.dot(x, y, 1.73, "98d3d9", 1)
         shoal(p, 72, 1, 425, 47, 91, "2f5c82", 3, h=7, rise=113)
-        for k in (-1, 1):
-            echo(p, k * 94, k * 37 - 18, 0.71, 1, "072341", hd=True)
 
 
 def hem(p, upper):
-    edge = "ecb06c" if upper else "7dd3dc"
-    ink = "722138" if upper else "133352"
-    fill = "b84040" if upper else "2b657c"
+    edge = "c08163" if upper else "66b3c6"
+    ink = "492038" if upper else "14294a"
+    fill = "6a283f" if upper else "244365"
     pts = stroke(
         (-641, 121),
         (-386, -74),
@@ -243,8 +261,7 @@ def twinflow(p):
             with p.place(g=g, z=j * 7), mirrored(p, horizontal=j > 0, vertical=j > 0):
                 hem(p, not j)
         mist(p, 0, -108, 1534, 507, ("0a1132", 0.65), 18)
-        mist(p, 0, 89, 1512, -410, ("1a0d2c", 0.39), 18)
-        # Reflected currents are the focus. No wheels, mirrors or strings
-        # descend in front of the paired approach.
+        mist(p, 0, 89, 1512, -410, ("071a3a", 0.48), 18)
+        # The twin currents reflect a cooler blue behind the dragon.
 
-        mist(p, 0, 54, 1266, 527, ("25102e", 0.66), 25)
+        mist(p, 0, 54, 1266, 527, ("031d32", 0.59), 25)
