@@ -115,6 +115,8 @@ def carvings(p):
 
 
 def inspect(p):
+    from .schoolcheck import inspect as moving_ink
+    from .silverside import inspect as shoals
     # Compare serialized displacements inside the visible part of a pan.
     speeds = {}
     for name, (scroll, wind, periods) in p.tracks.items():
@@ -176,6 +178,8 @@ def inspect(p):
         "ink": chambers(p),
         "guardian": duel(p),
         "carvings": carvings(p),
+        "swimmers":moving_ink(p),
+        "background_fish":shoals(p),
         "islets": len(p.islets),
         "incised_lock_panels": len(p.panels),
         "median_opaque_width_ratio_long_plates": round(

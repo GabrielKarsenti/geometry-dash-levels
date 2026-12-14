@@ -125,6 +125,7 @@ def carve(s, d, c, tip):
 
     # --- z4-z8: two massive claws raised beside the head, jaws open. ---
     for k, lift in ((1, 0.03 * v1), (-1, 0.03 * v2)):
+        s.limb(k)
         right = k > 0
         A0, A1, E = P(k * 0.42, 0.22), P(k * 0.60, 0.04), P(k * 0.94, 0.30)
         Pbi, Pbo = P(k * 0.60, 0.36), P(k * 0.96, 0.34)
@@ -157,6 +158,7 @@ def carve(s, d, c, tip):
         # Lacquer glint on the swollen palm.
         f.tri(_mix(Pbi, Pto, 0.30), _mix(Pbo, Pto, 0.35), _mix(Pbi, Pto, 0.62), tip, 9)
 
+    s.limb()
     # --- z5-z7: the fluted carapace. ---
     Cc = P(0.0, -0.02)
     R0, R5 = P(0.0, 0.46), P(0.0, -0.60)

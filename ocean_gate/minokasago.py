@@ -95,6 +95,7 @@ def carve(f, seed):
         pp = (-d[1], d[0])
         T(add(b, pp, -0.04), add(b, pp, 0.04), add(b, d, lens[i]), IVORY, 4)
 
+    f.s.limb('tail')
     # ---- tail flowing back to the right
     T((0.60, 0.08), (1.26, 0.50 + sw), (1.04, 0.05 + 0.5 * sw), CREAM, 3)
     T((0.60, -0.08), (1.22, -0.46 + sw), (1.04, -0.01 + 0.5 * sw), CREAM, 3)
@@ -104,6 +105,7 @@ def carve(f, seed):
     S((0.64, 0.105), (1.26, 0.50 + sw), 0.03, IVORY, 5)
     S((0.64, -0.10), (1.22, -0.46 + sw), 0.03, IVORY, 5)
 
+    f.s.limb()
     # ---- soft dorsal and anal fins
     T((0.26, top(0.26) - 0.03), (0.56, top(0.56) - 0.02), (0.76, 0.44 + sw), RUST, 4)
     S((0.40, top(0.40) - 0.02), (0.70, 0.40 + sw), 0.025, CREAM, 5)
@@ -145,6 +147,7 @@ def carve(f, seed):
     T((-0.66, -0.20), (-0.52, -0.26), (-0.86, -0.72), RUST, 7)
     S((-0.62, -0.22), (-0.88, -0.76), 0.03, IVORY, 7)
 
+    f.s.limb('fan')
     # ---- pectoral fan: membranes (z8) + buttery rays (z9)
     root = (-0.40, -0.16)
     a0 = -1.82 - 0.12 * fan
@@ -166,6 +169,7 @@ def carve(f, seed):
         pp = (-d[1], d[0])
         T(add(root, pp, -0.035), add(root, pp, 0.035), add(root, d, pl[k]), BUTTER, 9)
 
+    f.s.limb()
     # ---- fierce angled eye
     T((-0.80, 0.10), (-0.60, 0.19), (-0.64, 0.05), EYE, 10)
     T((-0.71, 0.11), (-0.65, 0.155), (-0.655, 0.09), PUPIL, 11)

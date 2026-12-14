@@ -14,6 +14,11 @@ class Tooth:
         self.p = p
         self.a = tilt
         self.coat = ""
+        self.parts = []
+
+    def limb(self, region=None):
+        """Mark the next shapes for the joint that owns them."""
+        self.parts.append((len(self.p.ob), region))
 
     def ink(self, col):
         return menagerie.lacquer(self.coat, col) if self.coat else col
@@ -91,8 +96,8 @@ def hazard(p, idx):
     if style.hand:
         c = replace(c, serial=c.serial // 2 * 2 + int(style.hand > 0))
     if style.name in wildlife.FIELD:
-        if style.name in {"surge", "crane", "spirit", "turtle"}:
-            d = replace(d, angle={"surge": 0, "crane": 11, "spirit": -5, "turtle": 16}[style.name])
+        if style.name in {"surge", "crane", "spirit", "turtle","octopus","tentacle","ribbonfish"}:
+            d = replace(d, angle={"octopus": -13, "tentacle":0,"ribbonfish":0, "surge": 0, "crane": 11, "spirit": -5, "turtle": 16}[style.name])
         elif style.name == "lion":
             # Side profiles keep their eyes looking upstream.
             d = replace(d, angle=(-18, 7, 16, -8)[s.source % 4])
@@ -125,6 +130,8 @@ def hazard(p, idx):
         style.painter(s, d, c, tip)
         if style.name == "ray":
             wildlife.stoop(wildlife.Brush(s, d, c), p.volley[idx])
+    s.limb()
+    p.anatomy[idx]=s.parts
     p.temper[idx] = d
 
 

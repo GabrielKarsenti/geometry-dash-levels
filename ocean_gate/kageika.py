@@ -109,6 +109,7 @@ def carve(f, seed):
     widths = (0.12, 0.085, 0.055)
     cols = (PURPLE, VIOLET, LAVENDER)
     for pts, curl, off in arms:
+        f.s.limb(1 if off < 2 else -1)
         sa = math.sin(s * 1.9 + off)
         sb = math.cos(s * 1.1 + off)
         p = [
@@ -140,6 +141,7 @@ def carve(f, seed):
         uy = dx * cs + dy * cc
         S(p[3], (p[3][0] + ux * 0.13, p[3][1] + uy * 0.13), 0.035, IVORY, 5)
 
+    f.s.limb()
     # ---- head (convex fan) + cheek marking : 4 tri ------------------------
     hp = [(-0.35, 0.30), (-0.70, 0.24), (-0.80, 0.02), (-0.70, -0.26), (-0.35, -0.36)]
     for i in range(1, 4):

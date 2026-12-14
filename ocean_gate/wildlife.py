@@ -10,6 +10,7 @@ from math import cos, hypot, radians, sin
 import numpy as np
 
 FIELD = {
+    "octopus":"b642b9","tentacle":"813ea2","ribbonfish":"3eb3bd",
     "surge": "189aca",
     "turtle": "37cd94",
     "crane": "fafeef",
@@ -24,6 +25,7 @@ FIELD = {
 # A clean hit boundary is backed with the animal's own shadow colour.
 # The pelagic forms splay beyond it. No dark medallion is drawn around them.
 WASH = {
+    "octopus":"372359","tentacle":"241040","ribbonfish":"0f2953",
     "surge": "0e2c60",
     "turtle": "0f4250",
     "spirit": "2a2857",
@@ -86,6 +88,10 @@ def draw(s, d, c, name):
     from . import kageika, minokasago, onihitode, uzushio
     from .emissaries import PENS
 
+    from .ribbons import PENS as animals
+    if name in animals:
+        animals[name](Brush(s,d,c),s.source)
+        return
     if name in PENS:
         PENS[name](Brush(s, d, c), s.source)
         return
@@ -120,6 +126,7 @@ def stoop(f, cast):
     white = "fffaeb"
     bank = 1 if cast.height >= cast.origin[1] else -1
     for side in (-1, 1):
+        f.s.limb(side)
         lit = side == bank
         root = (0.13 * side, 0.55)
         socket = (0.24 * side, -0.33)
@@ -152,6 +159,7 @@ def stoop(f, cast):
             9,
             hd=True,
         )
+        f.s.limb()
         # Paired cephalic lobes and the same brow as their guardian.
         brow = (0.365 * side, 0.786)
         tusk = (0.24 * side, 1.17)

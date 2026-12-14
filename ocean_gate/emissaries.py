@@ -193,6 +193,7 @@ def crane(f, seed):
     shadow = "14627e"
     wing = "78b0c3"
     pivot = (-0.22, -0.22)
+    f.s.limb("wing")
     # Raised far wing, one ribbon tail and an elongated black leading edge.
     fan(
         f,
@@ -243,6 +244,7 @@ def crane(f, seed):
         [FOAM, wing, FOAM, shade, INK, FOAM],
         6,
     )
+    f.s.limb()
     # The S neck, vermilion crest and pointed solar beak.
     thread(
         f, [(-0.42, -0.4), (-0.69, -0.31), (-0.82, -0.08), (-0.57, 0.28), (-0.66, 0.54)], 0.196, FOAM, 7
@@ -274,6 +276,7 @@ def turtle(f, seed):
     green = "3ab58a"
     spring = "a0da86"
     for k in (-1, 1):
+        f.s.limb(k)
         upper = k > 0
         root = (-0.28, 0.37 * k)
         elbow = (-0.71, 1 * k)
@@ -295,6 +298,7 @@ def turtle(f, seed):
         f.tri((0.39, 0.33 * k), (0.74, 0.92 * k), (1.19, 0.71 * k), green, 3)
         f.tri((0.53, 0.34 * k), (1.19, 0.71 * k), (0.99, 0.29 * k), dark, 4)
         f.seam((0.73, 0.9 * k), (1.17, 0.71 * k), 0.045, STRAW, 5)
+    f.s.limb()
     center = (0.134, 0.07)
     corners = [(0.15 + 0.91 * cos(j * pi / 4), 0.03 + 0.89 * sin(j * pi / 4)) for j in range(8)]
     corners.append(corners[0])

@@ -36,9 +36,14 @@ def pair(p, k):
     tail_g = p.group("carp | rudder " + str(k))
     joint = pivot(p, -64, 51)
     beat = 26.36 + 0.39 * k
-    p.rotate(beat, tail_g, joint, -7.8, 0.46, ease=1)
-    for j in range(15):
-        p.rotate(beat + 0.5 + j, tail_g, joint, 15.6 if j % 2 == 0 else -15.6, 0.986, ease=1)
+    previous=0
+    for j in range(19):
+        # Tail beats tighten into both turns. They trail the front fins.
+        span=(.73,.85,.89,.94,.86)[(j+k)%5]
+        lift=(-1 if j%2==0 else 1)*(13.7 if j in (3,4,8,9,13,14) else 9.45)
+        p.rotate(beat,tail_g,joint,lift-previous,span-.009,ease=1)
+        beat+=span
+        previous=lift
     p.glow(2, 73, 213, 142, tint, 0, 0.27)
     p.glow(64, 42, 78, 86, tint, 1, 0.26)
     for j in range(2):

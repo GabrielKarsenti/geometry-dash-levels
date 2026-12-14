@@ -443,6 +443,8 @@ def create():
     p.section(locks.receivers)
     p.section(fittings.traffic)
     p.section(fittings.cast)
+    from .schools import animate
+    p.section(animate)
     from .guardian import challenge
     from .homecoming import homecoming
     from .refraction import waves

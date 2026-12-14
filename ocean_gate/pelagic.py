@@ -122,12 +122,15 @@ def flow(
             for b, idx, dx, dy, span in nudge:
                 if idx == k:
                     p.move(b, g, dx, dy, span, ease=1)
+            from .silverside import lanes
+            layers=lanes(p,seed+k,1 if ux>0 else -1,len(members),(r,r+hold+fade_out),True)
             with p.place(g=g):
                 for j, (s, x, y, a, size, flick) in enumerate(members):
                     shine = None
                     if every and j % every == 1 and glint:
                         shine = warm if abs(s - turn) < 0.07 * total else glint
-                    fish(p, x, y, a, size, flick, body, tail, shine)
+                    with p.place(g=layers[min(int(j/len(members)*len(layers)),len(layers)-1)]):
+                        fish(p, x, y, a, size, flick, body, tail, shine)
                 lo = cuts[k - 1] if k else 0
                 hi = cuts[k] if k < len(cuts) else total
                 if glow and lo <= turn + 1 < hi:

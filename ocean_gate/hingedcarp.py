@@ -192,7 +192,10 @@ def fan(p, root, ang, length, spread, c, z, n=7):
     path(p, edge, 0.7, c["edge"], z + 1)
 
 
-def fins(p, fr, c):
+def fins(p, fr, c, copper):
+    from .atelier import pivot
+    p.fan_axes = getattr(p,"fan_axes",{})
+    p.fan_axes[copper]=[]
     m = len(fr) - 1
     for t, length, spread, reach in ((0.25, 22, 70, 0.35), (0.6, 13, 55, 0.3)):
         x, y, tx, ty, nx, ny, w = fr[round(t * m)]
@@ -201,7 +204,22 @@ def fins(p, fr, c):
             k = 40 if length > 15 else 50
             dx = s * nx * cos(radians(k)) + tx * sin(radians(k))
             dy = s * ny * cos(radians(k)) + ty * sin(radians(k))
-            fan(p, root, degrees(atan2(dy, dx)), length, spread, c, 8 if length > 15 else 9)
+            g=p.group()
+            axis=pivot(p,*root)
+            p.fan_axes[copper].append(g)
+            beat=26.28+.38*int(not copper)+t*.65+.13*int(s<0)
+            # Front fins cup a little before the pelvic pair. Each broad
+            # outward pull gives way to a shorter feathering return.
+            previous=0
+            for j in range(9):
+                amplitude=(13 if length>15 else 9)*(1.22 if j in (2,5) else 1)
+                for dt,k in ((.68,1),(1.15,-.84)):
+                    v=s*amplitude*k
+                    p.rotate(beat,g,axis,v-previous,dt-.01,ease=1)
+                    previous=v
+                    beat+=dt
+            with p.place(g=g):
+                fan(p, root, degrees(atan2(dy, dx)), length, spread, c, 8 if length > 15 else 9)
 
 
 def body(p, fr, c):
@@ -292,7 +310,7 @@ def face(p, c):
 def fish(p, copper):
     c = PALETTE[bool(copper)]
     fr = frames()
-    fins(p, fr, c)
+    fins(p, fr, c, copper)
     body(p, fr, c)
     patches(p, fr, bool(copper), c)
     scales(p, fr, c)

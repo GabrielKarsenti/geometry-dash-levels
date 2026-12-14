@@ -234,7 +234,12 @@ CAST = {
 }
 
 
+from .ribbons import REEF,RIBBON
+
 CAST.update(dict.fromkeys(WAVES, "surge"))
+CAST.update(dict.fromkeys(REEF,"tentacle"))
+CAST.update(dict.fromkeys(RIBBON,"ribbonfish"))
+CAST.update({1501:"octopus",1503:"dart",1505:"jelly",1509:"lion"})
 
 
 @lru_cache(maxsize=1)

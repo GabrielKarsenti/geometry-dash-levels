@@ -63,6 +63,7 @@ def carve(s, d, c, tip):
     f.tri(BV, G, BVl, DEEP, 3)
     f.tri(G, PC, BVl, DEEP, 3)
 
+    s.limb('tail')
     # z4: fan tail in four raked lobes, slit between them, notched centre.
     f.tri(PCv, q(-0.70, -0.42), q(-0.38, -0.63), CORAL, 4)
     f.tri(PCv, q(-0.31, -0.66), q(-0.05, -0.86), RED, 4)
@@ -74,6 +75,7 @@ def carve(s, d, c, tip):
         f.seam(q(0.46, -0.12), q(0.06, -0.32), lw * 0.7, HEAD, 4, hd=True)
         f.seam(q(-0.12, -0.48), q(-0.56, -0.54), lw * 0.35, OCHRE, 5, hd=True)
 
+    s.limb()
     # z5: dorsal spines raked back past the flank, plum membrane between.
     s1 = q(0.88, -0.02 - sw)
     s2 = q(0.84, -0.22 - sw)
@@ -106,11 +108,13 @@ def carve(s, d, c, tip):
     f.tri(q(-0.06, 0.89), q(-0.55, 0.51), q(-0.05, 0.705), INK, 7)
     f.tri(q(-0.17, 0.738), q(-0.26, 0.70), q(-0.16, 0.62), IVORY, 8)
     f.tri(q(-0.32, 0.632), q(-0.4, 0.581), q(-0.285, 0.54), IVORY, 8)
+    s.limb('tail')
     # Membrane on the tail splits to either side instead of ending on a point.
     f.tri(q(-0.048, -0.31), q(-0.7, -0.64), q(-0.36, -0.823), CORAL, 7)
     f.tri(q(0.04, -0.306), q(0.7, -0.66), q(0.38, -0.825), RED, 7)
     f.tri(q(-0.066, -0.39), q(-0.43, -0.811), q(-0.08, -0.596), LAC, 7)
     f.tri(q(0.065, -0.39), q(0.42, -0.804), q(0.1, -0.568), CORAL, 7)
+    s.limb()
     # Crown of three saw-tooth dorsal spines.
     for j in range(3):
         base = 0.48 - j * 0.25

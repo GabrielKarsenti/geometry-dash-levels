@@ -101,6 +101,7 @@ def carve(s, d, c, tip):
 
     # --- z3-z5: the pointed wings, shadow wing behind. ---
     for k in (-1, 1):
+        s.limb(k*f.sun)
         lit = k > 0
         z = 4 if lit else 3
         f.tri(S[k], W[k], K[k], INDIGO if lit else NAVY, z)
@@ -109,6 +110,7 @@ def carve(s, d, c, tip):
         # A lit leading plane under the burning edge.
         f.tri(S[k], W[k], _mix(S[k], K[k], 0.22), SLATE if lit else INDIGO, z + 1)
 
+    s.limb()
     # --- z5-z6: head plate and blue-black body core. ---
     f.tri(H, S[1], N, INDIGO, 6)
     f.tri(H, N, S[-1], NAVY, 6)
@@ -121,6 +123,7 @@ def carve(s, d, c, tip):
     f.seam(_mix(S[-1], K[-1], 0.40), _mix(W[-1], K[-1], 0.34), lip * 0.3, INDIGO, 6)
     f.seam(_mix(S[1], W[1], 0.55), _mix(W[1], K[1], 0.12), lip * 0.18, GILT, 7, hd=True)
 
+    s.limb('whip')
     # --- z4-z6: the tail trailing down and curling off-axis. ---
     cv = 1 if v3 >= 0.5 else -1
     T1 = P(0.06 * cv, -0.64)
@@ -138,6 +141,7 @@ def carve(s, d, c, tip):
     f.tri(T3, T4, Tb, IVORY, 6)
     f.tri(Tb, _mix(Tb, T4, 0.38), _mix(Tb, T3, 0.3), tip, 7)
 
+    s.limb()
     # --- z7: streaky brass underbelly with gill slits. ---
     f.seam(A(0.0, 0.22), P(0.0, -0.36), lip * 0.62, BRASS, 7)
     f.seam(A(0.035, 0.14), P(0.03, -0.28), lip * 0.24, GILT, 8)
@@ -148,6 +152,7 @@ def carve(s, d, c, tip):
 
     # --- z7-z9: hot live wing edges and indigo contours. ---
     for k in (1, -1):
+        s.limb(k*f.sun)
         lit = k > 0
         f.seam(_mix(S[k], W[k], 0.02), _mix(S[k], W[k], 0.97), lip * 1.7, INK, 7)
         f.seam(_mix(S[k], W[k], 0.05), _mix(S[k], W[k], 0.93), lip * (0.95 if lit else 0.7), APRICOT, 8)
@@ -162,6 +167,7 @@ def carve(s, d, c, tip):
         f.seam(K[k], B[k], lip * 0.8, INK, 7)
     f.seam(_mix(W[1], K[1], 0.06), _mix(W[1], K[1], 0.5), lip * 0.34, APRICOT, 8)
 
+    s.limb()
     # --- z8: ivory teeth raked back along the trailing edges. ---
     def tooth(p, q, fr, k, ht, col):
         ex, ey = q[0] - p[0], q[1] - p[1]
@@ -172,16 +178,20 @@ def carve(s, d, c, tip):
         f.tri(b1, b2, (m[0] + nx * ht, m[1] + ny * ht), col, 8)
 
     nt = 2 + (j // 2) % 2
+    s.limb(f.sun)
     for i in range(nt):
         tooth(K[1], W[1], 0.28 + 0.22 * i, 1, 0.075 * a, IVORY)
+    s.limb(-f.sun)
     for i in range(2):
         tooth(K[-1], W[-1], 0.34 + 0.24 * i, -1, 0.065 * a, IVORY)
 
     # --- z9-z10: stinging wing tips. ---
     for k in (1, -1):
+        s.limb(k*f.sun)
         f.tri(W[k], _mix(W[k], S[k], 0.17), _mix(W[k], K[k], 0.22), IVORY, 9)
         f.tri(W[k], _mix(W[k], S[k], 0.07), _mix(W[k], K[k], 0.09), tip, 10)
 
+    s.limb()
     # --- z8-z11: forward ivory cephalic hooks, curling inward. ---
     for k in (1, -1):
         g = 1.0 if k > 0 else 0.9

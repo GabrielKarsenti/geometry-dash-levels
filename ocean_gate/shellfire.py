@@ -230,6 +230,7 @@ def comb(s, d, c, tip):
     hip = (0.0, -0.86 * u)
     r = c.radius
     for j in (2, -2, 1, -1, 0):
+        s.limb(1 if j>0 else -1 if j<0 else None)
         n = abs(j)
         sign = 1 if j > 0 else -1 if j < 0 else 0
         x = j * 0.388 * a
@@ -278,5 +279,6 @@ def comb(s, d, c, tip):
             10,
             hd=n > 1,
         )
+    s.limb()
     f.tri((-0.39 * a, -0.63 * u), (0.26 * a, -0.637 * u), hip, "f85d2e", 10)
     f.seam((-0.32 * a, -0.683 * u), (0.2 * a, -0.686 * u), min(1.17, 0.061 * r), edge, 11)

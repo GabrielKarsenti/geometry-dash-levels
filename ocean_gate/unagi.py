@@ -95,6 +95,7 @@ def carve(s, d, c, tip):
     T(L2, R2, R1, ABYSS, 2)
     T(L2, Gb, R2, DTEAL, 2)
 
+    s.limb('coil')
     # --- z3-z4: the rear coil across the right flank (6 calls). ---
     Ca, Cb, Cc = (-0.02, 0.08), (0.93, 0.14), (0.95, -0.40)
     Cd, Ce = (0.10, -0.48), (0.78, -0.88)
@@ -105,6 +106,7 @@ def carve(s, d, c, tip):
     S((0.48, 0.11), (0.42, -0.44), lip * 1.2, INK, 4)
     S((0.78, 0.13), (0.72, -0.40), lip * 1.2, INK, 4)
 
+    s.limb()
     # --- z4-z6: the big gold mane along the back (7 calls). ---
     nape, mend = (-0.48, 0.55), (-0.72, -0.40)
     T(nape, mend, (-0.94, 0.15), BRASS, 4)
@@ -151,6 +153,7 @@ def carve(s, d, c, tip):
     T(_add(Q2, 0.04, -0.02), _add(Q2, 0.12, 0.02), _add(Q2, 0.08, -0.10), GOLD, 5)
     T(_add(Q2, -0.06, -0.10), _add(Q2, 0.02, -0.08), _add(Q2, -0.03, -0.17), BRASS, 5)
 
+    s.limb('jaw')
     # --- z7-z8: the head curving up into the apex (7 calls). ---
     hinge = (0.12, 0.38)
     crown = (-0.28, 0.84)

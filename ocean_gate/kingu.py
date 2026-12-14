@@ -164,6 +164,7 @@ def carve(s, d, c, tip):
             2,
         )
 
+    s.limb('tail')
     # Serrated fan tail: long and short tips alternate, notch at the fork.
     P6, tg6, _ = frame(1.0)
     A = P(0.92)
@@ -182,6 +183,7 @@ def carve(s, d, c, tip):
         for i in (1, 3, 5):
             f.seam(mix(P6, E[i], 0.30), mix(P6, E[i], 0.95), lw * 0.4, GARNET, 3, hd=True)
 
+    s.limb()
     # ---- z3: vermilion body ribbon and gilded head ----
     for j in range(N):
         f.tri(Ls[j], Rs[j], Rs[j + 1], VERM, 3)

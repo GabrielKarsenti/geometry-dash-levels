@@ -77,6 +77,7 @@ def reef(s, d, c, tip):
     swing = 1 if c.serial % 3 else -1
     r = c.radius
     for j in (2, -2, -1, 1, 0):
+        s.limb(1 if j>0 else -1 if j<0 else None)
         sign = 1 if j > 0 else -1 if j < 0 else swing
         q = abs(j)
         x = j * 0.416 * d.width
@@ -91,6 +92,7 @@ def reef(s, d, c, tip):
         f.tri(heel, side, head, edge if q == 2 else "e73c26", z)
         f.tri(ridge, head, side, edge, z + 1)
         f.seam(head, ridge, min(1.38, r * 0.085), tip if j == 0 else lit, z + 1, hd=q == 1)
+    s.limb()
     # Feet settle into a bed of smaller curling leaves.
     for k in (-1, 1):
         leaf = (k * 0.835 * d.width, -0.17 * d.foot)
