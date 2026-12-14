@@ -95,6 +95,10 @@ def rear_view(p):
                 homewing._horn(p, side)
             homewing._body(p, 0.03)
             homewing._saddle(p)
+            from .oath import marks
+
+            with p.place(z=27):
+                marks(p, "sun")
             # A hot thread at the rider's back hands off to the horizon.
             p.glow(0, -3.9, 41, 21, "ff9035", 21, 0.49)
             for sign in (-1, 1):

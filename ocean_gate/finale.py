@@ -286,6 +286,9 @@ def crossing(p):
         tail(p)
         wings(p)
         body(p)
+        from .oath import profile
+
+        profile(p)
         from .ember import light as carried_sun
 
         fingers = catch(p)

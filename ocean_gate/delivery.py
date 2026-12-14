@@ -28,7 +28,7 @@ SHOTS = [
     (55.49, "Riptide"),
     (65.19, "Undertide"),
     (90.32, "Manta"),
-    (96.56, "Fracture"),
+    (97.28, "Guardian"),
     (116.57, "Palace"),
     (133.88, "Whales"),
     (145.37, "Daybreak"),
@@ -133,8 +133,8 @@ def publish(p, label):
                 55.49,
                 65.19,
                 90.32,
-                96.56,
-                103.77,
+                97.28,
+                105.636,
                 116.57,
                 133.88,
                 145.37,
@@ -161,6 +161,31 @@ def publish(p, label):
         aspect=1.55,
         name=gallery / "Last flight.png",
     )
+    montage(
+        p,
+        [
+            90.32,
+            96.38,
+            97.28,
+            99.76,
+            99.97,
+            100.63,
+            103.24,
+            105.646,
+            106.60,
+            110.70,
+            111.37,
+            112.83,
+            164.55,
+            187.18,
+            191.48,
+        ],
+        w=618,
+        n=3,
+        aa=2,
+        aspect=1.55,
+        name=gallery / "The three seals.png",
+    )
     # Read-across triptychs. Every column has the same scale and framing.
     # The second row shows both lanes at split, the third is the rapid combo.
     montage(
@@ -183,7 +208,7 @@ def publish(p, label):
             73.11,
             89.35,
             90.52,
-            95.74,
+            99.95,
             146.1,
             152.23,
             154.2,
@@ -197,7 +222,6 @@ def publish(p, label):
         aspect=1.55,
         name=gallery / "Screen motion.png",
     )
-    (OUT / "Ocean gate.gmd").write_bytes(path.read_bytes())
     assert (OUT / "Ocean gate.gmd").read_bytes() == path.read_bytes()
     print("Published", info["level_sha256"])
 

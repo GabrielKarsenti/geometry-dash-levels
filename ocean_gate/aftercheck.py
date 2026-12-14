@@ -47,7 +47,13 @@ def verify_cut(p, rows):
             gs = set(tags(q))
             assert track in gs and len(gs.intersection({first, flash})) == 1
             assert q[20] in (44, 45, 46, 47) and q[24] >= 3
-            assert min(gs) >= first
+            # Only the three read-only gill marks receive light from the
+            # earlier fight. Their motion belongs entirely to the coda.
+            prior = {g for g in gs if g < first}
+            if prior:
+                assert len(prior) == 1 and prior <= set(p.redeemed.values()) and q[20] == 46
+                assert p.labels["voyage | back of the rider"] in gs
+                assert first in gs and q[24] >= 5
         if q[1] in VISUAL:
             assert q[51] >= first or (q[51] == latch and q[1] == 1007 and q[2] > X(188.28))
     (travel,) = [q for q in tail if q[1] == 901 and q[51] == track]

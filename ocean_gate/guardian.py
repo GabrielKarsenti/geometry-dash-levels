@@ -20,22 +20,65 @@ from .homecoming import keys
 ON = 93.7
 OFF = 114.12
 PITCH = 1.19
-FOCUS = (
-    (ON, 295, 134, 0),
-    (95.67, 211, 194, 1),
-    (96.34, 194, 197, 3),
-    (97.91, 137, 151, 1),
-    (99.66, 183, 194, 1),
-    (100.89, 158, 139, 1),
-    (102.60, 171, 180, 1),
-    (103.46, 198, 167, 1),
-    (104.76, 139, 132, 1),
-    (105.46, 152, 161, 1),
-    (107.37, 215, 207, 1),
-    (108.75, 233, 218, 1),
-    (110.53, 211, 213, 1),
-    (111.84, 179, 222, 3),
-    (OFF, 361, 307, 2),
+
+
+# The two eyes and the crest are kept clear at all three releases.
+# Sample a continuous bend between measured safe pockets. Short linear
+# moves preserve velocity at the joins, including through the high breach.
+def passage(points):
+    import numpy as np
+    from scipy.interpolate import CubicSpline
+
+    times, x, y = zip(*points, strict=True)
+    spine = CubicSpline(times, np.column_stack([x, y]), bc_type="natural")
+    t = [ON, *np.arange(94.0, OFF, 0.1875), OFF]
+    return tuple(
+        (float(b), round(float(u), 3), round(float(v), 3), 0)
+        for b, (u, v) in zip(t, spine(t), strict=True)
+    )
+
+
+FOCUS = passage(
+    (
+        (93.7, 295.0, 134.0),
+        (94.875, 266.4, 137.2),
+        (95.375, 239.3, 135.6),
+        (95.875, 189.8, 140.6),
+        (96.375, 150.7, 157.7),
+        (96.875, 141.0, 159.7),
+        (97.375, 120.0, 166.0),
+        (97.875, 124.7, 165.2),
+        (98.375, 145.8, 146.7),
+        (98.875, 145.2, 173.4),
+        (99.375, 154.5, 236.08),
+        (99.875, 155.0, 246.04),
+        (100.375, 142.2, 245.53),
+        (100.875, 119.9, 246.94),
+        (101.375, 130.0, 222.5),
+        (101.875, 170.1, 182.1),
+        (102.375, 211.5, 118.8),
+        (102.875, 215.5, 108.6),
+        (103.375, 199.0, 107.5),
+        (103.875, 176.3, 109.2),
+        (104.375, 159.9, 100.1),
+        (104.875, 154.3, 137.6),
+        (105.375, 170.3, 195.9),
+        (105.875, 195.6, 223.7),
+        (106.375, 231.9, 194.8),
+        (106.875, 241.8, 201.3),
+        (107.375, 240.1, 204.7),
+        (107.875, 239.6, 216.7),
+        (108.375, 240.2, 213.1),
+        (108.875, 239.9, 212.7),
+        (109.375, 237.1, 218.2),
+        (109.875, 228.9, 205.5),
+        (110.375, 216.4, 216.9),
+        (110.875, 203.7, 219.1),
+        (111.375, 201.5, 222.1),
+        (111.875, 217.7, 236.0),
+        (112.375, 256.0, 245.3),
+        (114.12, 361.0, 307.0),
+    )
 )
 DIVE = (
     (ON, 0.47),
@@ -147,19 +190,40 @@ def workspace(p, n, group, points):
             p.scale(a, group, n, w / v, b - a - 0.002, ease=1)
 
 
-def lift(p):
-    """Sample the two fins in a common changing pose. The front head
-    and the broken mask never blink when one pose replaces another."""
-    from .undertail import wings
+HINGE = 16.0
 
-    phases = 12
+
+def trim(p, start, angle):
+    """Subtract the native hinge angle from just this drawing.
+
+    The common pivot means the two arm rotations commute with the
+    overall roll, scale and X/Y translation in the editor.
+    """
+    from vectors import rot
+
+    for q in p.ob[start:]:
+        assert 36 not in q
+        dx, dy = rot(q[2] - p.ox, q[3] - p.oy, -angle)
+        q[2] = round(p.ox + dx, 3)
+        q[3] = round(p.oy + dy, 3)
+        q[6] = round(q.get(6, 0) + angle, 5)
+
+
+def lift(p, axis):
+    """The engine interpolates the leading edge continuously between
+    seven distinct curved undersides. Never rotate 25 complete hidden
+    paintings through a second, simultaneous camera bank and scale.
+    """
+    from .undertail import LEFT, RIGHT, _frame, _tail, _wing
+
+    phases = 3
     clock = []
-    for i in range(round((OFF - ON) * 24) + 1):
-        t = ON + i / 24
+    for i in range(round((OFF - ON) * 72) + 1):
+        t = ON + i / 72
         f = round(phases * curve(t, FLAPS)[0])
         if not clock or clock[-1][1] != f:
             clock.append((t, f))
-    frames = {d: p.group("guardian | wings " + str(d)) for d in sorted({k for _, k in clock})}
+    frames = {d: p.group("guardian | wings " + str(d)) for d in range(-phases, phases + 1)}
     for g in frames.values():
         p.alpha(84.06, g, 0)
     previous = None
@@ -169,9 +233,26 @@ def lift(p):
         p.alpha(t, frames[pose], 1)
         previous = pose
     p.boss_frames = (frames, clock)
-    for pose, group in frames.items():
-        with p.place(g=group):
-            wings(p, pose / phases)
+    p.flap_axes = {}
+    for side in (LEFT, RIGHT):
+        sign = side["k"]
+        wing = p.group("guardian | fin " + str(sign))
+        p.flap_axes[sign] = wing
+        p.rotate(ON - 0.36, wing, axis, -sign * HINGE * FLAPS[0][1], 0.12)
+        for (t, f), (b, y) in itertools.pairwise(FLAPS):
+            p.rotate(t, wing, axis, -sign * HINGE * (y - f), b - t - 0.002, ease=1)
+        for pose, g in frames.items():
+            f = pose / phases
+            start = len(p.ob)
+            with p.place(g=[g, wing]):
+                _wing(p, _frame(f), f, side)
+            trim(p, start, sign * HINGE * f)
+    # The whip is separate, following the upstroke with a short delay.
+    tail = p.group("guardian | whip")
+    for (t, f), (b, y) in itertools.pairwise(FLAPS):
+        p.rotate(t + 0.12, tail, axis, (y - f) * 3.4, b - t - 0.002, ease=1)
+    with p.place(g=tail):
+        _tail(p, 0)
 
 
 def glint(p, blow, t):
@@ -271,7 +352,7 @@ def silhouette(p):
             p.shape(1888, 0, 0, 379, 166, ("071128", 0.94), -3)
             p.shape(1888, 0, 0, 261, 127, ("080d22", 0.84), -2)
             p.glow(0, 0, 327, 181, "47659c", -1, 0.18, hd=True)
-            lift(p)
+            lift(p, a)
             with p.place(z=30):
                 face(p)
             with p.place(z=66):
@@ -300,6 +381,61 @@ def hazard_pos(p, j, t):
     return x, y
 
 
+def answer(p, blow):
+    """The tide turns on contact. One white filament from the active body.
+
+    Its shape is timed to the original beat, but it cannot illuminate until
+    the original contact fires. The third opening is on the other lane.
+    """
+    import math
+
+    m, _, events = simulation()
+    beat = events[blow.switch]
+    lane = int(blow.target == "heart")
+    y = float(m.at(beat, lane))
+    assert math.isfinite(y)
+    start = 16, y
+    aim = beat + 0.19
+    x, v = focus(aim)
+    s = curve(aim, DIVE)[0] * PITCH
+    a = math.radians(-curve(aim, ROLL)[0])
+    x += s * (blow.origin[0] * math.cos(a) - blow.origin[1] * math.sin(a))
+    v += s * (blow.origin[0] * math.sin(a) + blow.origin[1] * math.cos(a))
+    end = (x, v)
+    line = bezier(start, (x * 0.42, y - 38), (x * 0.62, v + 41), end, 16)
+    light = p.group("guardian | returning current " + blow.target)
+    p.alpha(86.98, light, 0)
+    response(p, blow.switch, 1007, light, {35: 1, 10: 0.037})
+    p.alpha(beat + 0.245, light, 0, 0.435)
+    with p.place(z=-116, g=light):
+        taper(
+            p,
+            line,
+            [2, 8, 10, 11, 10.5, 10, 9, 8, 10, 12, 11, 8, 9, 11, 12, 12, 3],
+            ("0d7899", 0.69),
+            0,
+        )
+        taper(p, line, [2.4, 7.35], ("05a69d", 0.7, True), 1)
+        taper(p, line, [1.2, 3.7], "b2fff4", 2)
+        for n in (1, -1):
+            path = [(a, b + n * math.sin(i * 0.77) * 8) for i, (a, b) in enumerate(line)]
+            taper(p, path, [0.7, 1.4], ("80ffe7", 0.8), 3, hd=True)
+        fix = p.group()
+        response(p, blow.switch, 901, fix, {28: x - start[0], 29: v - y, 10: 0.096})
+        with p.place(*start, g=fix):
+            p.glow(0, 0, 85, 80, JADE, 4, 0.57)
+            p.glow(0, 0, 41, 39, PEARL, 4, 0.75)
+            gem(p, 0, 0, 15.5, 3.61, PEARL, 5)
+            gem(p, 0, 0, 4.7, 10.1, PEARL, 5)
+        for i in (4, 9, 12, 15):
+            x0, y0 = line[i]
+            p.glow(x0, y0, 34, 33, "6adccb", 4, 0.26, hd=True)
+    p.returns[blow.switch] = (lane, light, fix, start, end)
+    mark = p.redeemed[blow.target]
+    p.alpha(84.73, mark, 0)
+    response(p, blow.switch, 1007, mark, {35: 1, 10: 0.17})
+
+
 def inkjet(p, k, j):
     """A departing stroke animates along the path from the real wing
     to the existing hazard. The animal, trail and impact share coordinates."""
@@ -322,8 +458,8 @@ def inkjet(p, k, j):
         way1 = (x + 62, y + 55 * bend)
         way2 = (end[0] + 41, end[1] + 51 * bend)
     knots = bezier(origin, way1, way2, end, 12)
-    col = "54ede1" if k % 4 != 1 else "ffae64"
-    dim = "279abb" if k % 4 != 1 else "fe773a"
+    col = "ffbc6a" if k % 4 != 1 else "ffec99"
+    dim = "eb531f" if k % 4 != 1 else "f28729"
     # The faint prediction brightens front to back. The wake breaks before
     # hitting the near lane, with the longest light on the reef at the end.
     cue = p.group(f"guardian | charge {j}")
@@ -345,15 +481,17 @@ def inkjet(p, k, j):
         at = leave + i * dt
         g = p.group()
         p.alpha(87.1, g, 0)
-        p.alpha(at - 0.025, g, 0.72, dt)
-        p.alpha(at + dt + 0.03, g, 0, 0.26)
+        p.alpha(at - 0.025, g, 0.91, dt)
+        p.alpha(at + dt + 0.03, g, 0, 0.345)
         with p.place(g=g, z=3):
-            taper(p, knot, [4.83, 3.3] if i < 2 else [3.3, 1.88], (dim, 0.63, True), 0)
-            taper(p, knot, [1.63, 1.17], (col, 0.95, True), 1)
+            taper(p, knot, [9.4, 7.1] if i < 2 else [7.1, 4.6], ("9c3b22", 0.61), 0)
+            taper(p, knot, [6.41, 4.4] if i < 2 else [4.4, 2.66], (dim, 0.69, True), 0)
+            taper(p, knot, [3.34, 1.44], (col, 0.88), 1)
+            taper(p, knot, [1.64, 1.03], (PEARL, 0.83, True), 2, hd=True)
             taper(
                 p,
                 [(a + 3, b + 8 * (1 - i * 0.17) * bend) for a, b in knot],
-                [0.82, 0.25],
+                [1.37, 0.47],
                 (col, 0.6),
                 2,
                 hd=True,
@@ -366,8 +504,10 @@ def inkjet(p, k, j):
     for i, (a, b) in enumerate(itertools.pairwise(knots[::2])):
         p.move(leave + duration * i / 6, bolt, b[0] - a[0], b[1] - a[1], duration / 6 - 0.001)
     with p.place(*origin, z=7, g=bolt):
-        p.glow(0, 0, 66, 66, col, 0, 0.67)
-        p.glow(0, 0, 23, 23, PEARL, 1, 0.65, hd=True)
+        p.glow(0, 0, 72, 72, dim, 0, 0.67)
+        p.glow(0, 0, 28, 28, PEARL, 1, 0.61, hd=True)
+        gem(p, 0, 0, 15.1, 4.4, PEARL, 3)
+        gem(p, 0, 0, 3.1, 10.8, col, 4, hd=True)
     # Illuminate the existing silhouette, tracking all the way through the
     # hit and onto its way out of frame.
     g = p.group("guardian | undertow " + str(j))
@@ -387,7 +527,7 @@ def inkjet(p, k, j):
                 (-r * 2.59, side * r * 0.58),
                 7,
             )
-            taper(p, pts, [2.75, 0.1], (col, 0.92, True), 3)
+            taper(p, pts, [5.18, 0.2], (col, 0.91, True), 3)
             gem(p, -r * 1.32, side * 1.7 * r, 8.1, 1.47, col, 4, -17 * side, hd=True)
     p.attacks[j] = (leave, strike, origin, end, bolt, g, segments)
 
@@ -428,6 +568,7 @@ def currents(p):
 
 def challenge(p):
     p.attacks = {}
+    p.returns = {}
     p.boss_reactions = {}
     group = p.group("guardian | trial")
     lock = p.group("guardian | passage")
@@ -439,6 +580,8 @@ def challenge(p):
     p.trial_start = len(p.ob)
     with p.place(X(ON), 0, g=[group, lock], layer=48):
         currents(p)
+        for blow in BLOWS:
+            answer(p, blow)
         with p.place(z=-257):
             silhouette(p)
     p.trial_last = len(p.ob)

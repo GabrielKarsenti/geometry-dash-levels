@@ -45,6 +45,20 @@ def fox(s, d, c, tip):
         if r >= 15:
             f.tri(mark(i * 0.75, -0.22), jaw, mark(i * 0.31, -0.22), "ba2426", 8, hd=True)
             f.seam(ear, mark(0.2 * i, 0.335), min(1.07, 0.055 * r), tip if i < 0 else ivory, 8, hd=True)
+        # Three lacquer cheek stripes and a curled whisker beside the eye.
+        for n in range(3):
+            f.seam(
+                mark(i * (0.26 + 0.041 * n), -0.303 - 0.07 * n),
+                mark(i * (0.54 + 0.096 * n), -0.26 - 0.053 * n),
+                r * 0.046,
+                ivory if n != 1 else lip,
+                9,
+                True,
+            )
+        f.seam(mark(i * 0.725, -0.027), mark(i * 0.912, 0.167), r * 0.062, ivory, 9)
+        f.seam(mark(i * 0.61, 0.493), mark(i * 0.78, 0.64), r * 0.084, ivory, 10)
+        f.seam(mark(i * 0.104, 0.296), mark(i * 0.277, 0.345), r * 0.066, tip, 8, True)
+        f.seam(mark(i * 0.34, -0.086), mark(i * 0.388, -0.181), r * 0.064, black, 10)
     # One hammered ridge follows the muzzle to the sharp end of the mask.
     f.tri(mark(0, 0.36), mark(-0.115, -0.19), nose, lip, 9)
     f.tri(mark(-0.135, -0.355), mark(0.135, -0.355), mark(0, -0.507), black, 9)
@@ -77,6 +91,22 @@ def reef(s, d, c, tip):
         f.tri(heel, side, head, edge if q == 2 else "e73c26", z)
         f.tri(ridge, head, side, edge, z + 1)
         f.seam(head, ridge, min(1.38, r * 0.085), tip if j == 0 else lit, z + 1, hd=q == 1)
+    # Feet settle into a bed of smaller curling leaves.
+    for k in (-1, 1):
+        leaf = (k * 0.835 * d.width, -0.17 * d.foot)
+        end = (k * 0.374 * d.width, -0.85 * d.foot)
+        f.tri(leaf, end, (0, -0.426 * d.foot), shade, 5)
+        f.tri(end, (0, -0.944 * d.foot), root, "a31e2e", 6)
+        f.seam(leaf, end, r * 0.092, edge, 8)
+        f.seam((k * 0.635 * d.width, -0.522 * d.foot), end, r * 0.055, lit, 9, True)
+        f.seam((k * 0.1 * d.width, -0.59 * d.foot), end, r * 0.058, edge, 9)
+        f.seam(
+            (k * 0.63 * d.width, -0.09 * d.foot),
+            (k * 0.756 * d.width, 0.32 * d.top),
+            r * 0.063,
+            lit,
+            10,
+        )
     if r > 16:
         for i in (-1, 1):
             f.seam((i * 0.36 * d.width, -0.12 * d.foot), root, 1.15, shade, 10, hd=True)

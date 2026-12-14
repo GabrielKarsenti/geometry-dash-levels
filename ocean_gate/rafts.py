@@ -273,6 +273,17 @@ def single(p, w, d, s, b, kind, field, lit, gold, heel, seed, simple):
     if not (55 <= w <= 160 and 14 <= d <= 29):
         choice = 0
     if (
+        47 <= w <= 159.5
+        and 14 <= d <= 28.9
+        and not simple
+        and (seed % 5 in (1, 3) or 4.5 < b < 9.8 or 12 < b < 27 or 94 < b < 108 or 163 < b < 172)
+    ):
+        from .nishiki import panel
+
+        panel(p, w, d, s, b, seed)
+        p.barges = getattr(p, "barges", [])
+        p.barges.append((round(b, 3), w, d, s))
+    elif (
         w > 79
         and d >= 21.6
         and (kind == "manta" or (kind in ("opening", "harbor", "bay", "ship") and seed % 3 == 0))

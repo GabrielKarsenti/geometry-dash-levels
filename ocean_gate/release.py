@@ -191,6 +191,10 @@ def returning(p):
 
             freed(p, 158.55)
             carried_sun(p, "return")
+            from .oath import marks
+
+            with p.place(z=27):
+                marks(p, "lantern")
             shoal(p, -86, -68, 233, 25, 640, "365474", 4, h=10, rise=44)
             echo(p, -199, -75, 0.51, 7, "0d2036", hd=True)
             echo(p, -255, -49, 0.31, 7, "0d2036", hd=True)

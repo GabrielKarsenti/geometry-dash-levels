@@ -11,7 +11,7 @@ from layout import X
 from layout_groups import tags
 
 from .atelier import simulation
-from .guardian import BLOWS, OFF, ON, VOLLEYS
+from .guardian import BLOWS, FLAPS, HINGE, OFF, ON, VOLLEYS, curve
 
 
 def catch(p, rows, index):
@@ -59,9 +59,21 @@ def inspect(p):
     # above the entire boss illustration in both detail modes.
     assert all(q[24] >= 1 for (a, b) in p.skin_bindings.values() for q in p.ob[a:b] if q.get(24))
     active = {p.ob[j][51] for j in p.boss_reactions}
+    echoes = {}
+    for name, outside in (("lantern", 22), ("grip", 24), ("sun", 46)):
+        for key, g in p.redeemed.items():
+            a, b = p.sigils[name][key]
+            assert b > a and any(not q.get(103) for q in p.ob[a:b])
+            for k in range(a, b):
+                assert p.ob[k][20] == outside and not p.ob[k].get(36)
+                assert active.intersection(tags(p.ob[k])) == {g}
+                echoes[k] = g
+    assert len(p.sigils) == 3 and len(p.redeemed) == 3
     for k, q in enumerate(p.ob):
         if not q.get(36) and not active.isdisjoint(tags(q)):
-            assert p.trial_start <= k < p.trial_last
+            assert k in echoes or p.trial_start <= k < p.trial_last
+        if q.get(51) in p.redeemed.values():
+            assert q[1] == 1007 and (k in p.boss_reactions or q[35] == 0)
     trials = []
     for hit in BLOWS:
         source = hit.switch
@@ -74,6 +86,18 @@ def inspect(p):
         omitted = copy(p)
         omitted.tween = [r for r in p.tween if id(r[2]) not in skip]
         assert len(p.tween) - len(omitted.tween) == len(skip)
+        lane, light, shot, anchor, destination = p.returns[source]
+        assert lane == (hit.target == "heart")
+        assert abs(simulation()[0].at(start, lane) - anchor[1]) < 0.05
+        _, visible, _, _ = world(p, start + 0.225)
+        _, dormant, _, _ = world(omitted, start + 0.225)
+        assert visible[light][2] > 0.97 and dormant[light][2] == 0
+        for at in (164.55, 187.62, 191.45):
+            lit = world(p, at)[1]
+            skipped = world(omitted, at)[1]
+            assert all(lit[mark][2] == 1 for mark in p.redeemed.values())
+            assert [key for key, mark in p.redeemed.items() if skipped[mark][2] < 0.5] == [hit.target]
+        assert dist((anchor[0] + visible[shot][0], anchor[1] + visible[shot][1]), destination) < 0.01
         _, old, _, _ = world(p, start - 0.02)
         _, new, turn, _ = world(p, start + 1.05)
         _, failed, turn2, _ = world(omitted, start + 1.05)
@@ -91,7 +115,9 @@ def inspect(p):
                 "beat": round(start, 3),
                 "activation": "orb" if p.ob[m].get(62) else "gate",
                 "on_contact": "detached",
+                "return_from_icon": lane + 1,
                 "on_omission": "intact",
+                "recall_beats": [164.55, 187.62, 191.45],
             }
         )
     checks = []
@@ -115,7 +141,11 @@ def inspect(p):
     assert all(inks[g] > 10 for g in frames.values())
     total = 0
     for at, key in schedule:
-        _, gs, _, _ = world(p, at + 0.006)
+        _, gs, rots, _ = world(p, at + 0.006)
+        for sign, wing in p.flap_axes.items():
+            assert all(pivot == p.boss_axis[-1] for pivot, _, _ in rots[wing])
+            angle = sum(a for _, a, _ in rots[wing])
+            assert abs(angle - sign * HINGE * curve(at + 0.006, FLAPS)[0]) < 0.11, (sign, angle, at)
         assert [n for n, g in frames.items() if gs[g][2] > 0.001] == [key]
         total += 1
     assert world(p, ON - 0.2)[1][group][2] == world(p, OFF + 0.2)[1][group][2] == 0
@@ -124,6 +154,8 @@ def inspect(p):
         "endpoint_error_units": round(max(checks), 5),
         "breaks": trials,
         "poses": len(frames),
+        "continuous_fin_hinges": len(p.flap_axes),
+        "mark_rows": len(echoes),
         "pose_changes": total,
         "time_window": [ON, OFF],
         "objects": len(paint),

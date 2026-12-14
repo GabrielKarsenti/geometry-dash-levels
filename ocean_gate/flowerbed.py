@@ -76,7 +76,7 @@ class _Frame:
 
 
 def _coral(g, j, tip):
-    """Staghorn coral: 32 commands, 34 when j % 3 == 1."""
+    """Staghorn coral with gilded tips."""
     A = g.at
     lift = (
         (0.0, 0.0, 0.0, 0.0),
@@ -91,10 +91,19 @@ def _coral(g, j, tip):
     g.cut(A(-0.62, 0), A(0.92, 0), A(0.24, 0.085), "0d0b27", 2)
     g.seam(A(-0.84, 0.045), A(-0.14, 0.11), 0.55, "3b418e", 3, hd=True)
 
+    # A foot of blood coral and two offset plates connect the fork to its rock.
+    for k in (-1, 1):
+        g.cut(A(k * 0.96, 0.016), A(k * 0.92, 0.276), A(0, 0.051), "a01c20", 2)
+        g.cut(A(k * 0.92, 0.271), A(k * 0.39, 0.116), A(0, 0.39), "e5532d", 3)
+        g.seam(A(k * 0.93, 0.199), A(k * 0.14, 0.043), 1.31, "ffb445", 4)
+        g.seam(A(k * 0.87, 0.236), A(k * 0.48, 0.148), 0.83, tip, 5, True)
+
     # Slender spurs, each a lit upper plane and a shaded lower plane.
     def limb(up, mid, low, end, lit, shade):
         g.cut(up, mid, end, lit, 4)
         g.cut(mid, low, end, shade, 4)
+        g.seam(mid, _mix(mid, end, 0.94), 1.52, "ff7843", 5)
+        g.seam(_mix(mid, end, 0.75), end, 1.03, tip, 6)
         return up, mid, low, end
 
     l1 = limb(
@@ -162,12 +171,14 @@ def _coral(g, j, tip):
     lit = _mix(tl, root, 0.25)
     g.seam(_mix(lit, neck, 0.05), _mix(lit, neck, 0.5), 0.5, "e2683f", 8, hd=True)
     rust = _mix(tr, root, 0.3)
+    g.seam(A(0, 0.11), A(0, 0.928), 1.87, "ff7748", 6)
+    g.seam(A(0, 0.729), A(0, 0.992), 1.21, tip, 7)
     g.seam(_mix(rust, neck, 0.08), _mix(rust, neck, 0.55), 0.55, "9a3b22", 8, hd=True)
     g.seam(A(-0.26, 0.035), A(0.3, 0.035), 0.5, "6b2140", 6, hd=True)
 
 
 def _nautilus(g, j, tip):
-    """Volcanic spire shell: 31 commands, 32 when j is odd."""
+    """Volcanic spire shell with a pale crest."""
     A = g.at
     jit = ((j * 7) % 5 - 2) * 0.008
     tilt = 0.03 + (j % 3) * 0.008
@@ -194,6 +205,9 @@ def _nautilus(g, j, tip):
     g.cut(left0, mid0, apex, "e4512a", 3)
     g.cut(mid0, right0, apex, "6c1726", 3)
 
+    g.seam(left0, apex, 1.44, "ff8852", 6)
+    g.seam(right0, _mix(right0, apex, 0.88), 1.07, "f15a32", 6, True)
+    g.cut(apex, A(-0.7, 0.71), A(0.61, 0.818), tip, 7)
     ts = [t + jit for t in (0.27, 0.43, 0.57, 0.69, 0.8)]
     lines = [(left0, right0)] + [(rim(-1, t - tilt), rim(1, t + tilt)) for t in ts]
     glow = ("e9602c", "f06c31", "f77a36", "fd8a3e", "ffa04a")

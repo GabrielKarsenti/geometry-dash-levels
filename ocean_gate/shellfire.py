@@ -148,6 +148,59 @@ def carve(s, d, c, tip):
         f.tri(H, _mix(H, Wd, 0.7), _mix(I[4], Wd, 0.4), P["plum_l"], 4)
         f.tri(_mix(T, Ss, 0.12), _mix(T, Ss, 0.8), _mix(I[1], Ss, 0.35), P["orange"], 6, hd=True)
 
+    # A curling lip turns the shell's broad side into a little breaker.
+    # These ridges bend across the old flat panels from hinge to crown.
+    def mark(x, y):
+        return x * a, y * (t if y > 0 else u)
+
+    foot = mark(0.57, -0.38)
+    arch = [
+        mark(x, y)
+        for x, y in (
+            (0.56, -0.57),
+            (0.7, -0.32),
+            (0.69, 0.06),
+            (0.37, 0.385),
+            (0.052, 0.443),
+            (-0.255, 0.304),
+            (-0.424, 0.061),
+            (-0.357, -0.208),
+            (-0.129, -0.269),
+            (0.037, -0.122),
+            (-0.038, 0.004),
+        )
+    ]
+    bowl = mark(0.14, -0.018)
+    for i in range(len(arch) - 1):
+        p0, p1 = arch[i : i + 2]
+        f.tri(
+            bowl,
+            p0,
+            p1,
+            (
+                P["lacq_d"],
+                P["lacq"],
+                VERM,
+                P["orange"],
+                VERM,
+                P["lacq"],
+                P["plum_l"],
+                P["plum"],
+                P["lacq_d"],
+                P["lacq"],
+            )[i],
+            7,
+        )
+        f.seam(p0, p1, lip * (0.68 if i < 4 else 0.82), P["gold"] if i < 5 else P["pearl"], 9)
+        if i in (0, 1, 2, 4, 5):
+            f.seam(_mix(p0, bowl, 0.16), _mix(p0, bowl, 0.7), lip * 0.36, P["pearl"], 8, True)
+    for j, pt in enumerate((mark(-0.9, 0.164), mark(-0.79, -0.381), mark(-0.325, -0.756))):
+        root = _mix(mark(-0.093, -0.634), bowl, 0.21 * j)
+        f.tri(root, pt, _mix(foot, root, 0.37), P["lacq"], 7)
+        f.seam(root, pt, lip * 0.73, P["orange"], 8)
+        f.seam(_mix(root, pt, 0.764), pt, lip * 0.88, tip, 9)
+    f.seam(T, mark(0.27, 0.55), lip * 1.14, P["gold"], 10)
+    f.seam(T, mark(-0.28, 0.481), lip * 0.75, P["ivory"], 10)
     # Seams: the gold sun edge, the lit flank, the crescent's pearl edge,
     # pearl-amber ribs on the panel joins, dark creases in the flutes.
     f.seam(_mix(T, Ss, 0.03), _mix(T, Ss, 0.95), lip * 0.72, P["gold"], 9)
@@ -210,5 +263,20 @@ def comb(s, d, c, tip):
                 z + 1,
                 hd=True,
             )
+        # Two rows of nacre across the folds, narrowing as they reach the hinge.
+        for b in (0.48, 0.72):
+            v = _mix(base, crown, b)
+            l = _mix(base, start, b + 0.026)
+            o = _mix(base, end, b + 0.026)
+            f.seam(l, v, min(1.1, a * 0.046), "771128", 9, hd=b < 0.7)
+            f.seam(v, o, min(0.97, a * 0.044), edge, 9, hd=b < 0.7)
+        f.tri(
+            _mix(base, crown, 0.87),
+            _mix(base, west, 0.74),
+            _mix(base, east, 0.77),
+            tip if j % 2 else edge,
+            10,
+            hd=n > 1,
+        )
     f.tri((-0.39 * a, -0.63 * u), (0.26 * a, -0.637 * u), hip, "f85d2e", 10)
     f.seam((-0.32 * a, -0.683 * u), (0.2 * a, -0.686 * u), min(1.17, 0.061 * r), edge, 11)

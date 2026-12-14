@@ -82,6 +82,37 @@ def project(p, box):
     }
 
 
+def carvings(p):
+    """Keep the precise outer limit of every native triangular obstacle."""
+    from .guardian import VOLLEYS
+    from .sightlines import silhouette
+
+    assert len(p.inhabitants) == 413 and len(p.forests) == 227
+    assert set(p.forests) == {j for j, q in enumerate(p.ob[: p.start_rows]) if q[1] == 216}
+    assert {j for j, kind in p.inhabitants.items() if kind == "devilray.carve"} == set(VOLLEYS)
+    details = 0
+    low = 0
+    for k in p.forests:
+        a, b = p.skin_bindings[k]
+        base = p.ob[a]
+        assert base[1] == 3628 and not base.get(103)
+        shape = silhouette(base).buffer(0.064)
+        for q in p.ob[a + 1 : b]:
+            assert set(tags(q)) == set(tags(base))
+            assert shape.covers(silhouette(q)), (k, p.forests[k], q)
+            low += int(not q.get(103))
+            details += 1
+    return {
+        "triangles": len(p.forests),
+        "designs": dict(Counter(p.forests.values())),
+        "full_inner_facets": details,
+        "low_inner_facets": low,
+        "hulls": len(p.inhabitants),
+        "animals": dict(Counter(p.inhabitants.values())),
+        "gilt_boats": len(p.barges),
+    }
+
+
 def inspect(p):
     # Compare serialized displacements inside the visible part of a pan.
     speeds = {}
@@ -123,6 +154,7 @@ def inspect(p):
         "lighting": {box.name: project(p, box) for box in p.route.musicboxes},
         "ink": chambers(p),
         "guardian": duel(p),
+        "carvings": carvings(p),
         "islets": len(p.islets),
         "incised_lock_panels": len(p.panels),
         "median_opaque_width_ratio_long_plates": round(

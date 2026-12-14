@@ -47,7 +47,7 @@ SCENES = (
     (48, "Riptide"),
     (64, "The first seal"),
     (80, "The stolen sunset"),
-    (96, "The fracture"),
+    (96, "The masked guardian"),
     (112, "Furnace shrine"),
     (128, "Pearl diver"),
     (144, "The second seal"),
@@ -406,6 +406,9 @@ def create():
     p.section(ascent.sea_spirit)
     p.section(palace.furnace)
     p.section(pearl.whales)
+    from .oath import begin
+
+    begin(p)
     p.section(release.returning)
     from . import aftersun, pelagic
 
