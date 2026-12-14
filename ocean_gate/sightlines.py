@@ -1,4 +1,4 @@
-"""Check the opaque foreground against the route, using decoded group moves.
+"""Check the reef silhouettes against the route, using decoded group moves.
 
 Cache the exact transformed outlines once per unique flat. This does not
 assume that the preview image agrees with the game sprite for every portal.
@@ -44,11 +44,157 @@ def silhouette(q):
     )
 
 
+def check_tooth(k, o, parts, cut):
+    """Read the exported contours in the moving frame of this collider.
+
+    The entire old hit circle must fit inside the opaque, reduced-detail
+    foundation. The *outer* surface of every decorative facet must leave
+    space for both player bodies and spider transfers.
+    """
+    import numpy as np
+    from shapely.geometry.polygon import orient
+
+    from .clearwater import sweep
+
+    c = sweep()[k]
+    assert all(q[1] in {211, 693, 3624, 3628} for q in parts)
+    assert all(q[24] == 1 and q[25] < -12 for q in parts)
+    x, y = o[2], o[3]
+    r = 13.5 * o[32]
+    assert abs(r - c.radius) < 0.001
+    core = geo.union_all([silhouette(q) for q in parts if not q.get(103) and q[25] == parts[0][25]])
+    painted = geo.union_all([silhouette(q) for q in parts])
+    # Distance to the nearest interior or exterior boundary gives the
+    # inradius about this exact center, with no polygon approximation.
+    center = geo.Point(x, y)
+    assert core.covers(center) and core.boundary.distance(center) >= r, (
+        k,
+        r,
+        core.boundary.distance(center),
+    )
+    assert core.buffer(0.15).covers(painted), k
+
+    def separation(shape):
+        outline = orient(shape.convex_hull, sign=1)
+        return c.gap(np.array(outline.exterior.coords[:-1]) - [x, y])
+
+    gap = separation(painted)
+    assert gap > 1 and abs(separation(core) - cut.gap) < 0.12, (k, gap, cut)
+    return gap
+
+
+def edge_layers(p, rows):
+    """No foreground frame in either detail mode. Only the code cards
+    may occupy the high drawing plane. Check the actual exported layers.
+    """
+    from layout_groups import tags
+
+    upper = [q for q in rows[p.start_rows :] if q.get(24, 1) > 1]
+    cards = {p.labels[box.name + " memory"] for box in p.route.musicboxes}
+    assert len(cards) == 2 and upper
+    assert all(q.get(20) == 37 and cards.intersection(tags(q)) for q in upper)
+    # Only the tiny portal symbols and the restored input cues can sit on
+    # the positive half of the player plane. No screen furniture is allowed.
+    assert all(
+        q.get(20) in {33, 36} for q in rows[p.start_rows :] if q.get(24) == 1 and q.get(25, 0) >= 0
+    )
+    reef = [q for q in rows[p.start_rows :] if q.get(20) == 40 and not q.get(36)]
+    assert reef and all(q[24] < 1 for q in reef)
+    return {
+        "overlay_masks": 0,
+        "foreground_decorations": 0,
+        "memory_card_elements": len(upper),
+        "background_reef_objects": len(reef),
+    }
+
+
+def last_flight(p):
+    """Compare the actual ship center to the moving manta's clasp.
+    Read the pivots, alpha fades and hill transform from serialized triggers.
+    This is an offline projection. The engine controls the final camera pan.
+    """
+    from math import hypot
+
+    from canvas import T
+    from layout_groups import tags
+
+    mount, swim, slope, origin, fingers, lo, hi = p.carry
+    binds = {mount, swim, slope}
+    fin_roots = [(fin, root) for fin, root in fingers]
+    for label in ("ribbon tail", "near wing", "far wing"):
+        fin = p.labels["flight | " + label]
+        roots = {q[71] for q in p.ob if q[1] == 1346 and q[51] == fin}
+        assert len(roots) == 1
+        fin_roots.append((fin, roots.pop()))
+    still_parts = [q for q in p.ob[lo:hi] if not q.get(36)]
+    assert all(binds.issubset(tags(q)) and q[24] <= 1 and q[25] < 0 for q in still_parts)
+    for fin, root in fin_roots:
+        (anchor,) = [q for q in still_parts if root in tags(q)]
+        assert not anchor.get(103) and fin not in tags(anchor)
+        assert any(fin in tags(q) and not q.get(103) for q in still_parts)
+    # The actual two pivots, not a proxy image, specify the center.
+    x1, y1 = p.pivots[fingers[0][1]]
+    x2, y2 = p.pivots[fingers[1][1]]
+    center = ((x1 + x2) * 0.5, (y1 + y2) * 0.5 + 23)
+    assert abs(x2 - x1 - 18) < 0.001 and hypot(center[0] - origin[0], center[1] - origin[1]) < 0.001
+    sun = next(
+        q
+        for q in p.ob
+        if q[1] == 3621
+        and not q.get(103)
+        and p.labels["sunset | sun"] in tags(q)
+        and shape_size(q)[0] > 110
+    )
+    terminal = p.end_x
+    assert all(q[2] <= terminal for q in p.ob if q.get(36))
+    assert not any(binds.intersection(tags(o)) for o in p.ob[: p.start_rows])
+
+    def position(xy, groups, gs):
+        return tuple(xy[j] + sum(gs[g][j] for g in groups) for j in (0, 1))
+
+    def angles(rots):
+        return [sum(t for r, t, _ in rots.get(fin, ()) if r == root) for fin, root in fingers]
+
+    _, g0, r0, _ = world(p, 185.05)
+    assert all(abs(abs(t) - 59) < 0.001 for t in angles(r0))
+    start = position(center, binds, g0)
+    assert start[0] + 80 < X(185.05) and start[1] + 45 < p.m.at(185.05)
+    peak = 0
+    crosses = []
+    # The carrier stays with the ship until it reaches the modelled camera
+    # edge. Both tips have folded in by the first interval checked here.
+    for k in range(211):
+        beat = 186.49 + k / 120
+        _, gs, rots, _ = world(p, beat)
+        x, y = position(center, binds, gs)
+        px, py = X(beat), p.m.at(beat)
+        peak = max(peak, hypot(x - px, y - py))
+        assert gs[mount][2] > 0.99 and max(map(abs, angles(rots))) < 0.001
+        sx, sy = position((sun[2], sun[3]), tags(sun), gs)
+        if beat >= 187.39:
+            assert gs[p.tide_out][2] == 0 and gs[p.gate_out][2] == 0
+        if hypot(px - sx, py - sy) < shape_size(sun)[0] / 2:
+            assert all(gs[g][2] > 0.98 for g in tags(sun))
+            crosses.append((hypot(px - sx, py - sy), beat))
+    dist, beat = min(crosses)
+    assert 187.48 < beat < 187.60 and dist < 1 and peak < 0.5 and len(crosses) > 60
+    return {
+        "samples": 211,
+        "motion_pivots": len(fin_roots),
+        "grip_units_max": round(peak, 4),
+        "sun_center_units_min": round(dist, 4),
+        "crossing_beat": round(beat, 4),
+        "crossing_sec": round(T * beat, 3),
+        "estimated_on_sun_sec": round(len(crosses) * T / 120, 3),
+        "camera": "Estimated final wall. Offline projection only.",
+    }
+
+
 def foreground(p, extent):
     a, b = extent
     members = p.ob[a:b]
     assert all(o[1] in set(SHAPES) | {1888} and o.get(20) == 40 for o in members)
-    assert all(o[24] >= 3 for o in members)
+    assert all(o[24] < 1 for o in members)
     return geo.union_all([silhouette(v) for v in members if v[1] != 1888])
 
 
@@ -170,7 +316,7 @@ def review(p, label=None, step=24, strict=True):
                     round(xx - x + p.ob[s.extent[0]][2], 1),
                     round(yy + p.ob[s.extent[0]][3], 1),
                 )
-            if g[2] > 0.9 and any(abs(a - beat) < 0.137 for a, *_ in CUTS):
+            if g[2] > 0.39 and any(abs(a - beat) < 0.137 for a, *_ in CUTS):
                 surfaces.append(translate(surface, xx - x, yy))
         if surfaces:
             mask = geo.union_all(surfaces)
@@ -184,9 +330,11 @@ def review(p, label=None, step=24, strict=True):
         peaks.append((a, style, edges, round(top * 100, 2)))
     report = {
         "sample_count": len(samples),
-        "masks": len(p.shots),
+        "masks": edge_layers(p, p.ob)["overlay_masks"],
+        "final_flight": last_flight(p),
+        "background_sea_fans": len(p.shots),
         "phrases": len(peaks),
-        "front_coverage_pct": peaks,
+        "sea_fan_coverage_pct": peaks,
         "min_clearance_units": {k: (round(float(d), 3), round(t, 3)) for k, (d, t) in clear.items()},
         "issues": len(mistakes),
         "examples": mistakes[:10],

@@ -28,6 +28,7 @@ def plane(
     scale=1,
     bob=0,
     ld=False,
+    moor=None,
 ):
     """Drift in editor units per beat on a locked stage. Spawn before the frame enters."""
     start = max(start, 0.012)
@@ -38,10 +39,12 @@ def plane(
         p.alpha(start, lock, 1, fade)
     if stop < 190:
         p.alpha(stop - fade, lock, 0, fade)
-    p.move(start, lock, 0, 0, stop - start, lock=True)
+    travel = min(stop, moor) - start if moor is not None else stop - start
+    assert travel > 0
+    p.move(start, lock, 0, 0, travel, lock=True)
     if speed or bob:
         wind = p.group()
-        p.move(start, wind, -speed * (stop - start), bob, stop - start)
+        p.move(start, wind, -speed * travel, bob, travel)
         group.append(wind)
     with p.place(X(start) + cx + speed * (peak - start), y, z=z, g=group, layer=layer, s=scale, hd=ld):
         yield lock

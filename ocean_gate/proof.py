@@ -86,6 +86,9 @@ HEIGHTS = (
 
 def prepare(p):
     m, _s, events = simulation()
+    # The terminal wall fixes the camera while the ship finishes its dash.
+    # The distance is estimated from the older 98% screenshot.
+    p.terminal_wall = p.end_x + 315
     p.tween = []
     p.m = m
     tmp = empty(m)
@@ -99,7 +102,7 @@ def prepare(p):
         if oid not in (901, 1007, 899, 1006, 1346, 2067, 1913):
             continue
         if j in p.responses:
-            p.tween.append((events[p.responses[j]],oid,o))
+            p.tween.append((events[p.responses[j]], oid, o))
         elif j in events:
             p.tween.append((events[j], oid, o))
         elif not o.get(11) and not o.get(62):

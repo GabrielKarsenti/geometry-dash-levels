@@ -69,7 +69,7 @@ def waterlight(p):
     wash = p.group("light | backlight")
     dim = p.group("light | blue hour")
     carrier = p.group("light | carriage")
-    p.move(0.02, carrier, 0, 0, 192, lock=True)
+    p.move(0.02, carrier, 0, 0, 186.05, lock=True)
     p.alpha(0.02, wash, initial[3])
     p.alpha(0.02, dim, initial[4])
     last = 0

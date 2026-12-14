@@ -112,5 +112,6 @@ def compare(label, prior="SunsetD1"):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("label")
+    ap.add_argument("--prior", default="SunsetD1")
     args = ap.parse_args()
-    compare(args.label)
+    compare(args.label, args.prior)

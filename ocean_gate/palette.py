@@ -70,11 +70,12 @@ def light(p):
                 p.pulse(beat, c["ward"], "ffedac" if not 40 <= beat < 64 else "e4ffef", 0.96)
             p.pulse(beat, p.lights["crest"], "e6fff7" if beat % 4 == 0 else "a1f8ee", 0.47)
     from .score import arrange
+
     arrange(p)
 
     # A stable camera-sized field behind every scene, even at the widest zoom.
     g = p.group("ocean | sky plane")
-    p.move(0.01, g, 0, 0, 192, lock=True)
+    p.move(0.01, g, 0, 0, 186.06, lock=True)
     with p.place(92, 0, z=-688, g=g, layer=9):
         p.rect(0, 119, 1170, 1020, c["sky"])
         mist(p, 0, 188, 1120, -411, c["upper"], 2)

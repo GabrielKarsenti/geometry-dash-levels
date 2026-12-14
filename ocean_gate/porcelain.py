@@ -90,17 +90,21 @@ def marquetry(p, w, d, s, field, gold, hero):
 def runway(p, w, d, s, b, *, both=False, light=False, simple=False):
     """Local origin is the touch surface. All heavy paint lies behind it."""
     field, gold = GLAZE[biome(b)]
-    heavy = 80 < b < 96 or b < 6 or b >= 160
+    heavy = 80 < b < 96 or b < 6 or 160 < b < 176
+    # A crest marks a destination. Keep short ledges and strings of
+    # connected platforms light, especially around route memorization.
+    feature = (heavy and w > 78) or (
+        w > 111 and int(b * 0.5) % 3 == 1 and not (63 < b < 81 or 140 < b < 156)
+    )
     y = -s * d
     # Decorative lower crest shares the center of the body, never the halo.
     p.rect(0, y * 0.5, w, d, JET)
     p.rect(0, y * 0.5, w - 1.14, d - 1.27, field, 1)
     if not both:
         with p.place(0, y + s * 1.05, z=2):
-            if not simple and w > 40 and d >= 12:
+            if not simple and feature and d >= 12:
                 marquetry(p, w - 1.6, d - 1, s, field, gold, heavy)
             else:
-                gem(p, 0, s * 0.47, w * 0.65, 1.3, gold, 2)
                 p.rect(0, 0, w - 0.9, 0.87, gold, 3)
     else:
         if d > 13:
@@ -108,13 +112,15 @@ def runway(p, w, d, s, b, *, both=False, light=False, simple=False):
             gem(p, 0, 0.5 * y, min(w * 0.13, 13), min(5, d * 0.28), field, 4, hd=True)
             gem(p, 0, 0.5 * y, min(w * 0.065, 6.2), min(3.4, d * 0.21), gold, 5, hd=True)
     # Little folded corner guards. Everything fits inside the play width.
-    if w >= 38 and not simple:
+    if w >= 64 and not simple and (heavy or w > 110):
         v = min(6.4, 0.30 * d, w * 0.076)
         for sign in (-1, 1):
             x = (w * 0.5 - 1.2 - 0.5 * v) * sign
             p.shape(693, x, -s * (3.42 + v * 0.5), sign * v, -s * v, p.lights["leaf"], 23)
             if v > 3.7:
-                p.dot(x + sign * 0.19 * v, -s * (3.42 + 0.27 * v), 0.29 * v, field, 24, hd=True)
+                p.shape(
+                    693, x, -s * (3.42 + v * 0.47), sign * 0.48 * v, -s * 0.48 * v, field, 24, hd=True
+                )
     for sign in [s, -s] if both else [s]:
         lead = 0 if sign == s else y
         c = SURF if sign > 0 else "f2dcff"
@@ -145,8 +151,8 @@ def face(p, w, h, u, b, j, span=False):
         tip = u * h * 0.5
         v = (h - d) / 2
         for sign in (-1, 1):
-            p.rect(sign * (w * 0.5 - 0.51), -0.5 * u * d, 1.02, h - d, ("559dbb", 0.175), 1)
-            fall = min(53.0, 2 * v)
+            p.rect(sign * (w * 0.5 - 0.51), -0.5 * u * d, 1.02, h - d, ("559dbb", 0.121), 1)
+            fall = min(28.0, 2 * v)
             mist(
                 p,
                 sign * (w * 0.5 - 0.57),
@@ -205,5 +211,13 @@ def beaches(p):
             # Short flares of gold connect only the plates we truly run on.
             with p.place(x, 0, layer=28, z=-83):
                 first = len(p.ob)
-                runway(p, hi - lo, 18.4, 1, X.beat(x), light=True, simple=hi - lo < 52)
+                runway(
+                    p,
+                    hi - lo,
+                    18.4,
+                    1,
+                    X.beat(x),
+                    light=True,
+                    simple=hi - lo < 60 or (n > 1 and j != n // 2),
+                )
                 p.runways.append((lo, hi, first, len(p.ob)))

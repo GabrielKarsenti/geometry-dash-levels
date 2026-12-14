@@ -362,6 +362,7 @@ def create():
         breakers,
         curtains,
         exposure,
+        finale,
         fittings,
         fracture,
         koi,
@@ -402,6 +403,7 @@ def create():
     p.section(shrine.sunset)
     p.section(manta.passage)
     p.section(curtains.wings)
+    p.section(finale.crossing)
     p.section(locks.wire)
     p.section(locks.receivers)
     p.section(fittings.traffic)

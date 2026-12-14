@@ -10,7 +10,7 @@ from .bay import postgate
 from .coast import runner
 from .islands import shoal, shrine, terrace, wall
 from .manta import stroke
-from .motifs import braid, lantern, mon, paper, smallgate
+from .motifs import lantern, smallgate
 
 
 def distant(p, width, seed):
@@ -95,11 +95,16 @@ def near(p, width, seed):
 def scroll(p):
     # At the cipher the screen doors take the far bank's place. At the
     # guardian the detailed mural has its own shoals and coral.
-    far=((6.72,29.4,.93),(36.85,63.17,.88),(97.6,113.2,.72),(125.72,143.41,.85))
-    bed=((7.06,38.54,.72),(41.37,63.63,.9),(98.47,111.9,.68),(126.3,143.84,.92),
-         (153.22,169.36,.62))
-    runner(p,"tapestry | distant",1064,far,86,-565,13,distant)
-    runner(p,"tapestry | seabed",1086,bed,17,-179,24,near)
+    far = ((6.72, 29.4, 0.93), (36.85, 63.17, 0.88), (97.6, 113.2, 0.72), (125.72, 143.41, 0.85))
+    bed = (
+        (7.06, 38.54, 0.72),
+        (41.37, 63.63, 0.9),
+        (98.47, 111.9, 0.68),
+        (126.3, 143.84, 0.92),
+        (153.22, 169.36, 0.62),
+    )
+    runner(p, "tapestry | distant", 1064, far, 86, -565, 13, distant)
+    runner(p, "tapestry | seabed", 1086, bed, 17, -179, 24, near)
 
 
 def lift(p, group, rise, at, period):
@@ -154,32 +159,25 @@ def procession(p):
         layer=19,
         fade=1.76,
     ):
-        for j in range(10):
-            x = -627 + j * 141
-            y = 111 + (j % 3) * 21
-            k = 88 + (j % 3) * 21
-            # Lanterns rise in succession, peaking just before their accent.
+        # The procession is a set of free, softly lit paper lanterns.
+        # No strings or posts intrude from the top edge.
+        for j, (x, y, s) in enumerate(
+            [
+                (-579, 24, 1.25),
+                (-417, 64, 1.04),
+                (-222, 45, 1.56),
+                (-165, 18, 0.72),
+                (39, 39, 1.26),
+                (234, 69, 1.52),
+                (292, 36, 0.83),
+                (460, 51, 1.18),
+            ]
+        ):
             g = p.group()
-            lift(p, g, 12.2, 14.36 + j * 1.15, 2)
+            lift(p, g, 14.5, 14.42 + j * 1.45, 2)
             with p.place(x, y, g=g):
-                p.rect(0, 29, 2.56, 92, "26172a", 0)
-                p.rect(0, -k * 0.38, 1.86, k * 0.76, "281629", 0)
-                p.rect(0.4, -k * 0.38, 0.67, k * 0.76, "ad6a42", 1, hd=True)
-                if j % 3 == 1:
-                    lantern(p, 0, -k * 0.78, 2.09, 3, lit=True)
-                    lantern(p, 0, -k * 0.78 - 34, 1.57, 2, lit=True)
-                else:
-                    lantern(p, 0, -k * 0.84, 2.94, 3, lit=True)
-                p.glow(0, -k * 0.8, 138, 174, "ff7732", 2, 0.34 if j % 2 else 0.23)
-                if j % 2 == 1:
-                    paper(p, 12, -31, 1.9, 4, hd=True)
-        for j in range(9):
-            x = -627 + j * 141
-            y = 111 + (j % 3) * 21
-            yy = 111 + ((j + 1) % 3) * 21
-            braid(p, x, y, x + 141, yy, 56, 2.8, 0, gold="9d5734", steps=10, hd=True)
-            for f in (1, 2):
-                paper(p, x + 47 * f, y + (yy - y) * f / 3 - 49, 1.84, 1, col="c88852", hd=True)
+                lantern(p, 0, 0, s, 3, lit=True, cord=0, tails=False)
+                p.glow(0, 0, 83 * s, 94 * s, "ff7732", 2, 0.24)
         mist(p, -18, -5, 1400, 242, ("1c1832", 0.56), 25)
     with plane(
         p,
@@ -197,27 +195,6 @@ def procession(p):
     ):
         shoal(p, 0, 16, 284, 35, 142, "6a4653", 0, h=11, rise=91)
         shoal(p, -120, 42, 158, 28, 601, "643545", 0, h=7, rise=62)
-    with plane(
-        p, "twin | lacquer screen", 26, 41.83, 34, cx=97, y=161, speed=30, z=-452, layer=18, fade=1.65
-    ):
-        for j in range(6):
-            x = -504 + 198 * j
-            p.rect(x, 0, 18, 519, p.lights["ink"], 1)
-            p.rect(x - 3, 0, 5, 519, "34223d", 2)
-            p.rect(x - 6, 0, 1.21, 519, "61324f", 2)
-            for k in (-1, 1):
-                p.rect(x, k * 120, 27, 8, "0e172d", 3)
-                p.rect(x, k * 120, 28, 1.1, "b17a47", 4, hd=True)
-                p.line(x, k * 120, x + k * 41, k * 152, 6, p.lights["ink"], 4)
-                p.line(x, k * 120, x + k * 41, k * 152, 0.88, "763b41", 5, hd=True)
-                p.glow(x, k * 120, 54, 54, "ff7c21" if k > 0 else "47bbc4", 6, 0.31, hd=True)
-        for u in (-1, 1):
-            p.rect(-42, 149 * u, 1172, 11, p.lights["ink"], 2)
-            p.rect(-42, 147 * u, 1172, 1.3, "7c4242", 3)
-            for j in range(8):
-                x = -468 + 125 * j
-                mon(p, x, u * 147, 5, 4, small=True, hd=True)
-        mist(p, 0, -151, 1162, 238, ("17142c", 0.81), 17)
 
 
 def echo(p, x, y, s, z, c, *, hd=None, reverse=False):

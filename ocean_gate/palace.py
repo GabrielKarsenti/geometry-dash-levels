@@ -5,13 +5,12 @@ from random import Random
 from vectors import gem, mirrored
 
 from .art import plane
-from .atelier import blade, center, mist, path, pivot, poly
+from .atelier import mist, path, poly
 from .bay import cloud, postgate
 from .breakers import roller
 from .islands import shrine, terrace
-from .koi import ripple
 from .manta import stroke
-from .motifs import GILT, HONEY, INK, braid, lantern, mon
+from .motifs import GILT, HONEY, INK, lantern, mon
 
 
 def imperial(p):
@@ -70,31 +69,6 @@ def imperial(p):
     p.glow(0, 17, 601, 37, "fa5927", 64, 0.42, hd=True)
 
 
-def parasol(p, j, b):
-    """A sunburst of between-beat picture panels with a lacquer boss."""
-    g = p.group()
-    axis = pivot(p)
-    p.rotate(b, g, axis, (-1) ** j * 84, 9.1, ease=1)
-    with p.place(g=g):
-        p.dot(0, 0, 189, "431229", 0)
-        for k in range(16):
-            angle = 22.5 * k
-            x, y = center(43, angle)
-            blade(p, x, y, 35.69, 88.5, "af392c" if k % 2 else "cd482e", 2, angle + 90)
-            v, u = center(93.6, angle - 11.25)
-            p.line(0, 0, v, u, 1.18, "552134", 3)
-            gem(p, *center(76, angle), 15, 9, "e89542", 4, angle, hd=True)
-            gem(p, *center(76, angle), 8, 4, "9a2831", 5, angle, hd=True)
-            if k % 2:
-                p.oval(*center(51, angle), 47, 11, "7c2036", 4, angle, hd=True)
-                p.dot(*center(57, angle), 3.2, GILT, 5, hd=True)
-        for i, r in enumerate((88, 81, 64, 31, 13)):
-            ripple(p, 0, 0, r, 6, GILT if i % 2 == 0 else "652236", hd=i % 2 == 1)
-        mon(p, 0, 0, 16.4, 8, dark=True, light=False)
-        p.glow(0, 0, 222, 212, "ff6c1d", 19, 0.29)
-        p.glow(13, 23, 108, 198, "ff8726", 19, 0.38, 71, hd=True)
-
-
 def furnace(p):
     with plane(
         p,
@@ -118,25 +92,6 @@ def furnace(p):
             postgate(p, x + sign * 152, 39, 2.09, 14, lit=True, ropes=False)
             cloud(p, 196 * sign, 176, 1.29, "8a3147", "cd7950", 8, 5 + sign)
         mist(p, 0, 143, 1331, -514, ("250c23", 0.48), 68)
-    with plane(
-        p,
-        "palace | painted umbrellas",
-        110.32,
-        124.5,
-        116.7,
-        cx=101,
-        y=163,
-        speed=49,
-        z=-287,
-        layer=18,
-        fade=1.64,
-    ):
-        for j, (a, b, s) in enumerate(
-            [(-402, 68, 1.21), (-261, 78, 0.48), (314, 38, 1.18), (463, -48, 0.65)]
-        ):
-            with p.place(a, b, s=s, hd=j % 2 == 1):
-                parasol(p, j, 110.33 + j * 1.34)
-        mist(p, 0, 21, 1359, 541, ("28122c", 0.77), 27)
     with plane(
         p, "palace | embers", 110.9, 129.98, 120.8, cx=110, y=0, speed=31, z=-199, layer=20, fade=1.37
     ):
@@ -166,11 +121,8 @@ def furnace(p):
                     )
                     if k % 5 == 1:
                         p.glow(a, b, 19, 27, "ff461c", 2, 0.58, hd=True)
-        for j in range(7):
-            x = 186 * (j - 3)
-            h = 277 + (j % 2) * 35
-            braid(p, x - 93, h + 42, x + 93, h + 42, 57, 2.8, 2, gold="a25537", hd=True)
-            lantern(p, x, h - 44, 2.05, 6, lit=True, cord=6, hd=True)
+        for x, y, s in [(-371, 219, 1.07), (-174, 262, 1.21), (62, 247, 0.84), (339, 214, 1.29)]:
+            lantern(p, x, y, s, 6, lit=True, cord=0, tails=False, hd=True)
         mist(p, 0, 317, 1282, -210, ("42112d", 0.5), 22)
     # The warm breaking wave rises where the cold one did on the first dash.
     with plane(

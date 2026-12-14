@@ -32,7 +32,7 @@ SHOTS = [
     (133.88, "Whales"),
     (145.37, "Daybreak"),
     (167.63, "Return"),
-    (188.89, "Horizon"),
+    (187.54, "Horizon"),
 ]
 
 
@@ -137,7 +137,7 @@ def publish(p, label):
                 145.37,
                 150.24,
                 167.63,
-                188.89,
+                187.54,
             ],
             w=524,
             n=3,
@@ -146,6 +146,15 @@ def publish(p, label):
             ld=ld,
             name=gallery / ("Low detail.png" if ld else "Scenes.png"),
         )
+    montage(
+        p,
+        [184.72, 185.61, 186.08, 186.68, 187.22, 187.54],
+        w=715,
+        n=2,
+        aa=2,
+        aspect=1.55,
+        name=gallery / "Last flight.png",
+    )
     # Read-across triptychs. Every column has the same scale and framing.
     # The second row shows both lanes at split, the third is the rapid combo.
     montage(

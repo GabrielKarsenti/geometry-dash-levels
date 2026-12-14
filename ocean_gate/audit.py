@@ -12,7 +12,6 @@ import json
 import math
 import re
 from collections import Counter, defaultdict
-from itertools import pairwise
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -47,40 +46,15 @@ def palette(h):
     return colors, suffix
 
 
-def aligned(o, parts, emblem=False):
+def aligned(o, parts):
     # At the finish, only the coating is stored 150 units left of the wall.
     shift = 150 if any(v[1] == 901 and v.get(28) == 150 for v in parts) else 0
     x, y = o[2] - shift, o[3]
     w, h = shape_size(o)
-    if o[1] == 1707 and not emblem:
-        r = 13.5 * o[32]
-        pieces = [
-            v
-            for v in parts
-            if v[1] == 211
-            and not v.get(103)
-            and abs(v[2] - x) < 0.002
-            and abs(v[3] - y) < 0.002
-            and abs(shape_size(v)[0] - 2 * r) < 0.002
-        ]
-        count = len(pieces)
-        if count not in (3, 4):
-            return False
-        h = 0.829 if count == 4 else 1.156
-        angles = sorted(-q.get(6, 0) % 180 for q in pieces)
-        # Tangent faces are evenly spaced and their corners overlap. This is
-        # sufficient to enclose a full radius-r disk at every orientation.
-        return (
-            h >= 2 * math.tan(math.pi / (2 * count))
-            and all(abs(shape_size(v)[1] - r * h) < 0.002 for v in pieces)
-            and all(abs(b - a - 180 / count) < 0.002 for a, b in pairwise(angles))
-        )
     for v in parts:
         if v.get(103) or v.get(36) or abs(v[2] - x) > 0.002 or abs(v[3] - y) > 0.002:
             continue
         u, z = shape_size(v)
-        if o[1] == 1707 and v[1] == 3621 and abs(u - z) < 0.001 and u >= 0.89 * w:
-            return True
         if o[1] == 207 and v[1] == 211 and abs(w - u) < 0.08 and abs(z - h) < 0.002:
             return True
         if (
@@ -253,26 +227,38 @@ def inspect(label, simulate=False):
     assert set(p.orb_bindings) == {
         k for k, q in enumerate(before) if q[1] in ICONS or q.get(20) == 3 and q[1] in (3624, 3628)
     }
+    from .sightlines import check_tooth, edge_layers
+
+    edge_stats = edge_layers(p, rows)
+    point_gaps = defaultdict(list)
+    assert set(p.temper) == {k for k, v in enumerate(before) if v[1] == 1707}
     for k, (lo, hi) in (p.skin_bindings | p.orb_bindings).items():
         o = before[k]
         needed = set(p.companions(o))
         parts = rows[lo:hi]
         assert any(q[1] in ART and not q.get(103) for q in parts)
         assert all(needed.issubset(tags(q)) for q in parts if q[1] in ART)
-        if o[1] in COLLISION:
-            assert aligned(o, parts, k in p.flowers), (k, o)
+        if o[1] == 1707:
+            cut = p.temper[k]
+            point_gaps[cut.design].append(check_tooth(k, o, parts, cut))
+        elif o[1] in COLLISION:
+            assert aligned(o, parts), (k, o)
     assert len(movers[p.veil]) == 1
     veil = movers[p.veil][0]
     assert veil[1] == 1007 and veil[2] == 1 and veil[35] == 0
     assert set(p.thresholds) == {k for k, o in enumerate(before) if o[1] in PORTALS}
     assert len(p.thresholds) == 52
+    assert len(p.narrow) == 1
     for k, (lo, hi, at, i) in p.thresholds.items():
         q = before[k]
         assert i == q[1] and tags(q) == (p.veil,)
         assert p.orb_bindings[k] == (lo, hi)
         assert abs(at - p.entries[i, q[2]]) < 0.0001
-        # The gilt outer aperture and the color wall both follow this actual
-        # portal's nonuniform scale in either detail mode.
+        # Both detail modes retain the original centers and heights.
+        # The four-speed setting narrows only the gilded illustration.
+        tight = i == 12 and any(q1[1] == 1334 and 0 < q1[2] - q[2] < 45 for q1 in before)
+        assert tight == (k in p.narrow)
+        f = 0.66 if tight else 1
         parts = [
             o
             for o in rows[lo:hi]
@@ -280,7 +266,7 @@ def inspect(label, simulate=False):
         ]
         for dw, dh in [(0, 0), (4.65, 6)]:
             assert any(
-                abs(shape_size(o)[0] - (37.90 * q.get(128, 1) - dw)) < 0.002
+                abs(shape_size(o)[0] - (37.90 * q.get(128, 1) - dw) * f) < 0.002
                 and abs(shape_size(o)[1] - (90 * q.get(129, 1) - dh)) < 0.002
                 for o in parts
             ), (k, q)
@@ -342,14 +328,20 @@ def inspect(label, simulate=False):
         "bpm": 60 / T,
         "collider_skins": len(p.skin_bindings),
         "interactive_fittings": len(p.orb_bindings),
-        "coral": sum(o[1] == 1707 for o in before) - len(p.flowers),
-        "sun_flowers": len(p.flowers),
+        "coral": len(p.temper),
+        "sun_flowers": 0,
+        "pointed_hazards": {
+            name: {"count": len(gaps), "minimum_clearance": round(min(gaps), 4)}
+            for name, gaps in point_gaps.items()
+        },
+        "open_edges": edge_stats,
         "eighth_note_accents": dict(Counter(k for _, k, _ in p.accents)),
         "jump_cues": sum(o[1] in (3624, 3628) and o.get(20) == 3 for o in before),
         "orbs": sum(o[1] in ORBS and o[1] != 3027 for o in before),
         "code_orbs": sum(o[1] == 3027 for o in before),
         "portals": sum(o[1] in PORTALS for o in before),
         "portal_ripples": len(p.ripples),
+        "slimmer_cube_portals": len(p.narrow),
         "speed_wakes": len(p.speed_wakes),
         "portal_emblems": dict(Counter(o[1] for o in before if o[1] in PORTALS)),
         "speeds": sum(o[1] in SPEED for o in before),

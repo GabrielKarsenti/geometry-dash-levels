@@ -10,7 +10,7 @@ from .banks import echo
 from .islands import shoal
 from .koi import ripple
 from .manta import stroke
-from .motifs import GILT, mon
+from .motifs import mon
 
 
 def shard(p, x, y, w, h, angle, z, b, hd):
@@ -244,30 +244,7 @@ def twinflow(p):
                 hem(p, not j)
         mist(p, 0, -108, 1534, 507, ("0a1132", 0.65), 18)
         mist(p, 0, 89, 1512, -410, ("1a0d2c", 0.39), 18)
-    with plane(
-        p,
-        "crossing | offering",
-        101.12,
-        114.22,
-        108.15,
-        cx=117,
-        y=164,
-        speed=22.1,
-        z=-441,
-        layer=15,
-        fade=1.38,
-    ):
-        for j in range(7):
-            x = -469 + j * 157
-            h = 48 if j % 2 else -43
-            p.rect(x, h + 112, 2.45, 217, "3e2336", 0)
-            p.rect(x, h + 112, 0.76, 217, GILT, 1, hd=True)
-            # Hanging mirrors with a gap between the halves.
-            for s in (-1, 1):
-                y = h + s * 26
-                p.dot(x, y, 68, "17142b", 2)
-                p.dot(x, y, 63, "522035" if s > 0 else "194055", 3)
-                ripple(p, x, y, 31, 4, GILT, hd=True)
-                mon(p, x, y, 21, 7, small=False, dark=True, light=False, hd=True)
-            p.glow(x, h, 112, 204, "cd3548", 22, 0.38)
+        # Reflected currents are the focus. No wheels, mirrors or strings
+        # descend in front of the paired approach.
+
         mist(p, 0, 54, 1266, 527, ("25102e", 0.66), 25)

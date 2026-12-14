@@ -138,7 +138,7 @@ def receivers(p):
             gg = p.group("horizon | twin lintel " + str(j))
             shift = 150
             p.move(176.1, gg, shift, 0, 0.75)
-        with p.place(x - shift, 0, z=-106, layer=38, g=gg):
+        with p.place(x - shift, 0, z=-106, layer=38, g=[gg, p.gate_out] if shift else gg):
             c = gate.channel
             if gate.kind == "code":
                 p.shape(1888, 0, y, w * 4.1, h * 1.1, c, 4)

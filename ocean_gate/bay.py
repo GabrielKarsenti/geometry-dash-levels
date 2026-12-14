@@ -322,6 +322,7 @@ def greatbay(p, late=False):
         cx=x,
         y=y,
         speed=4.21 if late else 7.4,
+        moor=186.42 if late else None,
         fade=2.6,
         z=-621,
         layer=11,
@@ -420,11 +421,11 @@ def greatbay(p, late=False):
         if late:
             p.move(171.4, g, 0, 22, 7.3, ease=1)
             p.move(178.9, g, 0, 32, 6.04, ease=1)
-            p.move(185, g, 0, 68, 3.5, ease=3)
+            p.move(185, g, 0, 15, 2.5, ease=3)
         else:
             p.move(0.1, g, 0, -7.3, 6.15, ease=1)
         with p.place(0, 10 if late else 66, z=10, g=g):
-            r = 48 if late else 42
+            r = 57 if late else 42
             p.glow(0, 0, r * 5.9, r * 5.35, "ff972f", 0, 0.92 if late else 0.48)
             p.glow(0, 0, r * 3.87, r * 3.81, "ffbe59", 1, 0.75)
             p.dot(0, 0, r * 2.06, "ffeaac", 2)
@@ -459,6 +460,7 @@ def greatbay(p, late=False):
         cx=x,
         y=y,
         speed=11.3,
+        moor=186.27 if late else None,
         fade=2.75,
         z=-540,
         layer=14,
@@ -480,6 +482,7 @@ def greatbay(p, late=False):
         cx=x,
         y=y - 15,
         speed=40 if late else 16.2,
+        moor=186.29 if late else None,
         fade=2.54,
         z=-436,
         layer=16,
@@ -513,8 +516,7 @@ def greatbay(p, late=False):
 
 def overture(p):
     greatbay(p)
-    with plane(p, "inlet | tree", 0.012, 7.67, 0.41, cx=0, speed=42, fade=1.9, z=-158, layer=24):
-        pine(p, -174, 250, 1.11)
+    with plane(p, "inlet | shore", 0.012, 7.67, 0.41, cx=0, speed=42, fade=1.9, z=-158, layer=24):
         wall(
             p,
             [(-286, 127), (-196, 114), (-160, 94), (-117, 58), (-77, 42), (-57, 13), (-19, 7)],
@@ -533,7 +535,17 @@ def overture(p):
                 p, -183 + i * 35, 31 - i * 8, 48 + i * 4, kel, "8a4145", 23, seed=141 + i, n=4, hd=True
             )
     with plane(
-        p, "inlet | inscription", 0.012, 1.95, 0.04, cx=39, y=145, speed=22.5, fade=0.87, z=-109, layer=27
+        p,
+        "inlet | inscription",
+        0.012,
+        1.95,
+        0.04,
+        cx=39,
+        y=145,
+        speed=22.5,
+        fade=0.87,
+        z=-109,
+        layer=27,
     ):
         p.oval(1, 6, 308, 124, ("051127", 0.10), 0)
         p.shape(1888, 1, 6, 358, 168, ("040b20", 0.8), 1)
@@ -578,7 +590,17 @@ def overture(p):
 def reprise(p):
     greatbay(p, True)
     with plane(
-        p, "sunset | nearer cliff", 171.8, 190, 187.8, cx=0, speed=24.7, fade=2.0, z=-189, layer=26
+        p,
+        "sunset | nearer cliff",
+        171.8,
+        190,
+        187.8,
+        cx=0,
+        speed=24.7,
+        fade=2.0,
+        z=-189,
+        layer=26,
+        moor=186.44,
     ):
         wall(
             p,
@@ -601,32 +623,29 @@ def reprise(p):
             rim="bb5742",
             columns=17,
         )
-        pine(p, 417, 368, 1.17, 3, side=-1, seed=132, flowers=True)
-        pine(p, 440, 170, 0.85, 2, side=-1, seed=34, flowers=True)
         shrine(p, 363, 108, 1.42, 10, lit=True, roof="130f23")
         smallgate(p, 293, 66, 0.99, 4, col=WOOD, ink=INK, rim=GILT)
         lantern(p, 248, 28, 0.9, 12)
         lantern(p, 278, 47, 0.8, 12)
         terrace(p, 249, 22, 165, 107, 14, "11132a", 10)
         mist(p, 436, -12, 555, 123, ("130c23", 0.6), 36)
-        for j in range(4):
-            coral(
-                p,
-                270 + j * 50,
-                13 + 26 * j,
-                41 + j * 3,
-                "491731",
-                "b24546",
-                18,
-                seed=j * 31,
-                n=4,
-                hd=True,
-            )
     # Warm winds rise around the last catch. Petal groups float above or
     # below the line of the dash, always behind the ship and its green orb.
-    with plane(p, "sunset | last lanterns", 174.5, 190, 184, cx=0, speed=0, fade=2, z=-214, layer=25):
+    with plane(
+        p,
+        "sunset | last lanterns",
+        174.5,
+        187.42,
+        184,
+        cx=0,
+        speed=0,
+        fade=2,
+        z=-214,
+        layer=25,
+        moor=186.02,
+    ):
         rng = Random(227)
-        for k in range(3):
+        for k in range(2):
             g = p.group()
             p.move(177.16, g, -131 - 38 * k, 90 + 56 * k, 13)
             with p.place(g=g):
@@ -637,13 +656,25 @@ def reprise(p):
                         p.glow(x, y, 14, 12, "ffb94f", 2, 0.33, hd=True)
                     else:
                         lantern(p, x, y, 0.69 + k * 0.19, 1, hd=True, cord=0, tails=False)
-        for j in range(3):
+        for j in range(1):
             g = p.group()
             p.move(184.76 + j * 0.43, g, 48 + j * 18, 21 + 13 * j, 4.56)
             with p.place(g=g):
                 swallows(p, 17 + 21 * j, 275 + (j % 2) * 21, 97, 17, 4, 0.47, 991 + j, "39182d", 3)
     # Foreground birds cross the side of the frame in silhouette.
-    with plane(p, "sunset | release", 182.98, 190, 186.5, cx=0, speed=44, fade=1.25, z=-139, layer=26):
+    with plane(
+        p,
+        "sunset | release",
+        182.98,
+        190,
+        186.5,
+        cx=0,
+        speed=44,
+        fade=1.25,
+        z=-139,
+        layer=26,
+        moor=186.11,
+    ):
         swallows(p, 260, 251, 93, 31, 4, 1.18, 741, "39182d", 1, hd=False)
         swallows(p, 323, 279, 75, 44, 3, 1.01, 742, "39182d", 1, hd=False)
         p.glow(217, 156, 427, 149, "ff9648", 3, 0.16)

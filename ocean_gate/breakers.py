@@ -109,7 +109,7 @@ def surge(p):
         p,
         "surf | flood crest",
         46.83,
-        58.6,
+        55.26,
         51.89,
         cx=124,
         y=118,
@@ -121,11 +121,9 @@ def surge(p):
         crest = p.group()
         p.move(47.01, crest, 0, 72, 1.34, ease=3)
         p.move(48.38, crest, 0, -67, 3.4, ease=1)
-        p.move(51.82, crest, 0, 29, 2.8, ease=1)
-        p.move(54.63, crest, 0, -86, 3.79, ease=1)
+        p.move(51.82, crest, 0, 24, 1.36, ease=1)
+        p.move(53.21, crest, 0, -72, 2.02, ease=1)
         with p.place(g=crest, s=0.843):
-            roller(p)
-        with p.place(343, -70, s=0.48, z=12, hd=True):
             roller(p)
     with plane(
         p,
@@ -178,8 +176,8 @@ def surge(p):
                     if j % 2 == 0:
                         for a, b in itertools.pairwise(pts[::2]):
                             streak(p, *a, *b, 2.52, ("87fff2", 0.37), 3, hd=True)
-        for j in range(12):
-            bubbles(p, -475 + j * 82, -136, 2.17, 361 + j, 8, 6, dx=-43, height=194)
+        for j in range(7):
+            bubbles(p, -426 + j * 139, -136, 1.75, 361 + j, 5, 6, dx=-43, height=169)
 
 
 def jelly(p, x, y, s, z, name, b, color="f4859c", small=False, *, hd=None):
@@ -217,13 +215,20 @@ def jelly(p, x, y, s, z, name, b, color="f4859c", small=False, *, hd=None):
                 for i in range(0, len(pts) - 1, 2):
                     p.dot(*pts[i], 3 - i * 0.2, color, 1, hd=True)
         # The weight of the crown is borne by two curving ribs.
-        bell=bezier((-31,0),(-31,31),(31,31),(31,0),n=10)
-        poly(p,bell,("402963",.89),3)
-        path(p,bell,1.6,color,4)
-        p.oval(0,6,57,14,("c689a1",.35),4,hd=True)
-        for k in (-1,1):
-            path(p,bezier((0,23),(k*17,23),(k*15,10),(k*19,1),5),1.15,"c689a1",4,hd=True)
-            gem(p,k*28,0,4.5,15,color,3)
+        bell = bezier((-31, 0), (-31, 31), (31, 31), (31, 0), n=10)
+        poly(p, bell, ("402963", 0.89), 3)
+        path(p, bell, 1.6, color, 4)
+        p.oval(0, 6, 57, 14, ("c689a1", 0.35), 4, hd=True)
+        for k in (-1, 1):
+            path(
+                p,
+                bezier((0, 23), (k * 17, 23), (k * 15, 10), (k * 19, 1), 5),
+                1.15,
+                "c689a1",
+                4,
+                hd=True,
+            )
+            gem(p, k * 28, 0, 4.5, 15, color, 3)
         p.oval(0, 0.4, 62, 9, "372941", 5)
         p.oval(0, -0.63, 56, 5, color, 6)
         for j in range(7):
@@ -239,21 +244,28 @@ def jelly(p, x, y, s, z, name, b, color="f4859c", small=False, *, hd=None):
 
 def bloom(p):
     with plane(
-        p, "jellies | first bloom", 54, 66.6, 59, cx=106, y=151, speed=22.8, z=-334, layer=16, fade=1.49
+        p,
+        "jellies | first bloom",
+        54.96,
+        66.6,
+        59,
+        cx=106,
+        y=151,
+        speed=22.8,
+        z=-334,
+        layer=16,
+        fade=1.49,
     ):
         for j, (x, y, s) in enumerate(
             [
                 (-341, 88, 0.46),
                 (-284, 10, 1.21),
                 (-151, 45, 0.79),
-                (-117, 1, 0.38),
                 (-77, 93, 0.66),
                 (28, 44, 1.91),
-                (97, 11, 0.65),
                 (138, 46, 0.76),
                 (219, 103, 1.16),
                 (320, 26, 1.94),
-                (407, 72, 0.99),
             ]
         ):
             jelly(
@@ -263,7 +275,7 @@ def bloom(p):
                 s,
                 1,
                 "jellies | bell " + str(j),
-                54.4 + 0.67 * j,
+                55.24 + 0.81 * j,
                 color="8268c1" if j % 2 else "409cb3",
                 small=s < 1.05,
                 hd=s < 0.72,

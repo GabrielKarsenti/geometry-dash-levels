@@ -28,6 +28,7 @@ def entrances(p):
         assert key not in p.entries
         p.entries[key] = float(beat)
     p.thresholds = {}
+    p.narrow = set()
     p.ripples = {}
     p.speed_wakes = {}
     assert len(p.entries) == 52
@@ -42,7 +43,7 @@ def crown(p, h, s, c, group):
             p.oval(x, -0.32 * s, 10.5, 5.58, BRONZE, 1, -s * t * 17)
             p.oval(x, 0, 10.0, 4.19, HONEY, 2, -s * t * 17)
             p.oval(x, 0.56 * s, 7.6, 1.08, IVORY, 3, -s * t * 16, hd=True)
-        gem(p, 0, 1.55 * s, 13, 13.6, HONEY, 3)
+        gem(p, 0, 1.55 * s, 13, 13.6, p.lights["embers"], 3)
         gem(p, 0, 1.75 * s, 9.6, 9.9, "693323", 4)
         gem(p, 0, 1.9 * s, 6.1, 6.3, c, 5)
         p.oval(-0.55, 2.65 * s, 1.85, 2.67, IVORY, 6, -s * 32, hd=True)
@@ -103,25 +104,34 @@ def wash(p, idx, i, c, at, w, h):
 
 def aperture(p, idx, i, x, h, width):
     c = PORTALS[i]
-    w = 18.95 * width
+    # One cube gate shares its exit side with all four native speed arrows.
+    # Use a narrower enamel setting there without moving the original sensor.
+    narrow = i == 12 and any(q[1] == 1334 and 0 < q[2] - x < 45 for q in p.builtins)
+    f = 0.66 if narrow else 1
+    if narrow:
+        p.narrow.add(idx)
+    w = 18.95 * width * f
     at = p.entries[i, round(x, 3)]
     start = len(p.ob)
     assert 0.025 < X.beat(x) - at < 0.23
     wash(p, idx, i, c, at, w, h)
-    p.oval(0, 0, 2 * w + 3.3, 2 * h + 3.4, NIGHT, 1)
+    p.oval(0, 0, 2 * w + 3.3 * f, 2 * h + 3.4, NIGHT, 1)
     p.oval(0, 0, 2 * w, 2 * h, HONEY, 2)
-    p.oval(0, 0, 2 * w - 2.75, 2 * h - 3.14, "171027", 3)
-    p.oval(0, 0, 2 * w - 4.65, 2 * h - 6, c, 4)
-    p.oval(0, 0, 2 * w - 10.13, 2 * h - 13.3, mix(c, NIGHT, 0.76), 5, hd=True)
-    p.oval(0, 0, 2 * w - 11.9, 2 * h - 16.4, NIGHT, 6)
+    p.oval(0, 0, 2 * w - 2.75 * f, 2 * h - 3.14, "171027", 3)
+    p.oval(0, 0, 2 * w - 4.65 * f, 2 * h - 6, c, 4)
+    p.oval(0, 0, 2 * w - 10.13 * f, 2 * h - 13.3, mix(c, NIGHT, 0.76), 5, hd=True)
+    p.oval(0, 0, 2 * w - 11.9 * f, 2 * h - 16.4, NIGHT, 6)
     for s in (-1, 1):
-        p.oval(s * (w - 3.75), 0, 1.48, 0.78 * h, IVORY if s < 0 else ("fff6e1", 0.58), 8, hd=True)
-        p.oval(s * (w - 0.44), 0, 1.22, 0.71 * h, "ffdaa0", 10, hd=True)
+        p.oval(
+            s * (w - 3.75 * f), 0, 1.48 * f, 0.78 * h, IVORY if s < 0 else ("fff6e1", 0.58), 8, hd=True
+        )
+        p.oval(s * (w - 0.44 * f), 0, 1.22 * f, 0.71 * h, "ffdaa0", 10, hd=True)
         pin = p.group()
         p.move(at - 0.217, pin, 0, 5.65 * s, 0.34, ease=3)
         p.move(at + 0.23, pin, 0, -5.65 * s, 0.52, ease=1)
-        crown(p, h, s, c, pin)
-    with p.place(z=23):
+        with p.place(s=0.82 if narrow else 1):
+            crown(p, h / (0.82 if narrow else 1), s, c, pin)
+    with p.place(z=23, s=0.84 if narrow else 1):
         glyph(p, i, c)
     p.thresholds[idx] = (start, len(p.ob), at, i)
 

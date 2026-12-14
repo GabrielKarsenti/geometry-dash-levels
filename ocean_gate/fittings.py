@@ -5,10 +5,9 @@ from render_plan import ORBS, PORTALS, SPEED
 from vectors import gem
 
 from . import locks, thresholds
-from .atelier import GOLD, SUN, blade, shape_size, simulation
-from .blossoms import starwheel
+from .atelier import GOLD, SUN, blade, shape_size
+from .points import fang, hazard
 from .porcelain import face
-from .reefgems import fang, hazard
 from .reefgems import pane as latch
 from .regalia import pearl
 
@@ -32,7 +31,9 @@ def traffic(p):
         if i in ORBS:
             s = o.get(32, 1)
             # Leave late-revealed memory rings on their original reveal group.
-            with p.place(x, y, g=p.companions(o), s=s, z=-14, layer=35):
+            with p.place(
+                x, y, g=p.companions(o) + ([p.tide_out] if b >= 184.8 else []), s=s, z=-14, layer=35
+            ):
                 pearl(p, i, b, o)
                 if x in p.keys:
                     locks.key(p, p.keys[x])
@@ -69,11 +70,7 @@ def cast(p):
     moves = {o[51]: o.get(29, 0) for o in p.builtins if o[1] == 901}
     drift = {o[51]: o.get(28, 0) for o in p.builtins if o[1] == 901}
     wheels = iter(p.route.wheels)
-    m, _, _ = simulation()
-    p.flowers = set()
-    # A single punctuation mark at each full phrase, with one bouquet
-    # where the guardian opens its wings. Everything else is cut coral.
-    bouquet = {34, 99, 377}
+    p.temper = {}
     j = 0
     for idx, o in enumerate(p.builtins):
         i = o[1]
@@ -84,6 +81,8 @@ def cast(p):
         gs = p.companions(o)
         first = len(p.ob)
         b = X.beat(x + sum(drift.get(g, 0) for g in gs))
+        if b > 184.55:
+            gs.append(p.gate_out if b > 186.5 else p.tide_out)
         if i == 207:
             c = o[21]
             if x + w * 0.5 > p.end_x:
@@ -115,24 +114,13 @@ def cast(p):
                 with p.place(x, y, g=gs, z=-79, layer=30):
                     face(p, w, h, u, b, idx, floating)
         elif i == 216:
-            with p.place(x, y, g=gs, z=-8, layer=31):
-                fang(p, w, h, o.get(6, 0) == 180, idx)
+            with p.place(x, y, g=gs, z=-18, layer=31):
+                fang(p, w, h, o.get(6, 0) == 180, idx, b)
         elif i == 1707:
             wheel = next(wheels)
             assert abs(wheel.x - X(b)) < 0.004
-            with p.place(x, y, g=gs, z=-10, layer=31):
-                r = 13.5 * o[32]
-                if j in bouquet:
-                    p.flowers.add(idx)
-                    starwheel(p, r, b, j, wheel.kind)
-                else:
-                    # Anchor floor beds upward and roof beds down. Floating
-                    # fins present a different profile to the nearest player.
-                    y_live = min([m.at(b, lane) for lane in (0, 1)], key=lambda yy: abs(yy - wheel.y))
-                    side = 1 if y_live > wheel.y else -1
-                    if wheel.kind not in ("crown", "boil", "barnacle") and 34 < wheel.y < 221:
-                        side = 0
-                    hazard(p, r, b, j, wheel.kind, side)
+            with p.place(x, y, g=gs, z=-34 + 6 * (j % 3), layer=31):
+                hazard(p, idx)
             j += 1
         p.skin_bindings[idx] = (first, len(p.ob))
     assert j == len(p.route.wheels)
