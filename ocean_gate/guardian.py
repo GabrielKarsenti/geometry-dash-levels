@@ -1,8 +1,8 @@
 """Unbind the keeper. The same manta later catches the last ship.
 
 Three real events in the level break three separate pieces. The score
-controls the manta's swimming, gaze and attacks. Only the existing black
-orb command and the two later catches release the visor.
+controls the manta's swimming, gaze and attacks. The three existing orb commands
+are the only events capable of releasing the visor.
 """
 
 import itertools
@@ -16,9 +16,8 @@ from . import hunting, undertow_attack
 from .atelier import pivot, simulation, taper
 from .dissolve import ramp
 from .homecoming import keys
-from .shoals import plan as island_plan
-
 from .pursuit import BANK, BEATS, DEPTH, SCORE, TURNS
+from .shoals import plan as island_plan
 
 ON = 93.7
 OFF = 162.62
@@ -36,8 +35,7 @@ def passage(points):
     spine = CubicSpline(times, np.column_stack([x, y]), bc_type="natural")
     t = [ON, *np.arange(94.0, OFF, 0.1875), OFF]
     return tuple(
-        (float(b), round(float(u), 3), round(float(v), 3), 0)
-        for b, (u, v) in zip(t, spine(t), strict=True)
+        (float(b), round(float(u)), round(float(v)), 0) for b, (u, v) in zip(t, spine(t), strict=True)
     )
 
 
@@ -77,8 +75,6 @@ FOCUS = passage(
         (109.875, 228.9, 205.5),
         (110.375, 216.4, 216.9),
         (110.875, 203.7, 219.1),
-        (111.375, 201.5, 222.1),
-        (111.875, 217.7, 236.0),
         *TURNS,
     )
 )
@@ -162,11 +158,29 @@ def event_key(source):
 BLOWS = (
     Blow("left", event_key(1206), (-25, 5), (-99, 61), -102),
     Blow("right", event_key(1215), (25, 5), (122, 62), 127),
-    Blow("heart", event_key(1230), (0, 12), (-9, 105), -139),
+    Blow("heart", event_key(1230), (0, 12), (128, -47), -148),
 )
 # The darting hazards actually present at the crossing, in reading order.
 VOLLEYS = tuple(
-    map(event_key, (1537, 1539, 1541, 1547, 1549, 1552, 1554, 1556, 1559, 1561, 1563, 1567, 1569, *(a[0] for a in SCORE)))
+    map(
+        event_key,
+        (
+            1537,
+            1539,
+            1541,
+            1547,
+            1549,
+            1552,
+            1554,
+            1556,
+            1559,
+            1561,
+            1563,
+            1567,
+            1569,
+            *(a[0] for a in SCORE),
+        ),
+    )
 )
 HONEY = "ffdc8b"
 PEARL = "fff6ce"
@@ -489,8 +503,8 @@ def challenge(p):
     p.move(ON, lock, 0, 0, OFF - ON + 0.5, lock=True)
     p.alpha(81.667, group, 0)
     ramp(p, group, ON, 95.81, 0, 1)
-    ramp(p, group, 147.86,149.23,1,0.21)
-    ramp(p, group,151.38,152.44,0.21,1)
+    ramp(p, group, 147.86, 149.23, 1, 0.21)
+    ramp(p, group, 151.38, 152.44, 0.21, 1)
     ramp(p, group, 161.27, OFF, 1, 0)
     p.trial_start = len(p.ob)
     with p.place(X(ON), 0, g=[group, lock], layer=48):
@@ -500,6 +514,8 @@ def challenge(p):
             answer(p, blow)
         with p.place(z=-257):
             silhouette(p)
-        from .undertide import return_light
+        from .undertide import floodgates, return_light
+
         return_light(p)
+        floodgates(p)
     p.trial_last = len(p.ob)

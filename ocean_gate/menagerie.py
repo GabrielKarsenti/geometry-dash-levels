@@ -234,12 +234,12 @@ CAST = {
 }
 
 
-from .ribbons import REEF,RIBBON
+from .ribbons import REEF, RIBBON
 
 CAST.update(dict.fromkeys(WAVES, "surge"))
-CAST.update(dict.fromkeys(REEF,"tentacle"))
-CAST.update(dict.fromkeys(RIBBON,"ribbonfish"))
-CAST.update({1501:"octopus",1503:"dart",1505:"jelly",1509:"lion"})
+CAST.update(dict.fromkeys(REEF, "tentacle"))
+CAST.update(dict.fromkeys(RIBBON, "ribbonfish"))
+CAST.update({1501: "octopus", 1503: "dart", 1505: "jelly", 1509: "lion"})
 
 
 @lru_cache(maxsize=1)
@@ -270,7 +270,8 @@ def cast():
         hand = 0
         if idx in VOLLEYS:
             from .pursuit import SCORE
-            name = {a[0]:a[3] for a in SCORE}.get(old[idx],"ray")
+
+            name = {a[0]: a[3] for a in SCORE}.get(old[idx], "ray")
         elif old[idx] in CAST:
             name = CAST[old[idx]]
             if name[-1] in "+-":

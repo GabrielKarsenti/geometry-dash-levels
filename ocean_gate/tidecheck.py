@@ -89,8 +89,8 @@ def carvings(p):
 
     assert len(p.inhabitants) == 413 and len(p.forests) == 227
     assert set(p.forests) == {j for j, q in enumerate(p.ob[: p.start_rows]) if q[1] == 216}
-    assert set(p.armaments)==set(VOLLEYS)
-    assert all(p.inhabitants[j] in {"ray","lion","squid","dart","moray"} for j in VOLLEYS)
+    assert set(p.armaments) == set(VOLLEYS)
+    assert all(p.inhabitants[j] in {"ray", "lion", "squid", "dart", "moray"} for j in VOLLEYS)
     details = 0
     low = 0
     for k in p.forests:
@@ -117,6 +117,7 @@ def carvings(p):
 def inspect(p):
     from .schoolcheck import inspect as moving_ink
     from .silverside import inspect as shoals
+
     # Compare serialized displacements inside the visible part of a pan.
     speeds = {}
     for name, (scroll, wind, periods) in p.tracks.items():
@@ -178,8 +179,8 @@ def inspect(p):
         "ink": chambers(p),
         "guardian": duel(p),
         "carvings": carvings(p),
-        "swimmers":moving_ink(p),
-        "background_fish":shoals(p),
+        "swimmers": moving_ink(p),
+        "background_fish": shoals(p),
         "islets": len(p.islets),
         "incised_lock_panels": len(p.panels),
         "median_opaque_width_ratio_long_plates": round(

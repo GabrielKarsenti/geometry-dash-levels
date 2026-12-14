@@ -96,7 +96,7 @@ def cast(p):
     moves = {o[51]: o.get(29, 0) for o in p.builtins if o[1] == 901}
     drift = {o[51]: o.get(28, 0) for o in p.builtins if o[1] == 901}
     wheels = iter(p.route.wheels)
-    p.anatomy={}
+    p.anatomy = {}
     p.temper = {}
     j = 0
     for idx, o in enumerate(p.builtins):

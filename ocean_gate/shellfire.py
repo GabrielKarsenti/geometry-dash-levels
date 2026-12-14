@@ -230,7 +230,7 @@ def comb(s, d, c, tip):
     hip = (0.0, -0.86 * u)
     r = c.radius
     for j in (2, -2, 1, -1, 0):
-        s.limb(1 if j>0 else -1 if j<0 else None)
+        s.limb(1 if j > 0 else -1 if j < 0 else None)
         n = abs(j)
         sign = 1 if j > 0 else -1 if j < 0 else 0
         x = j * 0.388 * a

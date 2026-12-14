@@ -5,6 +5,7 @@ a nearby platform only at its settled pose, only underneath that platform
 and behind every live object. No new collision or activation is introduced.
 """
 
+import itertools
 from math import hypot
 
 from canvas import T
@@ -81,9 +82,9 @@ def stay(p, j, u, berth, w, warm):
     timber = "663034" if warm else "24505b"
     light = "e59d55" if warm else "ab8c57"
     with p.place(g=g, z=-7):
-        for (x,y),(a,v) in zip(arch,arch[1:]):
-            p.line(x,y,a,v,4.1,shadow,0)
-            p.line(x,y+0.38*u,a,v+0.38*u,1.94,timber,1)
+        for (x, y), (a, v) in itertools.pairwise(arch):
+            p.line(x, y, a, v, 4.1, shadow, 0)
+            p.line(x, y + 0.38 * u, a, v + 0.38 * u, 1.94, timber, 1)
         for a, c in arch[1:-1:2]:
             p.line(a - 0.74, c - u * 0.83, a + 0.76, c + u * 1.09, 1.14, light, 2, hd=True)
         p.rect(dx, dy, 5.31, 7.8, shadow, 2)
@@ -177,7 +178,7 @@ def pier(p, j, gate, x, stud, w, b, shift, extra):
     d = (41.5 if strong else 32.5 if phase == "key" else 25.5) + max(0, extra - 11) * 0.76
     first = len(p.ob)
     sleeve(p, j, gate, w, u, stud, d, warm)
-    if strong or phase=="key":
+    if strong or phase == "key":
         splash(p, gate, j, w, u, d, b)
     p.piers[j] = (first, len(p.ob), round(stud - u * d, 3))
 

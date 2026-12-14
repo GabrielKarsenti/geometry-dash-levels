@@ -54,12 +54,12 @@ def plane(
         p.move(start, wind, -speed * travel, bob, travel)
         group.append(wind)
     with p.place(X(start) + cx + speed * (peak - start), y, z=z, g=group, layer=layer, s=scale, hd=ld):
-        before=getattr(p,"depth_span",None)
-        p.depth_span=(start,stop)
+        before = getattr(p, "depth_span", None)
+        p.depth_span = (start, stop)
         try:
             yield lock
         finally:
-            p.depth_span=before
+            p.depth_span = before
 
 
 class Ink:
@@ -111,13 +111,19 @@ class Ink:
 
 def school(p, x, y, scale, n, col, z=0, seed=7, direction=1, hd=True):
     from .silverside import lanes
-    groups=lanes(p,seed,direction,n)
+
+    groups = lanes(p, seed, direction, n)
     rng = Random(seed)
     for j in range(n):
         u, v = rng.uniform(-1, 1), rng.uniform(-1, 1)
         d = rng.uniform(0.56, 1.18) * (1 if j else 1.28)
         with p.place(
-            x + u * scale * 5.8, y + v * (1 - 0.6 * abs(u)) * scale * 1.8, s=scale * d, z=z, hd=hd,g=groups[min(len(groups)-1,int((1-u*direction)*.5*len(groups)))]
+            x + u * scale * 5.8,
+            y + v * (1 - 0.6 * abs(u)) * scale * 1.8,
+            s=scale * d,
+            z=z,
+            hd=hd,
+            g=groups[min(len(groups) - 1, int((1 - u * direction) * 0.5 * len(groups)))],
         ):
             p.oval(0, 0, 1, 0.265, col, 0, 8 + v * 12)
             blade(p, -0.53 * direction, -0.07 * direction, 0.38, 0.39, col, 0, -74 * direction)

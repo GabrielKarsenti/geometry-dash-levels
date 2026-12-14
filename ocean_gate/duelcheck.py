@@ -120,11 +120,13 @@ def inspect(p):
             }
         )
     from .hunting import check as check_drive
+    from .undertide import proof as check_ending
+    from .undertide import test_calls
     from .undertow_attack import inspect as check_attack
 
-    from .undertide import proof as check_ending
     attacks = check_attack(p)
-    attacks["release"]=check_ending(p)
+    attacks.update(test_calls(p))
+    attacks["release"] = check_ending(p)
     attacks.update(check_drive(p))
     frames, schedule = p.boss_frames
     inks = Counter(g for q in paint if not q.get(103) for g in tags(q))

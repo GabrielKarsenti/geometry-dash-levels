@@ -92,9 +92,9 @@ def shaft(p, w, h, u, code, flight, b):
     R = min(0.24 * w, xlim - gw / 2 - 0.3, 0.42 * top)
     if R >= 2.2:
         sc = top - R - gw / 2 - 0.1
-        radii = (1, 0.55) if code else (1, 0.66, 0.34)
+        radii = (1,) if code or w < 19 else (1, 0.55)
         for j, f in enumerate(radii):
-            arc = _spiral(0, sc, R * f, R * f, 0, 180, max(3, round(6 * f)))
+            arc = _spiral(0, sc, R * f, R * f, 0, 180, max(3, round(5 * f)))
             run(arc, gw * (1 if j == 0 else 0.85), groove, 5)
             if j == 0 and wire:
                 run(arc, ww, wire, 7)
@@ -110,7 +110,7 @@ def shaft(p, w, h, u, code, flight, b):
     # 2. Cloud scroll at the far end: two curls parting from the current.
     start = bottom + gw
     rc = min(0.085 * w, 0.16 * top)
-    if rc >= 1.4:
+    if rc >= 2.15 and (flight or b > 176):
         st = bottom + rc + gw / 2 + 0.1
         join = st + 1.05 * rc
         if join + 6 < spine_end:
@@ -129,14 +129,14 @@ def shaft(p, w, h, u, code, flight, b):
         sg = 1 if int(abs(b) * 2) % 2 == 0 else -1
         d = span / pieces
         A = 0.33 * w * min(1.0, d / 60)
-        n = max(4, min(8, round(d / 12)))
+        n = max(3, min(6, round(d / 19)))
         for i in range(pieces):
             a0 = start + i * d
             pts = bezier((0, a0), (sg * A, a0 + d / 3), (-sg * A, a0 + 2 * d / 3), (0, a0 + d), n)
             run(pts, gw, groove, 4)
             if lip:
                 run(pts, lw, lip, 6, dx=0.3 * gw, hd=True)
-        if pieces == 2 and wire:
+        if pieces == 2 and wire and flight:
             # A single small curl leaves the current where the two curves meet.
             sm = start + d
             rk = min(0.075 * w, 0.2 * d)

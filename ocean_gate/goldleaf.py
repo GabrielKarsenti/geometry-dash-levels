@@ -247,12 +247,12 @@ def carp(p, copper):
             p.line(*a, *b, 0.35, c["gill"], 30, hd=True)
 
     # 9. Fin ray tips: a bright bead on every other ray end of the four fans.
-    for g,(root, edge) in zip(p.fan_axes[copper],_kfans(fr),strict=True):
+    for g, (root, edge) in zip(p.fan_axes[copper], _kfans(fr), strict=True):
         for j in (0, 2, 4, 6):
             qx, qy = edge[j]
             ux, uy = _unit(qx - root[0], qy - root[1])
             a = degrees(atan2(uy, ux))
-            gem(p, qx - ux * 1.0, qy - uy * 1.0, 2.0, 0.55, c["tip"], 30, a, hd=True,g=g)
+            gem(p, qx - ux * 1.0, qy - uy * 1.0, 2.0, 0.55, c["tip"], 30, a, hd=True, g=g)
 
 
 # ---------------------------------------------------------------------------

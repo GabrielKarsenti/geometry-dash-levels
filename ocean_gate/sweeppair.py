@@ -58,7 +58,7 @@ if __name__ == "__main__":
     inputs = [None, *[t[0] for t in pair[0][1].touches]]
     print(run(None), flush=True)
     with ProcessPoolExecutor(
-        max_workers=4, mp_context=mp.get_context("spawn"), initializer=init, initargs=(name,)
+        max_workers=2, mp_context=mp.get_context("spawn"), initializer=init, initargs=(name,)
     ) as pool:
         results = list(pool.map(run, inputs, chunksize=3))
     Path("checks", name + "-skip-sweep.json").write_text(json.dumps(results, indent=1))

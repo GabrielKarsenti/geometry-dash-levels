@@ -128,7 +128,8 @@ def terrace(p, x, y, dx, dy, steps, c, z=0, *, hd=True):
 def shoal(p, x, y, w, n, seed, c, z=0, *, h=17, rise=0, direction=1, scale=1, hd=True):
     """Fish follow a loose pair of S curves, with a few pale glints on their backs."""
     from .silverside import lanes
-    groups=lanes(p,seed,direction,n)
+
+    groups = lanes(p, seed, direction, n)
     rng = Random(seed)
     with p.place(x, y, z=z, hd=hd):
         for j in range(n):
@@ -138,7 +139,7 @@ def shoal(p, x, y, w, n, seed, c, z=0, *, h=17, rise=0, direction=1, scale=1, hd
             s = rng.uniform(3.18, 8.34) * (1.35 - abs(t - 0.5)) * scale
             tilt = degrees(atan2(rise + 3.64 * h * cos((t + 0.084) * 6.28), w))
             r, q = center(-s * 0.52 * direction, tilt)
-            first=len(p.ob)
+            first = len(p.ob)
             p.oval(a, b, s, s * 0.282, c, 0, tilt)
             blade(p, a + r, b + q, s * 0.352, s * 0.343, c, 0, -90 * direction + tilt)
             if j % 3 == 1:
@@ -157,10 +158,12 @@ def shoal(p, x, y, w, n, seed, c, z=0, *, h=17, rise=0, direction=1, scale=1, hd
                 p.oval(
                     a + 0.2 * s * direction, b + 0.2 * s, s * 0.28, s * 0.1, c, 1, tilt - 19 * direction
                 )
-            g=groups[min(len(groups)-1,int((t if direction<0 else 1-t)*len(groups)))]
+            g = groups[min(len(groups) - 1, int((t if direction < 0 else 1 - t) * len(groups)))]
             if g:
                 from .schools import bind
-                for q1 in p.ob[first:]:bind(q1,g)
+
+                for q1 in p.ob[first:]:
+                    bind(q1, g)
 
 
 def pelagic(p):

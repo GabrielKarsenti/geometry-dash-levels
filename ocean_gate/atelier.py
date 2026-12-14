@@ -181,9 +181,29 @@ def taper(p, pts, widths, c, z=0, **kw):
     assert len(widths) == len(pts)
     # Tiny flexing highlights read as strokes at normal game scale.
     # Joining them with a strip avoids triangulating a very thin polygon.
-    if p.layer in (14, 15, 16, 17, 18, 19, 21, 22, 23, 24) and max(widths) * p.s < (
-        2.9 if kw.get("hd") else 1.77
-    ):
+    if p.layer in (
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        28,
+        30,
+        38,
+        40,
+        42,
+        46,
+        48,
+    ) and max(widths) * p.s < (3.42 if kw.get("hd") else 2.36):
         for j, ((a, b), (x, y)) in enumerate(itertools.pairwise(pts)):
             w = (widths[j] + widths[j + 1]) * 0.5
             if w * p.s < 0.15:
@@ -444,6 +464,7 @@ def create():
     p.section(fittings.traffic)
     p.section(fittings.cast)
     from .schools import animate
+
     p.section(animate)
     from .guardian import challenge
     from .homecoming import homecoming

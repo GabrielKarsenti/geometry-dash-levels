@@ -164,7 +164,7 @@ def carve(s, d, c, tip):
             2,
         )
 
-    s.limb('tail')
+    s.limb("tail")
     # Serrated fan tail: long and short tips alternate, notch at the fork.
     P6, tg6, _ = frame(1.0)
     A = P(0.92)

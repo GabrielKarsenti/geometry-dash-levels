@@ -84,7 +84,7 @@ def carve(s, d, c, tip):
     f.tri(BL, SL, C0, INK, 2)
     f.tri(SL, G0, C0, NIGHT, 2)
 
-    s.limb('ribbons')
+    s.limb("ribbons")
     # --- z3-z5: ribbon tentacles trailing to the foot (19 calls). ---
     # The main ribbon sweeps out and rolls into a tight curl.
     M = [
@@ -143,7 +143,7 @@ def carve(s, d, c, tip):
     f.tri(bot[0], top[1], bot[1], PLUM, 5)
     f.tri(bot[2], top[3], bot[3], VIOL, 5)
 
-    s.limb('bell')
+    s.limb("bell")
     # --- z6: the folded orchid bell, tilted, pleats round a hub (14 tris). ---
     H = P(0.06 + 0.04 * v2, 0.26)
     Dm = [

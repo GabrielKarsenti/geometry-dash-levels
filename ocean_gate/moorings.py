@@ -11,8 +11,7 @@ from dataclasses import dataclass
 from layout import X
 from vectors import bezier, gem
 
-from .anchorage import cradle
-from .atelier import mist, shape_size, streak, taper
+from .atelier import shape_size, streak, taper
 from .quays import pier
 
 INK = "041223"
@@ -51,31 +50,42 @@ def react(p, gate):
 
 def keel(p, w, u, b, kind, c, extra):
     """One two-colour socket under each shutter, sized to its true travel."""
-    red=(16.4<b<26.8 or 111.5<b<128 or 145<b<159 or b>170)
-    full=kind in ("split","flight")
-    edge="e0894e" if red else "619995"
-    beam=LACQUER if red else "134a50"
-    shadow="10152a" if red else "051527"
-    depth=max(26 if not full else 40,extra+5)
-    x=.5*w+4.2
-    p.rect(0,-u*depth*.5,w+6.8,depth,shadow,0)
-    p.rect(0,-u*depth*.49,w+2.8,depth*.94,beam,1)
-    p.rect(0,-u*depth*.47,w-3.1,depth*.86,INK,2)
-    p.rect(0,-u*(depth-2),w+8,3.8,shadow,2)
-    p.rect(0,-u*(depth-2.4),w+6,1.1,edge,3)
-    p.shape(3628,0,-u*(depth+2.9),w+6,-u*8.4,shadow,1)
-    gem(p,0,-u*depth,w*.42,7.5,GOLD,3)
-    gem(p,0,-u*depth,w*.29,5,beam,4)
-    for side in (-1,1):
-        p.line(side*x,-u*4,side*x,-u*(depth-3),1.2,edge,3)
+    red = 16.4 < b < 26.8 or 111.5 < b < 128 or 145 < b < 159 or b > 170
+    full = kind in ("split", "flight")
+    edge = "e0894e" if red else "619995"
+    beam = LACQUER if red else "134a50"
+    shadow = "10152a" if red else "051527"
+    depth = max(26 if not full else 40, extra + 5)
+    x = 0.5 * w + 4.2
+    p.rect(0, -u * depth * 0.5, w + 6.8, depth, shadow, 0)
+    p.rect(0, -u * depth * 0.49, w + 2.8, depth * 0.94, beam, 1)
+    p.rect(0, -u * depth * 0.47, w - 3.1, depth * 0.86, INK, 2)
+    p.rect(0, -u * (depth - 2), w + 8, 3.8, shadow, 2)
+    p.rect(0, -u * (depth - 2.4), w + 6, 1.1, edge, 3)
+    p.shape(3628, 0, -u * (depth + 2.9), w + 6, -u * 8.4, shadow, 1)
+    gem(p, 0, -u * depth, w * 0.42, 7.5, GOLD, 3)
+    gem(p, 0, -u * depth, w * 0.29, 5, beam, 4)
+    for side in (-1, 1):
+        p.line(side * x, -u * 4, side * x, -u * (depth - 3), 1.2, edge, 3)
         # Two sloped rails run directly from the visible lip to the heel.
-        reach=(13 if full else 8) + (3 if red else 0)
-        p.shape(693,(x+reach*.5)*side,-u*depth*.55,-side*reach,u*depth*.69,beam,2)
-        p.line(side*(x+reach),-u*depth*.205,x*side,-u*depth*.89,2.2,shadow,3)
-        p.line(side*(x+reach-.4),-u*depth*.205,x*side,-u*depth*.8,1.0,edge,4,hd=True)
-        p.rect(side*(x+reach*.4),-u*6,reach+5,4.4,shadow,3)
-        p.rect(side*(x+reach*.4),-u*5,reach+4.3,1.2,GOLD,4)
-    p.shape(1888,0,-u*6,w*3.7,26,c,3,hd=True)
+        reach = (13 if full else 8) + (3 if red else 0)
+        p.shape(
+            693, (x + reach * 0.5) * side, -u * depth * 0.55, -side * reach, u * depth * 0.69, beam, 2
+        )
+        p.line(side * (x + reach), -u * depth * 0.205, x * side, -u * depth * 0.89, 2.2, shadow, 3)
+        p.line(
+            side * (x + reach - 0.4),
+            -u * depth * 0.205,
+            x * side,
+            -u * depth * 0.8,
+            1.0,
+            edge,
+            4,
+            hd=True,
+        )
+        p.rect(side * (x + reach * 0.4), -u * 6, reach + 5, 4.4, shadow, 3)
+        p.rect(side * (x + reach * 0.4), -u * 5, reach + 4.3, 1.2, GOLD, 4)
+    p.shape(1888, 0, -u * 6, w * 3.7, 26, c, 3, hd=True)
 
 
 def collar(p, w, u, b, kind, ch):

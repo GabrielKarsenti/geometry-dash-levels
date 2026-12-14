@@ -10,7 +10,9 @@ from math import cos, hypot, radians, sin
 import numpy as np
 
 FIELD = {
-    "octopus":"b642b9","tentacle":"813ea2","ribbonfish":"3eb3bd",
+    "octopus": "b642b9",
+    "tentacle": "813ea2",
+    "ribbonfish": "3eb3bd",
     "surge": "189aca",
     "turtle": "37cd94",
     "crane": "fafeef",
@@ -25,7 +27,9 @@ FIELD = {
 # A clean hit boundary is backed with the animal's own shadow colour.
 # The pelagic forms splay beyond it. No dark medallion is drawn around them.
 WASH = {
-    "octopus":"372359","tentacle":"241040","ribbonfish":"0f2953",
+    "octopus": "372359",
+    "tentacle": "241040",
+    "ribbonfish": "0f2953",
     "surge": "0e2c60",
     "turtle": "0f4250",
     "spirit": "2a2857",
@@ -87,10 +91,10 @@ class Brush:
 def draw(s, d, c, name):
     from . import kageika, minokasago, onihitode, uzushio
     from .emissaries import PENS
-
     from .ribbons import PENS as animals
+
     if name in animals:
-        animals[name](Brush(s,d,c),s.source)
+        animals[name](Brush(s, d, c), s.source)
         return
     if name in PENS:
         PENS[name](Brush(s, d, c), s.source)

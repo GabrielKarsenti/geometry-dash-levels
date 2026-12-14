@@ -77,7 +77,7 @@ def reef(s, d, c, tip):
     swing = 1 if c.serial % 3 else -1
     r = c.radius
     for j in (2, -2, -1, 1, 0):
-        s.limb(1 if j>0 else -1 if j<0 else None)
+        s.limb(1 if j > 0 else -1 if j < 0 else None)
         sign = 1 if j > 0 else -1 if j < 0 else swing
         q = abs(j)
         x = j * 0.416 * d.width

@@ -57,6 +57,10 @@ class Tooth:
             self.blade(0, -(u + lo) / 2, 2 * a, -(u - lo + 0.09), pigment, z)
 
     def seam(self, a, b, w, col, z, *, hd=False):
+        from math import dist
+
+        if w < 0.17 or dist(a, b) * w < (0.8 if hd else 0.31):
+            return
         self.p.line(*rot(*a, self.a), *rot(*b, self.a), w, self.ink(col), z, hd=hd)
 
     def cut(self, a, b, c, color, z, *, hd=False):
@@ -96,8 +100,19 @@ def hazard(p, idx):
     if style.hand:
         c = replace(c, serial=c.serial // 2 * 2 + int(style.hand > 0))
     if style.name in wildlife.FIELD:
-        if style.name in {"surge", "crane", "spirit", "turtle","octopus","tentacle","ribbonfish"}:
-            d = replace(d, angle={"octopus": -13, "tentacle":0,"ribbonfish":0, "surge": 0, "crane": 11, "spirit": -5, "turtle": 16}[style.name])
+        if style.name in {"surge", "crane", "spirit", "turtle", "octopus", "tentacle", "ribbonfish"}:
+            d = replace(
+                d,
+                angle={
+                    "octopus": -13,
+                    "tentacle": 0,
+                    "ribbonfish": 0,
+                    "surge": 0,
+                    "crane": 11,
+                    "spirit": -5,
+                    "turtle": 16,
+                }[style.name],
+            )
         elif style.name == "lion":
             # Side profiles keep their eyes looking upstream.
             d = replace(d, angle=(-18, 7, 16, -8)[s.source % 4])
@@ -131,7 +146,7 @@ def hazard(p, idx):
         if style.name == "ray":
             wildlife.stoop(wildlife.Brush(s, d, c), p.volley[idx])
     s.limb()
-    p.anatomy[idx]=s.parts
+    p.anatomy[idx] = s.parts
     p.temper[idx] = d
 
 

@@ -110,6 +110,17 @@ def supported(p, delta):
 # Short catches proven functional in the paired single-input omission sweep.
 # Coordinates are measured on the settled panel, from its left edge.
 GUARDS = {
+    26: (146, 218),
+    95: (204, 236),
+    138: (270, 352),
+    139: (172, 250),
+    13: (320, 389),
+    109: (151, 231),
+    163: (217, 278),
+    165: (167, 247),
+    45: (155, 234),
+    168: (213, 242),
+    187: (221, 263),
     119: (0, 40),
     29: (83, 111),
     97: (0, 44),
@@ -142,7 +153,7 @@ def keep(m, deck, feet, index):
     # are functional. Keep the recovery runs on the way into the dash.
     if deck.kind in ("gallery", "lockbase"):
         return [(deck.l, deck.r)]
-    ranges = requires(m, deck, 10, 13)
+    ranges = requires(m, deck, 1.25, 10.5)
     if index in GUARDS:
         a, b = GUARDS[index]
         ranges.append((deck.l + a, deck.l + b))
@@ -150,7 +161,7 @@ def keep(m, deck, feet, index):
         if abs(y - deck.y) < 0.36 and deck.l - 1 <= x <= deck.r + 1:
             ranges.append((x - pad, x + pad))
     if index == 142:
-        ranges.append((deck.l+964, deck.l+1025))
+        ranges.append((deck.l + 964, deck.l + 1025))
     results = []
     for x, y in joined(ranges, 22):
         l = max(deck.l, x)
@@ -165,7 +176,7 @@ def keep(m, deck, feet, index):
             mid = min(deck.r - 19.5, max(deck.l + 19.5, (l + r) / 2))
             l, r = max(deck.l, mid - 19.5), min(deck.r, mid + 19.5)
         results.append((l, r))
-    return joined(results, 22)
+    return joined(results, 19)
 
 
 @dataclass
@@ -199,8 +210,8 @@ def plan():
         rests = keep(m, deck, feet, j)
         # Group the closest spans until every island has a physical plate.
         while sum(ceil((r - l) / 269.9) for l, r in rests) > len(indices):
-            k=min(range(len(rests)-1), key=lambda i: rests[i+1][0]-rests[i][1])
-            rests[k:k+2]=[(rests[k][0],rests[k+1][1])]
+            k = min(range(len(rests) - 1), key=lambda i: rests[i + 1][0] - rests[i][1])
+            rests[k : k + 2] = [(rests[k][0], rests[k + 1][1])]
         before += deck.w
         after += sum(r - l for l, r in rests)
         if rests == [(deck.l, deck.r)]:

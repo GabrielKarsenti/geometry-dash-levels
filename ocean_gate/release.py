@@ -183,10 +183,11 @@ def returning(p):
         fade=2.51,
     ):
         body = p.group()
-        p.first_return=body
-        p.alpha(142.63,body,0)
+        p.first_return = body
+        p.alpha(142.63, body, 0)
         from .dissolve import ramp
-        ramp(p,body,162.13,164.45,0,1)
+
+        ramp(p, body, 162.13, 164.45, 0, 1)
         p.move(158.14, body, 0, -32, 4, ease=1)
         p.move(162.18, body, 0, 34, 4, ease=1)
         p.move(166.2, body, 0, 38, 4.2, ease=1)

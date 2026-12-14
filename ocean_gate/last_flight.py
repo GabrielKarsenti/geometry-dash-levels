@@ -13,7 +13,7 @@ from pathlib import Path
 
 import imageio_ffmpeg
 
-from board import world
+from board import ease
 from canvas import T
 from safe import sha
 from view_motion import camera_y
@@ -28,7 +28,10 @@ W, H = 1440, 928
 FPS = 60
 CHAPTERS = {
     "flight": (181.0, STOP - 0.03, "Last flight"),
-    "guardian": (93.25, 115.0, "The guardian"),
+    "guardian": (93.25, 165.3, "The guardian"),
+    "freedom": (155.56, 165.37, "The release"),
+    "reef": (80.3, 88.9, "The reef"),
+    "course": (0.0, STOP - 0.03, "Ocean gate"),
     "tide": (46.25, 68.89, "The tide"),
 }
 
@@ -37,11 +40,19 @@ def load_stage(label, start):
     global stage, first
     stage = readback(label)
     first = start
+    stage.zooms = [(t, q) for t, i, q in stage.tween if i == 1913]
 
 
 def draw_frame(j):
     beat = first + j / (FPS * T)
-    zoom = world(stage, beat)[-1]
+    zoom = 0.8
+    for t, q in stage.zooms:
+        if t > beat:
+            break
+        amt = ease((beat - t) * T / q[10] if q[10] else 1, q.get(30, 0))
+        zoom += amt * (q[371] - zoom)
+    if beat < 0.002:
+        zoom = 0.875
     margin = None
     if beat < stage.hide_at:
         margin = float(495 / zoom * H / W / 2 - abs(camera_y(stage, beat) - stage.m.at(beat)) - 18)

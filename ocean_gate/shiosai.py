@@ -116,7 +116,7 @@ def carve(s, d, c, tip):
     f.tri(P(-0.93, -0.30), P(-0.60, -0.50), P(-0.88, 0.05), MIST, 5)
     f.tri(P(-0.16, 0.19), P(0.26, 0.21), P(0.04, 0.36), INK, 5)
 
-    s.limb('finger')
+    s.limb("finger")
     # --- z6: the big outer finger (dactyl) curling over the apex. ---
     O = [
         P(0.97, 0.18),
@@ -187,7 +187,7 @@ def carve(s, d, c, tip):
     f.tri(P(0.86, 0.36), P(0.82, 0.52), P(0.99, 0.46), FLUTE, 8)
     f.tri(P(-0.80, -0.10), P(-0.84, 0.06), P(-0.99, -0.06), CREAM, 8)
 
-    s.limb('finger')
+    s.limb("finger")
     # --- z9-z10: stinging tip on the big finger, cream point on the small. ---
     f.tri(TB, _mix(TB, O[3], 0.6), _mix(TB, I[3], 0.66), tip, 9)
     f.tri(TS, _mix(TS, L[2], 0.45), _mix(TS, J[2], 0.5), CREAM, 9)
