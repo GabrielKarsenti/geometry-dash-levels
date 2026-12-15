@@ -239,5 +239,3 @@ def undertow(p):
     p.curls = {}
     for j, box in enumerate(p.route.musicboxes):
         chamber(p, box, bool(j))
-    for scene in SURGES:
-        flying(p, scene)

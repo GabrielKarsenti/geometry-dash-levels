@@ -109,6 +109,13 @@ def cast(p):
         b = X.beat(x + sum(drift.get(g, 0) for g in gs))
         if b > 184.55:
             gs.append(p.gate_out if b > 186.5 else p.tide_out)
+        if idx == p.launch_index:
+            from .landing import launch
+
+            with p.place(x, y + h * 0.5, z=-70, layer=30, g=gs):
+                launch(p, w)
+            p.skin_bindings[idx] = (first, len(p.ob))
+            continue
         if i == 207:
             c = o[21]
             if x + w * 0.5 > p.end_x:

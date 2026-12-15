@@ -77,15 +77,11 @@ def beaches(p):
     for o in p.builtins:
         if o[1] == 35 and o[3] == 0:
             coverage.append((o[2] - 21, o[2] + 21))
-    coverage.append((-303, 49))
-    from .dripstone import weep
-    from .lacquer import biome
-
     p.pylons = []
     p.runways = []
     p.springs = []
     for a, b in joined(coverage, 6):
-        n = 1 if a < 0 else ceil((b - a) / 260)
+        n = ceil((b - a) / 260)
         for j in range(n):
             lo = a + j * (b - a) / n
             hi = a + (j + 1) * (b - a) / n
@@ -95,24 +91,6 @@ def beaches(p):
                 first = len(p.ob)
                 depth = min(25.75, 13.8 + (hi - lo) * 0.117)
                 beat = X.beat(x)
-                kind = biome(beat)
-                # The native floor is the lowest playable surface. Reserve
-                # the empty water below a few plinths for one falling drip.
-                if (
-                    4.1 < beat < 182
-                    and kind not in {"memory", "glass"}
-                    and hi - lo >= 127
-                    and (not p.springs or x - p.springs[-1][0] > 1030)
-                ):
-                    with p.place(hd=True):
-                        weep(p, hi - lo, depth, 1, beat, kind)
-                    p.springs.append((x, beat, kind))
-                if lo < 0:
-                    from .landing import launch
-
-                    launch(p, lo, hi)
-                    p.runways.append((lo, hi, first, len(p.ob)))
-                    continue
                 raft(
                     p,
                     hi - lo,

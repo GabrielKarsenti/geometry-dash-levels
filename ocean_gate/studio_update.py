@@ -28,9 +28,9 @@ def run(name, directory, apply=False):
         raise SystemExit("The exported copy has changed. The game save was left alone.")
     if not apply:
         receipt = verify(name)
+        assert receipt["same_input_plan"] and receipt["same_trial_outcomes"]
         print(
-            "Checked the archived copy only. Other levels retained:",
-            receipt["offline_restore"]["retained"],
+            "Checked the export against the prior course and input plan. The game save was left alone."
         )
         return
     try:
@@ -58,7 +58,7 @@ def run(name, directory, apply=False):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("label", choices=["SunsetW11D"])
+    ap.add_argument("label", choices=["SunsetW12A"])
     ap.add_argument("folder", type=Path)
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()

@@ -36,17 +36,12 @@ def entrances(p):
 
 def crown(p, h, s, c, group):
     with p.place(0, s * (h - 1.75), g=group, z=13):
-        # A half-open lotus set into the two gilded ends.
-        p.oval(0, 0, 24, 8.5, NIGHT)
-        for t in (-1, 1):
-            x = t * 6.55
-            p.oval(x, -0.32 * s, 10.5, 5.58, BRONZE, 1, -s * t * 17)
-            p.oval(x, 0, 10.0, 4.19, HONEY, 2, -s * t * 17)
-            p.oval(x, 0.56 * s, 7.6, 1.08, IVORY, 3, -s * t * 16, hd=True)
-        gem(p, 0, 1.55 * s, 13, 13.6, p.lights["embers"], 3)
-        gem(p, 0, 1.75 * s, 9.6, 9.9, "693323", 4)
-        gem(p, 0, 1.9 * s, 6.1, 6.3, c, 5)
-        p.oval(-0.55, 2.65 * s, 1.85, 2.67, IVORY, 6, -s * 32, hd=True)
+        # Slim motion pin in the colour of the actual mode.
+        gem(p, 0, 1.26 * s, 19.8, 12.8, NIGHT, 1)
+        gem(p, 0, 1.6 * s, 16.4, 9.74, HONEY, 2)
+        gem(p, 0, 1.8 * s, 10.61, 7.39, BRONZE, 3)
+        gem(p, 0, 1.93 * s, 7.45, 5.22, c, 4)
+        p.oval(-0.48, s * 2.31, 3.09, 1.31, IVORY, 5, -s * 14, hd=True)
 
 
 def wash(p, idx, i, c, at, w, h):
@@ -63,11 +58,11 @@ def wash(p, idx, i, c, at, w, h):
     p.alpha(at - 0.78, breath, 0.91, 0.69)
     p.alpha(at + 0.04, breath, 0, 0.45)
     p.alpha(max(0.012, at - 9.25), chase, 0)
-    p.alpha(at - 0.08, chase, 0.93, 0.1)
+    p.alpha(at - 0.08, chase, 0.74, 0.1)
     p.alpha(at + 0.05, chase, 0, 0.81 * life)
-    p.scale(at - 0.01, chase, origin, 1.58, 0.94 * life, ease=3)
+    p.scale(at - 0.01, chase, origin, 1.35, 0.94 * life, ease=3)
     p.alpha(max(0.012, at - 9.25), trail, 0)
-    p.alpha(at - 0.02, trail, 1, 0.098)
+    p.alpha(at - 0.02, trail, 0.62, 0.098)
     p.alpha(at + 0.1, trail, 0, life * 0.80)
     p.move(
         at + 0.006, trail, -40 if i in (99, 101) else -61, 6 if i in (745, 1331) else 0, life, ease=3
@@ -77,14 +72,11 @@ def wash(p, idx, i, c, at, w, h):
     p.shape(1888, 0, 0, 8.95 * w, 4.8 * h, ("020921", 0.34), -99 - p.z, g=breath, hd=True)
     with p.place(z=-18, g=breath):
         p.glow(0, 0, 7.4 * w, 3.63 * h, c, 0, 0.44)
-        for s in (-1, 1):
-            p.oval(s * 0.95 * w, 0, w * 0.62, h * 1.71, (c, 0.18, True), 1, hd=True)
-            p.glow(s * 0.98 * w, 0, 43, 2.67 * h, c, 2, 0.74, hd=True)
     with p.place(z=-14, g=chase):
         # A luminous pressure wave. Its transparent field remains below
         # the color rim, player, mode pin and the approach to the next orb.
         lens(p, 0, 0, 2.18 * w, 2.11 * h, (c, 0.34, True), 1)
-        p.glow(0, 0, 4.75 * w, 2.5 * h, cold, 2, 0.46, hd=True)
+        p.glow(0, 0, 4.75 * w, 2.5 * h, cold, 2, 0.26, hd=True)
         for s in (-1, 1):
             p.oval(w * s, 0, 2.68, 0.87 * h, (cold, 0.94, True), 2)
             p.oval(0.8 * w * s, 0.62 * h * s, 2.68, 0.34 * h, (cold, 0.7, True), 2, -7, hd=True)
@@ -98,10 +90,6 @@ def wash(p, idx, i, c, at, w, h):
                 p.oval(-12, s * h * 0.64, 3.32, 13, cold, 0, -s * 28)
             else:
                 streak(p, 6, s * 0.27 * h, -43, s * 0.25 * h, 2.58, cold, 0)
-            gem(p, -20 - 5 * s, s * h * 0.68, 2.87, 5.27, IVORY, 1, hd=True)
-            p.dot(-35, s * h * 0.43, 2.46, cold, 1, hd=True)
-            p.glow(-14, s * h * 0.45, 54, 26, c, 0, 0.59, hd=True)
-        streak(p, 10, 0, -63, 0, 3.91, ("ffefaf", 0.72, True), 1, hd=True)
     p.ripples[idx] = (at, breath, chase, trail, origin, life)
 
 
@@ -134,9 +122,6 @@ def aperture(p, idx, i, x, h, width):
         p.move(at + 0.23, pin, 0, -5.65 * s, 0.52, ease=1)
         with p.place(s=0.82 if narrow else 1):
             crown(p, h / (0.82 if narrow else 1), s, c, pin)
-    if not narrow:
-        with p.place(z=7, hd=True):
-            watermark(p, w, h, c, p.ripples[idx][1])
     with p.place(z=23, s=0.84 if narrow else 1):
         glyph(p, i, c)
     p.thresholds[idx] = (start, len(p.ob), at, i)

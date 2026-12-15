@@ -30,28 +30,10 @@ def pearl(p, i, b, o):
         p.alpha(b - 0.76, ink, 1, 0.46)
         p.alpha(b + 0.01, ink, 0, 0.35)
         p.shape(1888, 0, 0, d * 3.49, d * 3.33, ("030822", 0.31), -99 - p.z, g=ink, hd=True)
-    p.glow(0, 0, d * 2.19, d * 2.14, c if i != 1330 else "ffc769", 0, 0.50, hd=True)
+    p.glow(0, 0, d * 2.19, d * 2.14, c if i != 1330 else "ffc769", 0, 0.34, hd=True)
     p.dot(0, 0, d + 2.44, INK, 1)
     p.dot(0, 0, d, edge, 2)
     p.dot(0, 0, d - 2.34, INK, 3)
     a = (122 if i not in DASH else 60) - o.get(6, 0)
-    x, y = polar(0.486 * d, a)
+    x, y = polar(0.478 * d, a)
     p.oval(x, y, 7.52, 1.38, p.lights["foam"], 4, a - 90, hd=True)
-    # Two brass petals cup each live pearl. The central game color and the
-    # double-tap switches stay exposed. No straight whiskers on dash orbs.
-    from vectors import gem
-
-    from .atelier import streak
-
-    pitch = 69 - o.get(6, 0) if i in DASH else (57 if i in (1330, 1594) else 126)
-    for j in (-1, 1):
-        angle = pitch if j > 0 else pitch + 180
-        x, y = polar(d * 0.497, angle)
-        p.oval(x, y, 12.77, 5.65, INK, 5, angle - 90, hd=True)
-        p.oval(x, y, 11.26, 3.92, "cb7a38", 6, angle - 90, hd=True)
-        p.oval(x, y, 10.41, 2.13, "ffe3a7", 7, angle - 90, hd=True)
-        gem(p, x, y, 4.97, 5.95, edge, 8, angle - 90, hd=True)
-        gem(p, x, y, 2.35, 3.6, INK, 9, angle - 90, hd=True)
-        x1, y1 = polar(d * 0.487, angle + 23)
-        x2, y2 = polar(d * 0.49, angle + 44)
-        streak(p, x1, y1, x2, y2, 1.72, "ffefd0", 8, hd=True)

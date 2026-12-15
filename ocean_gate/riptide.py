@@ -61,5 +61,5 @@ def guardrails():
                 gaps.append(-999)
             gaps.append(np.min(((yy - y) * u - rr - half)[close]))
         if gaps and min(gaps) >= 20.0:
-            guards[j] = Boundary(float(height), u > 0, float(min(gaps)), half * 2, x)
+            guards[m.p.slots[j]] = Boundary(float(height), u > 0, float(min(gaps)), half * 2, x)
     return guards

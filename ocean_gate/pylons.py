@@ -12,8 +12,9 @@ from math import ceil
 
 from layout import X
 
-from . import w11_eaves
+from . import w12_dawn, w12_tide, w12_wing
 from .atelier import shape_size
+from .drift import ORDER
 from .moorings import Seat, react
 from .pier import biome
 from .points import Tooth
@@ -90,6 +91,19 @@ def housing(p, idx, seat, u, w, material, style):
             d = length / n
             trunk.append(len(p.ob))
             p.rect(0, -u * (j + 0.5) * d, w, d + 0.2, dark, 0)
+        if style in ("gate", "gallery", "landing", "quay"):
+            # One recess in the shadow of the gate. A continuous outer
+            # edge and a short, quiet ferrule, with no projecting braces.
+            run(-w * 0.025, w * 0.78, base, 1)
+            run(-w * 0.281, w * 0.14, lit, 2)
+            run(-w * 0.376, min(0.9, 0.07 * w), edge, 3)
+            if style == "gate":
+                p.rect(0, -u * 1.5, w + 0.5, 3, dark, 6)
+                p.rect(0, -u * 2.5, w - 0.74, 0.83, edge, 7)
+            p.pylons.append(
+                Shaft(idx, p.ox, u, p.oy, p.oy - seat + stop, w, material, tuple(trunk), style)
+            )
+            return
         run(-w * 0.055, w * 0.74, base, 1)
         run(-w * 0.237, w * 0.16 if temple else w * 0.109, lit, 2)
         if not broad:
@@ -137,6 +151,15 @@ def housing(p, idx, seat, u, w, material, style):
     p.pylons.append(Shaft(idx, p.ox, u, p.oy + seat, p.oy + stop, w, material, tuple(trunk), style))
 
 
+def flight_style(p, j):
+    k = ORDER.index(p.gallery[j])
+    if k < 3:
+        return "kelp", w12_tide
+    if k < 7:
+        return "ember", w12_dawn
+    return "glass", w12_wing
+
+
 def mount(p, j, gate, shift):
     obj = p.builtins[j]
     w, h = shape_size(obj)
@@ -161,7 +184,7 @@ def mount(p, j, gate, shift):
         stud = end - u * shelf
         # Cover the heel with a fixed collar. Only the inner lip moves.
         with p.place(z=51):
-            housing(p, j, stud, u, w + 4.5, region(beat), "gate")
+            housing(p, j, stud, u, w + 1.5, flight_style(p, j)[0], "gate")
     p.seats[j] = Seat(root, stud, end, wet, (a, len(p.ob)))
 
 
@@ -198,68 +221,54 @@ def panel(p, w, h, u, b, j, gate):
     length = (p.oy + u * h * 0.5 - seat.keeper) * u + 9
     assert length > travel + 12
     p.sleeves[j] = (length, travel)
-    p.rect(0, 0, w, h, ("081536", 0.046), 0)
+    material, mark = flight_style(p, j)
+    ink, base, lit, foil, edge = MATERIAL[material]
     with p.place(y=u * h * 0.5):
-        cy = -u * length / 2
-        p.rect(0, cy, w, length, ink, 1)
-        p.rect(0, cy, w - 2.35, length, base, 2)
-        p.rect(-w * 0.16, cy, w * 0.36, length, lit, 3)
-        p.rect(w * 0.14, cy, 0.96, length, edge, 4)
-        p.rect(-w * 0.37, cy, 1.07, length, foil, 5)
-        # One long reflection in the copper / glass replaces small studs.
-        d = min(42, length * 0.37)
-        p.shape(3624, 0, -u * (12 + d * 0.56), w * 0.29, d, edge, 6)
-        p.shape(3624, 0, -u * (12 + d * 0.56), w * 0.115, d * 0.74, base, 7)
-        style = {"moon": "glass", "ember": "shrine"}.get(material, material)
-        with p.place(z=10):
-            w11_eaves.crest(Ink(Tooth(p, 0), w * 0.5, depth=-u), style)
-        p.rect(0, -u * 0.69, w, 1.26, foil, 18)
-        p.rect(0, -u * 2.5, w * 0.88, 1.51, gate.channel, 21)
-        p.oval(0, -u * 3.5, w * 0.84, 3.21, gate.channel, 21)
-        p.shape(1888, 0, -u * 2.2, w * 2.6, 19, gate.channel, 22, hd=True)
-        p.rect(w * 0.27, cy, 1.23, length * 0.79, gate.channel, 22)
+        centre = -u * length / 2
+        # Edge of the moving pigment is the edge of the collider. The
+        # shaft overlaps the opaque well throughout the full stroke.
+        p.rect(0, centre, w, length, ink, 1)
+        p.rect(0, centre, w - 2.5, length, base, 2)
+        p.rect(-w * 0.18, centre, w * 0.31, length, lit, 3)
+        p.rect(-w * 0.372, centre, 1.31, length, edge, 4)
+        p.rect(w * 0.315, centre, 0.77, length, lit, 4)
+        # A different seal in each of three phrases. Split the lip light
+        # away from the engraving so even the tiny wing stays legible.
+        r = w * 0.478
+        height = 1.55 * r + 2.2
+        p.rect(0, -u * height * 0.5, w, height, ink, 6)
+        p.rect(0, -u * height * 0.5, w - 2.1, height - 1.7, "451b2e", 7)
+        with p.place(y=-u * 1.16, z=8):
+            mark.crest(Ink(Tooth(p, 0), r, depth=-u))
+        # A shallow swept lintel directs the eye to the open water.
+        for s in (-1, 1):
+            p.line(s * w * 0.13, -u * 2.55, s * w * 0.655, -u * 4.5, 2.23, ink, 17)
+            p.line(s * w * 0.2, -u * 2.43, s * w * 0.612, -u * 4.17, 1.03, foil, 18)
+        p.rect(0, -u * (height - 0.82), w, 0.76, edge, 17)
+        p.rect(0, -u * 1.76, w + 1.82, 3.49, ink, 17)
+        p.rect(0, -u * 0.93, w + 0.7, 1.86, foil, 18)
+        p.rect(0, -u * 0.48, w * 0.96, 0.96, gate.channel, 21)
+        p.oval(0, -u * (height + 1.3), w * 0.62, 1.04, gate.channel, 21)
+        p.shape(1888, 0, -u * 0.8, w * 1.94, 13, gate.channel, 22, hd=True)
 
 
 def gallery(p, j):
-    """Tie the exposed roofs to the frame of the last ship channel.
-
-    The post rides on the same parent as its roof. Use much narrower posts at the
-    two close tips for the silhouette of the returning guardian.
-    """
+    """Anchor the solitary tips. Keep air around neighbouring door pairs."""
     from .clearwater import sweep
 
-    if j not in (1671, 1673, 1674, 1675, 1677, 1679, 1680, 1681, 1682, 1683):
+    if j not in (1671, 1673, 1675, 1681):
         return
     c = sweep()[j]
     u = 1 if c.above else -1
-    if j in (1674, 1679):
-        # These shoulders coincide with a sliding upper rail. Nest the
-        # two pieces with a mortise behind the working panel, not a
-        # second pillar beside the rail.
-        with p.place(z=-86, layer=38):
-            p.rect(0, 20, 28, 47, "180f23", 0)
-            p.rect(-6, 21, 4, 40, "7c2532", 1)
-            p.rect(0, 24, 27, 1.4, "e89649", 2)
-        return
-    if j in (1682, 1683):
-        # Thin gold-and-ink tails leave the sunset clear between them.
-        with p.place(z=-94, layer=38):
-            housing(p, j, -u * 8, u, 16, "shrine", "gallery")
-        return
-    w = c.radius * {1671: 1.72, 1673: 1.69, 1675: 1.03, 1677: 1.62, 1680: 1.41, 1681: 1.58}[j]
     with p.place(z=-92, layer=38):
-        housing(p, j, -u * c.radius * 0.39, u, w, "shrine", "gallery")
+        housing(p, j, -u * c.radius * 0.39, u, c.radius * 0.88, "shrine", "gallery")
 
 
 def foot(p, j, b, w, h, u, span):
     """Selective breakwaters anchored at existing physical platforms."""
     if span or w < 21 or 64.3 < b < 76 or 146.9 < b < 153.3:
         return
-    if b > 176 or 40.32 < b < 46.84 or 131.7 < b < 136.03:
-        take = True
-    else:
-        take = j in {484, 485, 490, 494, 508, 536, 552, 575, 610, 613, 631, 643, 662}
-    if not take:
+    if b < 176.42:
         return
     # The front rim and the true height stay in the floating deck pass.
     # The wall falls away behind that rim, sharing its exact transform.

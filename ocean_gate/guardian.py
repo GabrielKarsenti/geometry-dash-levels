@@ -189,17 +189,13 @@ INDIGO = "060f29"
 
 
 def response(p, move, oid, g, data):
-    """Duplicate just the physical activation of a door, target only paint."""
-    m = p.builtins[move]
-    assert oid in (901, 1007, 1346) and m[1] == 901 and g > p.original_groups
-    props = {20: 79, 36: 1, 51: g, **data}
-    if m.get(62):
-        props.update({62: 1, 57: m[57]})
-    else:
-        assert m.get(11)
-        props.update({11: 1, 128: m[128], 129: m[129]})
+    """Only the three existing counterattacks illuminate the manta's mask."""
+    from .drift import MASK
+
+    assert move in p.mask_switches and oid in (901, 1007, 1346) and g > p.original_groups
+    props = {20: 79, 36: 1, 51: g, **data, 62: 1, 57: str(p.mask_switches[move])}
     p.boss_reactions[len(p.ob)] = move
-    p.obj(oid, m[2], m[3] if m.get(11) else 930, props)
+    p.obj(oid, X(MASK[move]), 930, props)
 
 
 def curve(x, anchors, columns=1):
@@ -497,6 +493,11 @@ def challenge(p):
     p.attacks = {}
     p.returns = {}
     p.boss_reactions = {}
+    p.mask_switches = {}
+    for move, template in p.mask_events.items():
+        signal = p.group(f"guardian | answer {move}")
+        p.mask_switches[move] = signal
+        p.ob.append({**template, 51: signal})
     group = p.group("guardian | trial")
     lock = p.group("guardian | passage")
     p.trial = (group, lock)

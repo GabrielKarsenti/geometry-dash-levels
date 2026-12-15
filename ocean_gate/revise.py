@@ -87,9 +87,9 @@ def update(label, previous, write):
     assert token == check["level_sha256"] and item["k2"] == TITLE and token != receipt["raw"]
     assert (
         check["portals"] == 52
-        and check["physical_surfaces"] + check["physical_edits"]["panels_removed"] == 1044
+        and check["physical_surfaces"] == 916
         and check["collider_skins"] + check["outer_falls"] == check["physical_surfaces"]
-        and check["outer_falls"] == 164
+        and check["outer_falls"] == 162
     )
     if write:
         # Two art builds can have a common gameplay ancestor. Compare
@@ -108,7 +108,7 @@ def update(label, previous, write):
             check["physical_edits"]["all_other_changes"] == 0
             and check["physical_edits"]["retimed_hazards"] == 42
         )
-        assert parity["same_input_plan"] and parity["same_trial_log"]
+        assert parity["same_input_plan"] and parity["same_trial_outcomes"]
         assert check["portal_ripples"] == 52 and check["speed_wakes"] == 10
         closed()
         assert path.read_bytes() == (OUT / "Ocean gate.gmd").read_bytes()
@@ -123,12 +123,7 @@ def update(label, previous, write):
         raw = digest(target)
         if raw == token:
             raise SystemExit("This build of Ocean gate is already installed. No changes were made.")
-        for alt in parity["optional_previews"]:
-            if raw == alt["raw"]:
-                assert alt["name"] in {"SunsetW10F", "SunsetW11B"} and alt["identical_physics"]
-                previous = alt["name"]
-                allowed = alt["raw"]
-                break
+        assert raw == allowed, "An edit was made to this level. The save was left alone."
         changed = [key for key in ("k4", "k48") if target[key] != item[key]]
     new, k, rows = splice(xml, allowed, item)
     encoded = encode(new)

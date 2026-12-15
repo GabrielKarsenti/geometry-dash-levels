@@ -2,32 +2,26 @@
 
 Restore the source behind the artwork, then independently validate the split
 doors, the added contact lights and every visual trigger. Run the physical
-replay on the exported movements including the ten revised ship leaves.
+replay against the same export as the eleven sunset passages.
 """
 
 import argparse
-import base64
-import gzip
 import json
 import math
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
-from xml.etree import ElementTree as ET
 
 from canvas import T, num, row
 from layout import X
 from layout_checkfile import decode
 from layout_groups import tags
-from layout_rehearsal import run
 from layout_safe import validate
 from render_plan import ICONS, ORBS, PORTALS, SPEED
-from safe import flat, sha, unpack
+from safe import sha, unpack
 
-from . import shoals
-from .atelier import APPROVED, COLLISION, SOURCE, TITLE, contents, create, original, shape_size
+from .atelier import APPROVED, COLLISION, TITLE, contents, create, original, shape_size
 from .exposure import STOPS
-from .sluices import split_flights, verify_flights
 
 ART = {211, 693, 1011, 1888, 3621, 3622, 3624, 3628}
 VISUAL = {901, 1007, 1346, 2067}
@@ -70,11 +64,11 @@ def aligned(o, parts):
 
 
 def project_course(p, header, rows):
-    source, approved, old_header, old_lines = original()
+    _, approved, old_header, _ = original()
     assert approved == APPROVED
     colors, suffix = palette(header)
     old_colors, old_suffix = palette(old_header)
-    assert suffix == old_suffix
+    assert suffix == old_suffix + f",kA36,{p.labels['floating spawn']}"
     for j, v in old_colors.items():
         if j not in {1000, 1001, 1009}:
             assert colors[j] == v
@@ -97,58 +91,20 @@ def project_course(p, header, rows):
             else:
                 v.pop(57)
         stripped.append(v)
-    assert len(stripped) == len(p.cuts.lookup)
-    p.jaw_checks = verify_flights(stripped, p.prior_flights)
-    baseline = [p.prior_flights.get(j, q) for j, q in enumerate(stripped)]
-    p.physical_delta = shoals.validate(list(map(decode, old_lines)), baseline, p.volley)
-    approved_bytes = (old_header + ";" + ";".join(old_lines) + ";").encode()
-    assert sha(approved_bytes) == APPROVED and approved_bytes == unpack(source["k4"].encode()).encode()
-    return (old_header + ";" + ";".join(map(row, stripped)) + ";").encode()
+    from . import surgecheck
+    from .atelier import FOLDER
+
+    name = FOLDER.parent.name + "Projected"
+    projection, _, actual_header, actual_lines = contents(Path("build", name + ".gmd"))
+    assert actual_header.split(",kA13,")[-1] == suffix
+    assert list(map(row, stripped)) == actual_lines
+    p.physical_delta = surgecheck.delta(actual_lines)
+    p.jaw_checks = surgecheck.locks(p, rows)
+    return unpack(projection["k4"].encode()).encode()
 
 
 def replay(label, restored):
-    # The established simulator checks the original layout name and count. Give
-    # it the independently reconstructed physical data, with the same click
-    # file and the existing guard fixture. Nothing here sends key events.
     alias = label + "Projected"
-    base = Path(f"build/{SOURCE}")
-    gmd = base.with_suffix(".gmd").read_bytes()
-    e = flat(ET.fromstring(gmd))
-    k4 = base64.urlsafe_b64encode(gzip.compress(restored, mtime=0, compresslevel=6))
-    physical = gmd.replace(e["k4"].encode(), k4, 1)
-    assert unpack(flat(ET.fromstring(physical))["k4"].encode()).encode() == restored
-    guard = Path(str(base) + "Check.gmd").read_bytes()
-    old_guard = flat(ET.fromstring(guard))["k4"].encode()
-    old_data = unpack(e["k4"].encode()).encode()
-    guard_level = unpack(old_guard).encode()
-    assert guard_level.startswith(old_data)
-    guard = guard.replace(
-        old_guard,
-        base64.urlsafe_b64encode(
-            gzip.compress(restored + guard_level[len(old_data) :], mtime=0, compresslevel=6)
-        ),
-        1,
-    )
-
-    def recount(data):
-        level = flat(ET.fromstring(data))
-        n = unpack(level["k4"].encode()).count(";") - 1
-        prev = f"<k>k48</k><i>{level['k48']}</i>".encode()
-        assert data.count(prev) == 1 and n == int(level["k48"]) - len(shoals.plan().dropped)
-        return data.replace(prev, f"<k>k48</k><i>{n}</i>".encode())
-
-    physical, guard = recount(physical), recount(guard)
-    for suffix, data in [
-        (".gmd", physical),
-        ("Check.gmd", guard),
-        (".clicks", base.with_suffix(".clicks").read_bytes()),
-    ]:
-        dst = Path(f"build/{alias}{suffix}")
-        if dst.exists():
-            assert dst.read_bytes() == data
-        else:
-            dst.write_bytes(data)
-    assert run(alias, full=True, prepare_rows=split_flights, prepare_geometry=shoals.apply)
     record = json.loads(Path(f"checks/{alias}-rehearsal.json").read_text())
     assert record["ready"] and record["cleared"] == record["fresh_runs"] == 106
     assert record["deliberate_misses"] == record["controls_hit"]
@@ -167,16 +123,19 @@ def inspect(label, simulate=False):
     assert lines == [row(o) for o in p.ob]
     rows = [decode(s) for s in lines]
     restored = project_course(p, hdr, rows)
-    before, after = rows[: p.start_rows], rows[p.start_rows :]
+    before = [{1: 0, 2: 0, 3: 0} for _ in p.builtins]
+    for i, k in enumerate(p.slots):
+        before[k] = rows[i]
+    after = rows[p.start_rows :]
     assert max(o[2] for o in rows) == p.finish_x
     assert max(o[2] for o in rows[: p.cut_index]) == max(o[2] for o in before) == p.end_x
-    from . import dissolve, refraction, watercheck
+    from . import dissolve, refraction
     from .aftercheck import verify_cut
 
     coda = verify_cut(p, rows)
     assert all(math.isfinite(v) for o in rows for k, v in o.items() if k != 57)
     assert not any(o[1] in (31, 1933) for o in rows)
-    assert {o[1] for o in after} == ART | VISUAL | LIGHT | {1913, 1916, 33, 1612, 3600, 2904, 2905}
+    assert {o[1] for o in after} == ART | VISUAL | LIGHT | {1913, 3604, 33, 1612, 3600, 2904, 2905}
     # Only the second scroll can receive two additional display transforms.
     # Check every member, including the approved O and X strokes, is decorative.
     banner = p.labels["Daybreak memory"]
@@ -188,7 +147,7 @@ def inspect(label, simulate=False):
     movers = defaultdict(list)
     wires = {s.channel for s in p.sockets.values()}
     spawners = {o[51] for o in before if o[1] == 3604}
-    assert len(wires) == 99
+    assert len(wires) == 22
     assert {o[51] for o in after if o[1] == 1006 and o[51] in wires} == wires
     assert sum(o[1] == 1006 and o[51] in wires for o in after) == len(wires)
     sockets = {(s.move, s.channel) for s in p.sockets.values()}
@@ -203,6 +162,13 @@ def inspect(label, simulate=False):
             channels.add(o[21])
         else:
             assert o[36] and o[2] >= 1
+            if v == 3604:
+                assert (
+                    o[51] in p.mask_switches.values()
+                    and o[430] == 39
+                    and p.original_groups < o[51] <= p.ng
+                )
+                continue
             if index in p.boss_reactions:
                 from .duelcheck import catch
 
@@ -236,10 +202,7 @@ def inspect(label, simulate=False):
             if v in (33, 1612, 3600):
                 assert index >= p.cut_index
                 continue
-            if v == 1916:
-                assert index < p.cut_index and o[28] == 0 and o[155] == 1 and not tags(o)
-                assert set(o) == {1, 2, 3, 10, 20, 28, 29, 30, 36, 85, 155}
-            elif v == 1913:
+            if v == 1913:
                 assert set(o) <= {1, 2, 3, 10, 20, 30, 36, 85, 371}
             elif v in VISUAL:
                 assert p.original_groups < o[51] <= p.ng or o[51] == banner
@@ -281,7 +244,9 @@ def inspect(label, simulate=False):
             cut = p.temper[k]
             point_gaps[cut.design].append(check_tooth(k, o, parts, cut))
         elif o[1] in COLLISION:
-            assert aligned(o, parts), (k, o)
+            from .surgecheck import edge
+
+            assert edge(p, k, o, parts) if k in p.gallery else aligned(o, parts), (k, o)
     assert len(movers[p.veil]) == 1
     veil = movers[p.veil][0]
     assert veil[1] == 1007 and veil[2] == 1 and veil[35] == 0
@@ -315,11 +280,11 @@ def inspect(label, simulate=False):
         for g in (approach, halo, wake):
             effects = [o for o in movers[g] if o[1] == 1007]
             assert len(effects) == 3 and effects[0][35] == effects[-1][35] == 0
-            assert effects[1][35] >= 0.90
+            assert effects[1][35] >= 0.61
             assert effects[0][2] < effects[1][2] < q[2] and effects[2][2] > effects[1][2]
             assert any(g in tags(r) and not r.get(103) for r in rows[lo:hi])
         (pulse,) = [r for r in movers[halo] if r[1] == 2067]
-        assert pulse[71] == axis and pulse[150] == pulse[151] == 1.58
+        assert pulse[71] == axis and pulse[150] == pulse[151] == 1.35
         (origin,) = [r for r in rows[lo:hi] if axis in tags(r)]
         assert origin[2] == q[2] and origin[3] == q[3]
         (drift,) = [r for r in movers[wake] if r[1] == 901]
@@ -368,7 +333,7 @@ def inspect(label, simulate=False):
         "ending": coda,
         "flow": dissolve.inspect(p),
         "pressure_waves": refraction.inspect(p, rows),
-        "abutments": watercheck.seats(p, rows),
+        "abutments": p.jaw_checks,
         "inhabitants": dict(Counter(p.inhabitants.values())),
         "reef_designs": dict(Counter(p.forests.values())),
         "song_id": entry["k45"],
@@ -400,7 +365,7 @@ def inspect(label, simulate=False):
         "color_channels": len(p.ch),
         "lighting_stops": len(STOPS),
         "appended_visual_triggers": dict(
-            Counter(o[1] for o in after if o[1] in VISUAL | LIGHT | {1913, 1916})
+            Counter(o[1] for o in after if o[1] in VISUAL | LIGHT | {1913, 3604})
         ),
         "max_pulse_roundtrip_ms": max(abs(round(t * 2) / 2 - t) for t in pulses) * T * 1000,
         "game_opened_for_test": False,

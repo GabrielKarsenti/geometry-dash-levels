@@ -15,7 +15,6 @@ from layout import make
 from layout_checkfile import decode
 from layout_groups import compact, tags
 from layout_motion import Motion
-from layout_rehearsal import course
 from layout_safe import strip_desc
 from layout_sweep import Sweep
 from render_plan import PORTALS
@@ -31,13 +30,11 @@ from vectors import (
     poly as draw_polygon,
 )
 
-from .sluices import split_flights
-
 TITLE = "Ocean gate"
 SOURCE = "OG17b"
 APPROVED = "1c4d3414daa3a36c4f015b0c91f6c0a28d3a71cd5e0ba71ad3eee93252113021"
 FOLDER = Path(__file__).resolve().parent
-OUT = FOLDER.parents[2] / "outputs" / TITLE
+OUT = FOLDER.parents[5] / "outputs" / TITLE / "Drift"
 COLLISION = (207, 216, 1707)
 SCENES = (
     (0, "The missing sun"),
@@ -85,15 +82,15 @@ def original():
 
 @lru_cache(maxsize=1)
 def simulation():
-    from .shoals import apply
+    from .drift import MASK, diagnostic
 
-    p, r = course(SOURCE)
-    apply(p, r)
+    p, r = diagnostic(FOLDER.parent.name)
     m = Motion(p, r).run()
     sw = Sweep(m)
-    assert not m.bad and not sw.impacts and len(sw.open) == 88
+    assert not m.bad and not sw.impacts and len(sw.open) == 3
     byindex = {id(o): i for i, o in enumerate(p.ob)}
-    events = {byindex[id(o)]: t for t, o in sw.open.values()}
+    events = {p.slots[byindex[id(o)]]: t for t, o in sw.open.values()}
+    events.update({i: m.fired[b][0] for i, b in MASK.items()})
     return m, sw, events
 
 
@@ -277,23 +274,25 @@ def shape_size(o):
 class Stage(Canvas):
     def __init__(self):
         base, r = make()
-        from .shoals import apply
+        from .drift import rebuild
 
         _, _, _, source = original()
         assert [row(o) for o in compact(base).ob] == source
-        cuts = apply(base, r)
+        rebuild(base, r)
         packed = compact(base)
         self.__dict__.update(packed.__dict__)
         self.route = r
-        self.cuts = cuts
         encoded = [row(o) for o in self.ob]
         # Match precision and property order to the actual accepted export.
         self.ob = [decode(s) for s in encoded]
-        self.prior_flights = split_flights(self.ob)
         self.start_rows = len(self.ob)
         self.skin_bindings = {}
         self.orb_bindings = {}
-        self.builtins = self.ob.copy()
+        # Source ordinals are only for matching artwork. Retired slots never
+        # enter the export, physically or visually.
+        self.builtins = [{1: 0, 2: 0, 3: 0} for _ in range(max(self.slots) + 1)]
+        for slot, o in zip(self.slots, self.ob, strict=True):
+            self.builtins[slot] = o
         self.original_groups = self.ng
         self.segments = {}
         self.shape_id.update({1011: 30, 1830: 15, 1835: 30, 1837: 30, 3629: 30})
@@ -441,9 +440,7 @@ def create():
 
     p = Stage()
     from . import rafts
-    from .landing import framing
 
-    p.section(framing)
     p.section(palette.light)
     p.section(rafts.sun)
     p.section(exposure.waterlight)

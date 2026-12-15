@@ -15,17 +15,20 @@ from .guardian import BLOWS, FLAPS, HINGE, OFF, ON, VOLLEYS, curve
 
 def catch(p, rows, index):
     q = rows[index]
-    source = rows[p.boss_reactions[index]]
-    assert p.trial_start <= index < p.trial_last and q[2] == source[2] and source[1] == 901
+    from layout import X
+
+    from .drift import MASK
+
+    former = p.boss_reactions[index]
+    signal = p.mask_switches[former]
+    assert p.trial_start <= index < p.trial_last
+    assert abs(X.beat(q[2]) - MASK[former]) < 0.0001
+    (source,) = [m for m in rows if m[1] == 3604 and m[51] == signal]
+    assert source[430] == 39 and source[2] < q[2] and source[36] == 1
     assert q[20] == 79 and q[36] == 1 and 0 < q[10] < 0.53
     assert q[1] in (901, 1346, 1007) and p.original_groups < q[51] <= p.ng
     assert set(q) <= {1, 2, 3, 10, 11, 20, 28, 29, 30, 35, 36, 51, 57, 62, 68, 71, 85, 128, 129}
-    if source.get(11):
-        assert q[11] == 1 and not q.get(62) and not tags(q)
-        assert all(q[k] == source[k] for k in (3, 128, 129))
-    else:
-        assert q[62] == source[62] == 1 and tags(q) == tags(source) and not q.get(11)
-        assert any(m[1] == 3604 and m[51] in tags(q) for m in rows[: p.start_rows])
+    assert q[62] == 1 and tags(q) == (signal,) and not q.get(11)
     if 71 in q:
         assert q[1] == 1346 and p.original_groups < q[71] <= p.ng
     assert not any(q[51] in tags(m) for m in rows[: p.start_rows])
@@ -36,6 +39,8 @@ def inspect(p):
     group, lock = p.trial
     assert set(p.seals_broken) == {b.target for b in BLOWS} and set(p.attacks) == set(VOLLEYS)
     assert set(p.boss_reactions.values()) == {b.switch for b in BLOWS}
+    for i in p.boss_reactions:
+        catch(p, p.ob, i)
     paint = [q for q in p.ob[p.trial_start : p.trial_last] if not q.get(36)]
     # The engine batches additive light before solid ink on each plane.
     # Use the same key as the native sort in the projector. A T1 glow
@@ -112,7 +117,7 @@ def inspect(p):
             {
                 "piece": hit.target,
                 "beat": round(start, 3),
-                "activation": "orb" if p.ob[m].get(62) else "gate",
+                "activation": "orb" if p.mask_switches[m] else "invalid",
                 "on_contact": "detached",
                 "return_from_icon": lane + 1,
                 "on_omission": "intact",

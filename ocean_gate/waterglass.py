@@ -156,7 +156,7 @@ def blueglass(p):
 
 
 def pollen(p):
-    """Backlit marine snow and a second swarm, woken on the song accents."""
+    """Sparse, slow flecks of reflected light between the two depth planes."""
     rng = Random(448)
     for j, (a, b, x, y, sg) in enumerate(
         (
@@ -191,7 +191,7 @@ def pollen(p):
             layer=23,
             ld=True,
         ):
-            for k in range(3):
+            for k in range(2):
                 motion = p.group()
                 speed = 0.7 + rng.random() * 0.9
                 p.move(a, motion, sg * (42 - 29 * k), speed * (55 + 12 * k), b - a - 0.05, ease=1)
@@ -199,10 +199,10 @@ def pollen(p):
                 p.alpha(a - 1, flash, 0.28)
                 for s in range(3):
                     at = a + (0.15 + 0.07 * k + 0.18 * s) * (b - a)
-                    p.alpha(at, flash, 0.95, 0.31)
+                    p.alpha(at, flash, 0.6, 0.46)
                     p.alpha(at + 0.34, flash, 0.22, 0.92)
                 with p.place(g=[motion, flash]):
-                    for q in range(17):
+                    for q in range(7):
                         u = (rng.random() - 0.5) * 759
                         v = (rng.random() - 0.5) * 339 - 63
                         m = rng.uniform(0.76, 2.3)

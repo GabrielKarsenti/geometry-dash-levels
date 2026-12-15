@@ -98,7 +98,15 @@ def roles():
         elif c.kind == "boil" or boundary(c):
             bank[j] = "surf"
         elif c.beat >= 176.02 - 0.01:
-            bank[j] = "eave"
+            bank[j] = (
+                "eave"
+                if j in (1671, 1673, 1675, 1681)
+                else "barb"
+                if j in (1672, 1678)
+                else "curl"
+                if j in (1674, 1679)
+                else "quill"
+            )
         elif c.both or c.kind in ("needle", "pin"):
             # A school of the same profile is especially distracting at
             # the first orb. Alternate narrow spear shells and folded kelp.

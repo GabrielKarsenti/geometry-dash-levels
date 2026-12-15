@@ -90,7 +90,7 @@ def sweep():
         above = dy[near] >= 0
         close = gap < 20
         both = bool(np.any(close & (dy < 0)) and np.any(close & (dy > 0)))
-        result[k] = Corridor(
+        result[m.p.slots[k]] = Corridor(
             body,
             radius,
             bool(above),

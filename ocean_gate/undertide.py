@@ -135,73 +135,8 @@ def proof(p):
 
 
 def floodgates(p):
-    """The jaw sends a current to each opposing gate, then casts the blind.
-
-    Four shooting strokes follow the turbulent arc to its moving endpoint.
-    The short wake runs back along the panel. The actual touch opens it.
-    No beam goes between the player and the safe gap.
-    """
-    from layout import X
-
-    from .atelier import shape_size
-    from .guardian import HONEY, JADE, PEARL
-    from .hunting import translation
-    from .strikes import socket
-
+    """Speak in the memory chamber only."""
     p.summon = {}
-    for i, gate in p.sockets.items():
-        if gate.kind != "touch" or not 132 < gate.opened < 135:
-            continue
-        q = p.builtins[i]
-        u = gate.u
-        h = shape_size(q)[1]
-        t = gate.opened - 0.073
-        b = t - (0.46 if u > 0 else 0.37)
-        target = (q[2] - X(t), q[3] + (h / 2 - 6) * u)
-        origin = tuple(x + y for x, y in zip(socket(b, (0, -13)), translation(p, b), strict=True))
-        x, y = origin
-        a, v = target
-        trail = bezier(origin, (x - 8, y - 54), (a + 32, v - 54 * u), target, 12)
-        color = JADE if u > 0 else HONEY
-        with p.place(z=-163):
-            clips = []
-            for k in range(4):
-                g = p.group()
-                clips.append(g)
-                p.alpha(91.4, g, 0)
-                at = b + (t - b) * k / 4
-                duration = (t - b) * 0.25
-                p.alpha(at - 0.01, g, 0.97, duration)
-                p.alpha(at + duration + 0.022, g, 0, 0.196)
-                p.move(at + duration, g, -11, 10 * u, 0.21, ease=3)
-                line = trail[3 * k : 3 * k + 4]
-                with p.place(g=g):
-                    taper(p, line, [9, 15, 8], ("052745", 0.89), 1)
-                    taper(p, line, [1.8, 6.2, 1.8], color, 2)
-                    taper(p, line, [0.11, 1.61, 0.24], PEARL, 3)
-            # Impact stays welded to the lip until the first travel frame.
-            g = p.group()
-            p.alpha(91.4, g, 0)
-            p.alpha(t - 0.11, g, 1, 0.09)
-            p.alpha(t + 0.066, g, 0, 0.16)
-            p.move(t - 0.13, g, round(X(t - 0.13) - X(t + 0.23)), 0, 0.36)
-            with p.place(a + X(t) - X(t - 0.13), v, g=g):
-                p.glow(0, 0, 90, 60, color, 1, 0.65)
-                gem(p, 0, 0, 57, 2.1, PEARL, 2, 11)
-                for side in (-1, 1):
-                    taper(
-                        p,
-                        bezier((0, 0), (side * 14, -5 * u), (side * 28, 2 * u), (side * 33, 27 * u), 6),
-                        [0.32, 3.8, 0.1],
-                        color,
-                        3,
-                    )
-        p.summon[i] = (b, t, origin, target, clips, g)
-    assert len(p.summon) == 2
-    jaw = p.expressions["jaw"]
-    for b, *_ in p.summon.values():
-        p.alpha(b - 0.29, jaw, 1, 0.27)
-        p.alpha(b + 0.047, jaw, 0, 0.24)
     # The manta casts ink. Its two eyes reappear on the six beats of
     # the cipher. The same cue plays on both lanes to preserve the puzzle.
     key = p.expressions["rise"]
@@ -217,28 +152,9 @@ def floodgates(p):
 
 
 def test_calls(p):
-    from math import dist
-
     from board import world
-    from layout import X
 
-    from .atelier import shape_size
-    from .hunting import translation
-    from .strikes import socket
-
-    for i, (b, t, origin, target, clips, lip) in p.summon.items():
-        g = p.sockets[i]
-        q = p.ob[i]
-        assert (
-            t < g.opened and dist(target, (q[2] - X(t), q[3] + (shape_size(q)[1] / 2 - 6) * g.u)) < 0.01
-        )
-        assert (
-            dist(origin, [a + v for a, v in zip(socket(b, (0, -13)), translation(p, b), strict=True)])
-            < 0.01
-        )
-        assert world(p, b)[1][p.expressions["jaw"]][2] > 0.98
-        assert world(p, t)[1][lip][2] > 0.97
-        assert all(world(p, b + (t - b) * (k + 1) / 4)[1][q][2] > 0.92 for k, q in enumerate(clips))
+    assert not p.summon and len(p.cipher_surge) == 6
     for i, t in p.cipher_surge:
         assert p.sockets[i].kind == "code" and world(p, t)[1][p.expressions["rise"]][2] > 0.99
     return {"gate_strikes": len(p.summon), "cipher_pulses": len(p.cipher_surge)}

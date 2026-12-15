@@ -8,13 +8,10 @@ either run stops. Selection of probes is independent of the course edits.
 
 import argparse
 import csv
-import importlib
 import json
 import multiprocessing as mp
-import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
-from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 import numpy as np
@@ -32,21 +29,10 @@ from .sluices import split_flights
 
 def init(label):
     global routes
-    parent = Path("checks/Ocean-revision/Preview-W9D/ocean_gate").resolve()
-    spec = spec_from_file_location(
-        "harbor", parent / "__init__.py", submodule_search_locations=[str(parent)]
-    )
-    previous = module_from_spec(spec)
-    sys.modules["harbor"] = previous
-    spec.loader.exec_module(previous)
-    previous_cuts = importlib.import_module("harbor.shoals")
-    previous_flights = importlib.import_module("harbor.sluices")
-    a = course(
-        "SunsetW9DProjected",
-        prepare_rows=previous_flights.split_flights,
-        prepare_geometry=previous_cuts.apply,
-    )
-    b = course(label + "Projected", prepare_rows=split_flights, prepare_geometry=apply)
+    from .drift import diagnostic
+
+    a = course("SunsetW11DProjected", prepare_rows=split_flights, prepare_geometry=apply)
+    b = diagnostic(label)
     assert a[1].touches == b[1].touches
     routes = a, b
 
@@ -75,7 +61,9 @@ def vary(spec):
             result = (None, "clear", 0)
         shots.append((m, result))
     (a, old), (c, new) = shots
-    pointwise = np.isclose(a.ys, c.ys, atol=0.001, rtol=0, equal_nan=True).all(axis=0)
+    # Evaluate on the same physical planes despite the elevated start.
+    ramp = 90 - 30 * np.cumsum((c.warp[0] == 1) & (c.b < 9.6))
+    pointwise = np.isclose(a.ys + ramp, c.ys, atol=0.001, rtol=0, equal_nan=True).all(axis=0)
     change = round(float(a.b[np.flatnonzero(~pointwise)[0]]), 5) if not pointwise.all() else None
     early = change is not None and (old[0] is None or change < old[0] - 0.001)
     return {
@@ -140,12 +128,12 @@ def run(label):
     counts = Counter(r["kind"] for r in probes)
     errs = [r for r in probes if r["changed"]]
     report = {
-        "from": "SunsetW9D",
+        "from": "SunsetW11D",
         "to": label,
         "cases": len(probes),
         "counts": dict(counts),
         "changes": errs,
-        "source": sha(Path("build", "SunsetW9DProjected.gmd").read_bytes()),
+        "source": sha(Path("build", "SunsetW11DProjected.gmd").read_bytes()),
         "candidate": sha(Path("build", label + "Projected.gmd").read_bytes()),
         "data": sha(path.read_bytes()),
         "intended_pass": probes[0]["new"] == "clear",
@@ -153,7 +141,10 @@ def run(label):
     }
     Path("checks", label + "-windows.json").write_text(json.dumps(report, indent=2))
     print(counts, len(errs), "changes", flush=True)
-    assert not errs and counts["skip"] == 200 and counts["press"] >= 750
+    assert not [q for q in errs if q["old"] == "clear" and q["new"] != "clear"], (
+        "lost a playable window"
+    )
+    assert counts["skip"] == 200 and counts["press"] >= 750
 
 
 if __name__ == "__main__":

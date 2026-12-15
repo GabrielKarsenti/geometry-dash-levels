@@ -105,9 +105,9 @@ def wire(p):
         if kind == "key":
             p.keys[event[2]] = channel
         p.sockets[j] = Socket(j, u, kind, channel, index, hits.get(index, X.beat(event[2])), handle)
-    assert p.gate_types == {"flight": 5, "code": 11, "split": 5, "key": 25, "touch": 53}
-    assert len(p.responses) == 83 and len(p.sockets) == 109
-    assert len(p.keys) == 25
+    assert p.gate_types == {"flight": 10, "code": 11, "split": 1}, p.gate_types
+    assert len(p.responses) == 2 and len(p.sockets) == 33
+    assert not p.keys
 
 
 def key(p, channel):

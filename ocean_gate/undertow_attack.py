@@ -279,8 +279,8 @@ def inspect(p):
     settled = []
     for j in VOLLEYS:
         cast = p.volley[j]
-        q = p.ob[j]
-        trigger = p.ob[cast.actor]
+        q = p.ob[p.row_by_slot[j]]
+        trigger = p.ob[p.row_by_slot[cast.actor]]
         tell, shade, flash, after, traces = p.attacks[j]
         assert q[1] == 1707 and trigger[1] == 901 and trigger[51] in tags(q)
         assert not trigger[28] and not (trigger.get(11) or trigger.get(62))

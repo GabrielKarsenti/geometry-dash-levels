@@ -222,11 +222,7 @@ def raft(p, w, d, s, b, *, both=False, simple=False, ground=False):
         new_d *= (0.81, 0.91, 0.99, 0.83, 0.96)[seed % 5]
     # One engraved anchor in each longer phrase is enough. Keep
     # room for the painted backdrop on smaller and neighbouring pieces.
-    detailed = (
-        not simple
-        and a > 78
-        and (b > 80 and b < 93 or seed % 6 == 2 or 15 < b < 21 or 40 > b > 36 or 159 < b < 165)
-    )
+    detailed = not simple and a > 78 and (81 < b < 88 or 15 < b < 17 or 37 < b < 39 or 162 < b < 165)
     with p.place(center, 0):
         if not detailed:
             skiff(p, a, new_d, s, b, kind, seed, both)

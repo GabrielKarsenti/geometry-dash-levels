@@ -48,12 +48,12 @@ def inspect(p):
     m = simulation()[0]
     for i, s in p.swimmers.items():
         c = sweep()[i]
-        core = p.ob[i]
+        core = p.ob[p.row_by_slot[i]]
         (axis,) = pivots[s.axis]
         origin = axis[2], axis[3]
         assert origin == (core[2], core[3]) and not axis.get(103)
         assert set(p.companions(core)) <= set(tags(axis))
-        x = next((m.relx[g] for g in tags(m.p.ob[i]) if g in m.relx), m.x)
+        x = next((m.relx[g] for g in tags(m.p.ob[m.p.row_by_slot[i]]) if g in m.relx), m.x)
         a, b = np.searchsorted(m.b, [s.entry, s.exit])
         left = core[2] - x[a - 1]
         right = x[b] - core[2]

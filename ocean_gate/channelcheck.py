@@ -26,7 +26,7 @@ def boundaries(p):
     axis = Counter()
     gaps, vertical = [], []
     for j in sorted(hidden):
-        q = p.ob[j]
+        q = p.ob[p.row_by_slot[j]]
         assert p.conceal in tags(q) and q.get(135) == 1 and not q.get(103)
         if j in p.guards:
             assert q[1] == 216 and p.forests[j] == "fall"
@@ -75,10 +75,14 @@ def framing(p):
     ground = [o for o in p.ob if o[1] == 2899 and o[2] <= 1]
     assert len(ground) == 1 and ground[0][161] == ground[0][532] == 1
     keys = [q for q in p.ob if q[1] == 1916]
-    assert len(keys) == 2 and all(q[28] == 0 and q[155] == 1 and not q.get(103) for q in keys)
-    assert keys[0][29] == -33 and keys[0][2] == 1 and keys[0][10] == 0
-    assert abs(X.beat(keys[1][2]) - 1.16) < 0.001 and abs(keys[1][10] / T - 2.48) < 0.001
-    assert keys[1][29] == 0
+    assert not keys
+    from .drift import DRAFT, LEFT, RIGHT, START_Y, TOP
+
+    launch = p.ob[p.row_by_slot[p.launch_index]]
+    assert launch[1] == 207 and launch[3] == TOP - DRAFT / 2
+    assert abs(launch[128] * 30 - (RIGHT - LEFT)) < 0.001
+    assert abs(launch[129] * 30 - DRAFT) < 0.001
+    assert launch[2] == (RIGHT + LEFT) / 2 and p.m.ys[0, 0] == START_Y
     # Before the fade and move triggers can initialise, the cliff must be
     # parked beyond the opening, including its slanted corners and highlights.
     cliff = p.labels["inlet | dive"]
@@ -108,10 +112,9 @@ def framing(p):
         assert world(p, 0)[1][layer][2] == 1
         assert end < world(p, 0.47)[1][layer][2] < 1
         assert abs(world(p, 1.0)[1][layer][2] - end) < 0.002
-    a, b, lo, hi = p.runways[0]
-    assert a < -0.349 * 495 / 0.8 and b > 200
-    wet = [q for q in p.ob[lo:hi] if q[3] < -80 and not q.get(103)]
-    assert len(wet) > 15
+    a, b = p.skin_bindings[p.launch_index]
+    assert 0 < min(silhouette(q).bounds[1] for q in p.ob[a:b] if q[1] in SHAPES)
+    assert all(lo > RIGHT for lo, *_ in p.runways)
     key = p.labels["voyage | title"]
     letters = p.credit_letters
     assert len(letters) == 9
@@ -172,6 +175,7 @@ def framing(p):
         "aspects": aspects,
         "cliff_left_before_triggers": round(first, 2),
         "reef_left_before_triggers": round(nearest, 2),
-        "pier": [round(a, 2), round(b, 2)],
-        "camera_y_change": keys[0][29],
+        "floating_platform": [LEFT, RIGHT, TOP],
+        "spawn_y": START_Y,
+        "camera_y_change": 0,
     }

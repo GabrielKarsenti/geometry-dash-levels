@@ -87,6 +87,7 @@ HEIGHTS = (
 
 def prepare(p):
     m, _s, events = simulation()
+    physical = {p.row_by_slot[k]: t for k, t in events.items() if k in p.row_by_slot}
     # Project the camera stop separately from the player's terminal arc.
     # The offline physics trace remains available unchanged for comparison.
     p.native_sort = True
@@ -115,7 +116,7 @@ def prepare(p):
     from .landing import projection
 
     projection(p, HEIGHTS)
-    # The numeric groups here are compact. Rebind the same 88 inputs by row,
+    # The numeric groups here are compact. Rebind remaining contacts by row,
     # never by the diagnostic group numbers.
     for j, o in enumerate(p.ob):
         oid = o[1]
@@ -127,8 +128,8 @@ def prepare(p):
             p.tween.append((events[p.wet_leaves[j]], oid, o))
         elif j in getattr(p, "boss_reactions", {}):
             p.tween.append((events[p.boss_reactions[j]], oid, o))
-        elif j in events:
-            p.tween.append((events[j], oid, o))
+        elif j in physical:
+            p.tween.append((physical[j], oid, o))
         elif not o.get(11) and not o.get(62):
             p.tween.append((X.beat(o[2]), oid, o))
     p.tween.sort(key=lambda e: e[0])

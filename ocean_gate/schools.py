@@ -101,7 +101,7 @@ def clock(p, i, c):
     # Use the actual relative X for drifting hazards. Anticipation is
     # completely paid off before either player can meet any extremity.
     q = p.builtins[i]
-    x = next((m.relx[g] for g in tags(m.p.ob[i]) if g in m.relx), m.x)
+    x = next((m.relx[g] for g in tags(m.p.ob[m.p.row_by_slot[i]]) if g in m.relx), m.x)
     side = (3.4 if p.inhabitants[i] in ("sail", "veil", "bell", "raylet") else 1.79) * c.radius + 24.5
     near, far = np.searchsorted(x, [q[2] - side, q[2] + side])
     entry = float(m.b[max(0, near - 1)]) - 0.016

@@ -10,12 +10,7 @@ from layout import X
 # beat of opening, direction and strength of each crest, elapsed beats to
 # disable. Allow the last wave ample time to travel out of the frame.
 TIDES = (
-    (9.46, ((10.0, 0.047, False),), 13.82),
-    (38.45, ((39.47, 0.052, False), (42.8, 0.082, True), (46.76, 0.066, False)), 50.33),
-    (54.1, ((54.98, 0.080, False), (58.24, 0.057, True)), 62.06),
     (67.14, ((67.77, 0.105, True), (72.62, 0.082, False)), 76.41),
-    (95.54, ((96, 0.097, False),), 99.92),
-    (130.32, ((131.35, 0.062, False), (134.33, 0.061, True)), 138.1),
     (147.31, ((147.97, 0.123, True), (152.29, 0.084, False)), 156.17),
     (175.86, ((176.94, 0.039, False), (181.52, 0.052, True), (183.96, 0.06, False)), 186.50),
 )
