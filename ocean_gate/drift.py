@@ -60,10 +60,10 @@ class Passage:
 # retreats BELOW the ship's feet at the trough. Clear both possible holds.
 EXTRA = (
     Passage(177.49, -10, 134, 1.53, 0.84, 18),
-    Passage(179.76, 18, 134, 1.37, 0.78, 18),
-    Passage(180.78, -22, 90, 1.38, 0.80, 18),
+    Passage(179.76, 4, 146, 1.37, 0.78, 18),
+    Passage(180.78, -22, 102, 1.38, 0.80, 18),
     Passage(181.55, -12, 156, 1.41, 0.80, 18),
-    Passage(183.18, 68, 182, 1.35, 0.77, 18),
+    Passage(183.18, 68, 190, 1.35, 0.77, 18),
     Passage(184.58, 51, 147, 1.35, 0.76, 18),
     Passage(185.79, 66, 164, 1.32, 0.74, 18),
 )
