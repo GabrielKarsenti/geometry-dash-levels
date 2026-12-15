@@ -337,7 +337,7 @@ def greatbay(p, late=False):
         # Decouple light from the pulse on the path.
         if not late:
             g = p.group("inlet | last reflected warmth")
-            p.alpha(0.01, g, 0.06)
+            p.alpha(0.01, g, 0.06, 0.91)
             p.alpha(2, g, 0.83, 2.65)
             p.alpha(5, g, 0, 3)
             p.glow(0, 43, 641, 343, "ff7839", 5, 0.74, g=g)

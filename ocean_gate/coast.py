@@ -66,9 +66,15 @@ def runner(p, name, period, windows, seed, z, layer, draw, *, hd=False):
                 p.move(a + j * step + 0.49 * step, bob, 0, -3.42, 0.466 * step, ease=1)
         last = b
     offset = (run - min(run, drift_rate * max(b - a for a, b, _ in windows))) / 2 if drift_rate else 0
-    with p.place(
-        X(start) - 281 - offset, 0, g=[g, drift, bob] if bob else [g, drift], z=z, layer=layer, hd=hd
-    ):
+    groups = [g, drift, bob] if bob else [g, drift]
+    # The glass garden starts at x=175 and its vertical edge can be seen
+    # before the first opacity key. Park it with the cliff until both are
+    # hidden, then let its existing current take over at beat 4.04.
+    if name == "neritic | glass garden":
+        assert start > 1.64
+        groups.append(p.labels["inlet | first dip"])
+        offset -= 1250
+    with p.place(X(start) - 281 - offset, 0, g=groups, z=z, layer=layer, hd=hd):
         draw(p, period, seed)
     return g
 

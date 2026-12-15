@@ -89,6 +89,25 @@ def framing(p):
     assert first > (1 - 0.349) * 495 / 0.8
     for b in (0.012, 0.52, 1.27, 1.5, 1.635):
         assert world(p, b)[1][cliff][2] == 0
+    garden = p.labels["neritic | glass garden | shore"]
+    reef = [q for q in p.ob if q[1] in SHAPES and garden in tags(q)]
+    assert reef and all(offset in tags(q) for q in reef)
+    nearest = min(silhouette(q).bounds[0] for q in reef)
+    assert nearest > (1 - 0.349) * 495 / 0.678
+    for beat in (0.013, 1.26, 1.46, 1.64, 3.99):
+        location = world(p, beat)[1]
+        assert location[garden][2] == 0
+    assert abs(location[offset][0] + 1250) < 0.002
+    for name, end in (
+        ("water | intensity", 0.47),
+        ("water | crest", 0),
+        ("inlet | last reflected warmth", 0.06),
+        ("light | backlight", 0.27),
+    ):
+        layer = p.labels[name]
+        assert world(p, 0)[1][layer][2] == 1
+        assert end < world(p, 0.47)[1][layer][2] < 1
+        assert abs(world(p, 1.0)[1][layer][2] - end) < 0.002
     a, b, lo, hi = p.runways[0]
     assert a < -0.349 * 495 / 0.8 and b > 200
     wet = [q for q in p.ob[lo:hi] if q[3] < -80 and not q.get(103)]
@@ -152,6 +171,7 @@ def framing(p):
         "top_space_percent": round(clear * 100, 2),
         "aspects": aspects,
         "cliff_left_before_triggers": round(first, 2),
+        "reef_left_before_triggers": round(nearest, 2),
         "pier": [round(a, 2), round(b, 2)],
         "camera_y_change": keys[0][29],
     }

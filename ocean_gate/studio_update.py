@@ -13,6 +13,12 @@ from . import revise
 from .continuity import PREVIOUS, read_info, verify
 
 
+def already_installed(payload, expected):
+    rows, _ = revise.records(revise.valid(payload))
+    matches = [q for q in rows if q.get("k2") == revise.TITLE]
+    return len(matches) == 1 and revise.digest(matches[0]) == expected
+
+
 def run(name, directory, apply=False):
     if not __debug__:
         raise SystemExit("This operation requires verification enabled.")
@@ -38,6 +44,9 @@ def run(name, directory, apply=False):
         raise SystemExit("Unexpected save location. Nothing was written.")
     revise.OUT = directory
     try:
+        if already_installed(levels.read_bytes(), read_info(name, "art")["level_sha256"]):
+            print("This version of Ocean gate is already installed. Nothing was written.")
+            return
         revise.update(name, PREVIOUS, True)
     except (AssertionError, ValueError, KeyError) as exc:
         raise SystemExit(
@@ -49,7 +58,7 @@ def run(name, directory, apply=False):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("label", choices=["SunsetW11C"])
+    ap.add_argument("label", choices=["SunsetW11D"])
     ap.add_argument("folder", type=Path)
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()

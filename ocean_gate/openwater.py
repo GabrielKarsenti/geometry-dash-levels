@@ -98,7 +98,9 @@ def veil(p):
     deck = p.group("water | continuous depth")
     depth = p.group("water | intensity")
     p.move(0.011, deck, 0, 0, 190.059, lock=True)
-    p.alpha(0.004, depth, 0.47)
+    # From the first draw to the first jump the surface catches the light.
+    # Reach the settled colors before the camera leaves the pier at 1.16.
+    p.alpha(0.004, depth, 0.47, 0.91)
     events = [
         (5, 0.81, 3),
         (15.6, 0.63, 1.86),
@@ -142,7 +144,7 @@ def veil(p):
         p.shape(1888, -5, 175, 790, 690, p.lights["panel"], 1)
     # Music-driven light in the central void.
     wave = p.group("water | crest")
-    p.alpha(0.006, wave, 0)
+    p.alpha(0.006, wave, 0, 0.92)
     for beat, a, n in [
         (9, 0.26, 0.95),
         (16, 0.47, 1.4),

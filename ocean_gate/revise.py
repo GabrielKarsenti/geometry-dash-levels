@@ -14,6 +14,11 @@ from safe import atomic, closed, encode, levels, saves, sha, snapshot, unpack, v
 from .atelier import APPROVED, OUT, TITLE, contents
 from .install import records
 
+# The source of the decorated build is still APPROVED. The separate local
+# Layout was re-saved in the editor. It is a read-only sibling, never an
+# input for this export. Recognize that exact copy as well as the archive.
+RESAVED_LAYOUT = "3b62b42c13b3a65c564749bb563fb2ba4985da0cd46fee9ba7f6bd02d60d9c96"
+
 
 def read(path):
     return json.loads(Path(path).read_text())
@@ -33,10 +38,10 @@ def splice(xml, old, item):
     assert q.get("k13") == "t" and q.get("k14") != "t" and q.get("k15") != "t"
     assert not q.get("k3") and not q.get("k1", "0").strip("0")
     assert all(q[z] == item[z] for z in ("k2", "k13", "k45", "k72"))
-    assert any(
-        level.get("k2", "").lower().replace(" ", "") == "oceangatelayout" and digest(level) == APPROVED
-        for level in rows
-    )
+    (sibling,) = [
+        level for level in rows if level.get("k2", "").lower().replace(" ", "") == "oceangatelayout"
+    ]
+    assert digest(sibling) in {APPROVED, RESAVED_LAYOUT}
     assert any(level.get("k2") == "Tideglass" for level in rows)
     i, j = points[k].end(), points[k + 1].start()
     chunk = xml[i:j]
