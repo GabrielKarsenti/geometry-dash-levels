@@ -122,7 +122,7 @@ def veil(p):
     ]
     for b, v, t in events:
         p.alpha(b, depth, v, t)
-    with p.place(90, 0, layer=9, z=-121, g=[deck, depth]):
+    with p.place(90, 0, layer=9, z=-176, g=[deck, depth]):
         p.rect(0, -110, 1120, 860, ("041936", 0.051))
         # Each gradient blends from a matching deep field below the screen.
         # No free edge can line up with a landing or a moving camera.

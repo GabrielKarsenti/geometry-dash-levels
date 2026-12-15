@@ -91,6 +91,10 @@ def cast(p):
     from .undertow_attack import armaments
 
     armaments(p)
+    from .clearwater import sweep
+    from .inkshore import foot
+    from .toriiwork import stays
+
     wakes.setup(p)
     moves = {o[51]: o.get(29, 0) for o in p.builtins if o[1] == 901}
     drift = {o[51]: o.get(28, 0) for o in p.builtins if o[1] == 901}
@@ -155,10 +159,15 @@ def cast(p):
                     stream(p, p.volley[idx])
             first = len(p.ob)
             with p.place(x, y, g=gs):
+                stays(p, idx, sweep()[idx])
+                foot(p, idx)
                 pylons.gallery(p, idx)
             first = len(p.ob)
             fg = wakes.roles()[idx] in wakes.SWIMMERS or idx in p.volley
-            with p.place(x, y, g=gs, z=-37 if fg else -54, layer=31):
+            # A gate slides into the socket behind the stationary weight.
+            # Keep the entire lit face in front if the two silhouettes meet.
+            post = sweep()[idx].beat >= 176.02
+            with p.place(x, y, g=gs, z=-32 if post else -37 if fg else -54, layer=31):
                 wakes.draw(p, idx)
             j += 1
         p.skin_bindings[idx] = (first, len(p.ob))

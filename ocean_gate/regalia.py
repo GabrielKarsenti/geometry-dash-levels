@@ -37,3 +37,13 @@ def pearl(p, i, b, o):
     a = (122 if i not in DASH else 60) - o.get(6, 0)
     x, y = polar(0.478 * d, a)
     p.oval(x, y, 7.52, 1.38, p.lights["foam"], 4, a - 90, hd=True)
+    # Oriental gilt clasps at the ecliptic. The native particle core stays
+    # completely exposed, including the dark down orb and all dash arrows.
+    if i in DASH or 62.9 < b < 74.86 or 143.6 < b < 154.86:
+        return
+    for k in (-1, 1):
+        u, v = k * x, k * y
+        p.oval(u, v, 10.42, 5.83, INK, 4, a - 90)
+        p.oval(u, v, 9.05, 3.82, "c27b43", 5, a - 90)
+        p.oval(u, v, 7.94, 2.83, "ffe5a1", 6, a - 90)
+        p.oval(u, v, 3.94, 2.28, c, 7, a - 90, hd=True)

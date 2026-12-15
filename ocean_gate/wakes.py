@@ -13,7 +13,7 @@ from math import cos, radians, sin
 import numpy as np
 from scipy.spatial import ConvexHull
 
-from . import w11_bell, w11_sail, w11_veil
+from . import w13_bell, w13_sail, w13_veil
 from .clearwater import shapes, sweep
 from .pier import biome
 from .points import Tooth
@@ -22,24 +22,16 @@ from .shoals import plan
 # Localized appearances, separated by stretches of empty sea. These IDs
 # are the immutable score's physical rows, before the approved deck edits.
 SOLOS = {
-    1355: "veil",
     1365: "sail",
     1379: "bell",
     1386: "raylet",
     1403: "veil",
-    1427: "sail",
     1437: "bell",
     1448: "raylet",
     1457: "veil",
     1466: "bell",
-    1478: "sail",
     1501: "octopus",
-    1530: "veil",
     1681: "crane",
-    1699: "bell",
-    1713: "raylet",
-    1724: "sail",
-    1741: "veil",
 }
 SWIMMERS = frozenset(["sail", "veil", "bell", "raylet", "octopus", "crane"])
 WASHES = frozenset(["fin", "jaw", "plunge", "rise"])
@@ -163,6 +155,11 @@ class Ink:
     def seam(self, a, b, w, col, z):
         self.s.seam(self.at(a), self.at(b), self.r * w, col, z)
 
+    def arc(self, pts, widths, col, z):
+        from .sumi import arc
+
+        arc(self, pts, widths, col, z)
+
     def limb(self, name=None, *, root=None):
         self.s.limb(name, root=None if root is None else self.at(root))
 
@@ -193,31 +190,51 @@ def solo(s, name):
         s.oval(0, 0, 2.014, 2.014, "072338", 0)
         wing(s)
     else:
-        mod = {"sail": w11_sail, "veil": w11_veil, "bell": w11_bell}[name]
+        mod = {"sail": w13_sail, "veil": w13_veil, "bell": w13_bell}[name]
         s.oval(0, 0, 2.014, 2.014, mod.INK, 0)
         mod.draw(s)
 
 
-def breaking(s, kind, cast):
-    """A tapered pulse cast by the manta. No eyes or extra 'pets' in a volley."""
+def breaking(s, kind, cast, inset=1):
+    """One arc of light leaving the horn, carrying the keeper's head marking."""
     from .undertow_attack import light
 
     hot, flash, shade = light(cast)
-    deep = "180f2d" if kind == "rise" else "321632"
-    dart_hull(s, deep, 1.2, 1.17, 1.007)
-    s.cut((-0.34, 0.93), (-1.34, 0.02), (-0.44, -0.9), deep, 1)
-    k = -1 if kind in ("plunge", "jaw") else 1
-    s.oval(0, 0.04 * k, 1.93, 1.79, shade, 2)
-    s.cut((-1.32, 0), (0.03, k * 0.98), (0.46, k * 0.48), flash, 3)
-    s.cut((-1.33, 0), (0.46, k * 0.53), (0.66, -k * 0.45), hot, 4)
-    s.cut((-1.33, 0), (0.66, -k * 0.45), (-0.05, -k * 0.98), shade, 4)
-    s.cut((-0.91, 0.01), (0.67, k * 0.3), (0.23, -k * 0.14), flash, 5)
-    if kind in ("rise", "plunge"):
-        s.cut((-0.25, 0.74 * k), (0.78, 1.26 * k), (0.61, 0.41 * k), hot, 3)
-        s.cut((0.2, -0.46 * k), (0.99, -0.92 * k), (0.78, 0.12 * k), hot, 3)
-    else:
-        s.cut((0.22, 0.64 * k), (1.15, 0.81 * k), (0.66, 0.01 * k), hot, 3)
-        s.cut((-0.17, -0.84 * k), (1.22, -0.53 * k), (0.36, 0.04 * k), hot, 3)
+    deep = "160e33" if kind == "rise" else "2b1129"
+    s.depth = -1 if kind in ("plunge", "jaw") else 1
+    s.oval(0, 0, 2.016, 2.016, deep, 0)
+    s.r *= inset
+    # The plane behind the crest is always solid up to contact. The two
+    # trailing lobes curve in the same direction as the pressure front.
+    s.oval(-0.026, 0.012, 1.89, 1.87, shade, 1)
+    curving = kind in ("rise", "plunge")
+    tip = (0.52, 1.34) if curving else (1.02, 1.01)
+    tail = (1.22, -0.61) if curving else (0.96, -1.06)
+    s.cut((-0.75, 0.52), tip, (0.72, 0.27), shade, 1)
+    s.cut((-0.23, -0.86), tail, (0.75, -0.09), shade, 1)
+    s.oval(0.22, -0.035, 1.39, 1.19, deep, 2, 12)
+    s.oval(-0.16, 0.01, 1.48, 1.61, hot, 3, 23)
+    s.oval(0.084, -0.073, 1.28, 1.20, shade, 4, 31)
+    s.oval(0.18, 0.03, 1.08, 0.87, deep, 5, 17)
+    # Thin golden lips echo the rotating fins of the larger ray.
+    s.arc(
+        [tip, (-0.28, 0.87), (-0.89, 0.38), (-0.92, -0.14), (-0.47, -0.61)],
+        [0.028, 0.136, 0.21, 0.12, 0.02],
+        hot,
+        5,
+    )
+    s.arc(
+        [(-0.54, 0.61), (-0.71, 0.08), (-0.45, -0.52), (0.27, -0.83), tail],
+        [0.04, 0.17, 0.23, 0.105, 0.011],
+        flash,
+        6,
+    )
+    s.cut((-0.96, 0.19), (-0.85, -0.38), (-1.29, 0.075), flash, 5)
+    s.cut((-0.5, 0.052), (0.04, 0.33), (0.86, 0.016), flash, 6)
+    s.cut((-0.5, 0.052), (0.04, -0.31), (0.86, 0.016), hot, 6)
+    s.oval(0.067, 0.027, 0.27, 0.245, "fff9da", 7)
+    for x, y, w in ((0.21, 0.63, 0.13), (0.47, 0.54, 0.072), (0.61, -0.43, 0.10)):
+        s.oval(x, y, w, w, flash, 7)
 
 
 def dart_hull(s, col, top, heel, width=1.01):
@@ -384,7 +401,7 @@ def draw(p, idx):
     if name == "fall":
         p.falls.add(idx)
         return
-    if name in ("octopus", "crane"):
+    if name == "crane":
         from .points import hazard
 
         hazard(p, idx)
@@ -396,20 +413,48 @@ def draw(p, idx):
     source = len(p.ob)
     actor = name in SWIMMERS
     tilt = 0 if actor or idx in p.volley else (0 if c.above else 180)
-    if name in ("barb", "fan", "quill", "lance"):
+    from .inkshore import bearings
+
+    if name in ("barb", "fan", "quill", "lance") and idx not in bearings() and c.beat < 176:
         tilt += (-13, 12, 0)[j % 3]
+    from .tidefold import clusters
+
+    if idx in clusters():
+        tilt = 0 if clusters()[idx] == 1 else 180
     if actor:
-        tilt = {"veil": -7, "sail": 4, "bell": -8, "raylet": 7}[name]
+        tilt = {"veil": -7, "sail": 4, "bell": -8, "raylet": 7, "octopus": -4}[name]
     s = Tooth(p, tilt)
     brush = Ink(s, c.radius, hand=-1 if name in ("surf", "curl", "barb") and j % 3 == 0 else 1)
     paint = PIGMENT[biome(c.beat)]
-    if actor:
+    if name == "octopus":
+        from .cephalopod import octopus
+
+        octopus(brush)
+    elif actor:
         solo(brush, name)
     elif idx in p.volley:
         breaking(brush, name, p.volley[idx])
-    else:
+    elif c.beat >= 176 and name != "eave":
+        from .toriiwork import plumb
+
+        plumb(brush, idx)
+    elif name == "eave":
         surface(brush, name, paint, j)
-    if not fit(p, idx, source, s, c, name):
+    else:
+        from .sumi import paint as relief
+
+        relief(brush, name, paint, j, biome(c.beat), idx)
+    ready = fit(p, idx, source, s, c, name)
+    if idx in p.volley and not ready:
+        for scale in (0.94, 0.89, 0.84, 0.79, 0.74, 0.69):
+            del p.ob[source:]
+            s = Tooth(p, tilt)
+            breaking(Ink(s, c.radius), name, p.volley[idx], scale)
+            if fit(p, idx, source, s, c, name):
+                ready = True
+                break
+        assert ready, ("unpainted attack", idx)
+    if not ready:
         # The two tight final contacts and some spider transfers have
         # less than 3 units of spare room. Outline the exact score hull.
         del p.ob[source:]
@@ -459,19 +504,31 @@ def spike(p, w, h, flip, j, beat):
     def face(a, b, c, col, z):
         stroke.cut(at(*a), at(*b), at(*c), col, z)
 
-    if kind in ("bay", "ship", "opening", "harbor"):
-        style = "prow"
-        face((-0.91, 0.04), (-0.05, 0.96), (0.47, 0.03), base, 1)
-        face((-0.93, 0.13), (-0.03, 0.97), (0.07, 0.24), mid, 2)
-        face((-0.94, 0.58), (0, 0.996), (0.68, 0.59), rim, 3)
-    elif kind in ("whale", "dive", "glass"):
-        style = "kelp"
-        face((-0.92, 0.05), (0.54, 0.77), (0.77, 0.04), base, 1)
-        face((-0.81, 0.47), (0.48, 0.95), (0.18, 0.09), mid, 2)
-        face((0.18, 0.95), (0.85, 0.39), (-0.48, 0.65), rim, 3)
+    style = (
+        "prow"
+        if kind in ("bay", "ship", "opening", "harbor")
+        else "kelp"
+        if kind in ("whale", "dive", "glass")
+        else "ember"
+    )
+    silvery = kind in ("whale", "dive", "glass", "koi")
+    high = "ebfffd" if silvery else "fff5db"
+    flare = "8ce0e8" if silvery else "ffb95d"
+    # Point of lacquer, one shoulder in reflected light, another in shade.
+    # Use a different accent stroke according to the material of the landing.
+    face((-0.88, 0.01), (-0.06, 0.94), (0.93, 0.035), base, 1)
+    face((-0.92, 0.05), (-0.06, 0.92), (-0.37, 0.19), mid, 2)
+    face((-0.14, 0.10), (0.82, 0.12), (0.44, 0.59), ink, 2)
+    cap = 0.56 if style == "prow" else 0.43 if style == "kelp" else 0.49
+    face((-0.922, cap), (-0.05, 0.992), (0.89, cap + 0.088), flare, 4)
+    face((-0.05, 0.992), (-0.86, cap + 0.04), (0.31, cap + 0.112), high, 5)
+    if style == "kelp":
+        face((-0.74, 0.14), (-0.16, 0.72), (0.11, 0.5), mid, 3)
+        face((-0.38, 0.27), (0.38, 0.56), (0.21, 0.72), rim, 5)
+    elif style == "ember":
+        face((-0.42, 0.08), (0.29, 0.31), (-0.17, 0.63), mid, 3)
+        face((-0.04, 0.24), (0.21, 0.44), (-0.04, 0.56), rim, 5)
     else:
-        style = "ember"
-        face((-0.93, 0.05), (0.0, 0.94), (0.9, 0.05), base, 1)
-        face((-0.86, 0.15), (0.08, 0.88), (0.37, 0.08), mid, 2)
-        face((-0.42, 0.54), (0.13, 0.986), (0.81, 0.31), rim, 3)
+        face((-0.44, 0.18), (0.18, 0.58), (-0.07, 0.51), rim, 5)
+        face((-0.57, 0.135), (0.32, 0.25), (0.56, 0.14), mid, 4)
     p.forests[j] = style

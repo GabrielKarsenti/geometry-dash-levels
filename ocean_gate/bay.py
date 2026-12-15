@@ -312,7 +312,7 @@ def island(p, x, y, s, z=0, *, left=True, seed=0, lit=False):
 def greatbay(p, late=False):
     prefix = "sunset" if late else "inlet"
     begin, end, beat = (168.42, 190, 185.06) if late else (0.012, 12.3, 0.4)
-    x, y = (209, 102) if late else (140, 82)
+    x, y = (209, 102) if late else (91, 82)
     with plane(
         p,
         prefix + " | mountains",
@@ -328,9 +328,9 @@ def greatbay(p, late=False):
         layer=11,
     ):
         # Far sky darkens toward the zenith. Gold moves up from the sea line.
-        p.rect(0, 152, 1392, 338, "332850" if late else "071b37", 0)
-        mist(p, 0, 163, 1392, 346, "c26065" if late else "35658c", 1)
-        mist(p, 0, 66, 1392, 142, "ff9450" if late else "6a6179", 2)
+        p.rect(0, 152, 1392, 338, "332850" if late else "073259", 0)
+        mist(p, 0, 163, 1392, 346, "c26065" if late else "1a829e", 1)
+        mist(p, 0, 66, 1392, 142, "ff9450" if late else "ab7780", 2)
         mist(p, 0, 10, 1392, 47, "ffca78" if late else "f08f59", 3)
         p.glow(0, 72, 574, 388, "ff8636" if late else "407cc6", 4, 0.67)
         p.glow(0, 5, 376, 118, "ff9127", 4, 0.56)
@@ -536,7 +536,7 @@ def greatbay(p, late=False):
                     for j in range(8):
                         gem(p, 88 * i, -j * 2.22, 75 - j * 7.61, 1.6, "f98e4d", 2, hd=True)
         else:
-            postgate(p, 0, 0, 1.93, 0, lit=False)
+            postgate(p, 0, 0, 2.12, 0, lit=True)
             seawall(p, 0, 0, 57, False)
             for i in (-1, 1):
                 p.glow(i * 57, 1, 82, 17, "ff9b47", 27, 0.51)
@@ -557,6 +557,9 @@ def greatbay(p, late=False):
 
 def overture(p):
     greatbay(p)
+    from .inkshore import daybreak
+
+    daybreak(p)
     with plane(p, "inlet | shore", 0.012, 7.67, 0.41, cx=0, speed=19, fade=1.9, z=-158, layer=24):
         wall(
             p,

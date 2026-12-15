@@ -17,8 +17,6 @@ from .atelier import shape_size
 from .drift import ORDER
 from .moorings import Seat, react
 from .pier import biome
-from .points import Tooth
-from .wakes import Ink
 
 ABYSS = -490
 SKY = 772
@@ -92,14 +90,9 @@ def housing(p, idx, seat, u, w, material, style):
             trunk.append(len(p.ob))
             p.rect(0, -u * (j + 0.5) * d, w, d + 0.2, dark, 0)
         if style in ("gate", "gallery", "landing", "quay"):
-            # One recess in the shadow of the gate. A continuous outer
-            # edge and a short, quiet ferrule, with no projecting braces.
-            run(-w * 0.025, w * 0.78, base, 1)
-            run(-w * 0.281, w * 0.14, lit, 2)
-            run(-w * 0.376, min(0.9, 0.07 * w), edge, 3)
-            if style == "gate":
-                p.rect(0, -u * 1.5, w + 0.5, 3, dark, 6)
-                p.rect(0, -u * 2.5, w - 0.74, 0.83, edge, 7)
+            from .toriiwork import stiles
+
+            stiles(p, u, w, length, material, run, style == "gate")
             p.pylons.append(
                 Shaft(idx, p.ox, u, p.oy, p.oy - seat + stop, w, material, tuple(trunk), style)
             )
@@ -191,7 +184,7 @@ def mount(p, j, gate, shift):
 def panel(p, w, h, u, b, j, gate):
     """Full contact footprint plus a retracting leaf, indexed by real trigger."""
     material = region(b)
-    ink, base, lit, foil, edge = MATERIAL[material]
+    ink, base, lit, _foil, edge = MATERIAL[material]
     if not gate or gate.kind == "code":
         # Cipher shutters move independently inside a three-level guide.
         # The lower track is continuous behind the closed shutter.
@@ -221,8 +214,11 @@ def panel(p, w, h, u, b, j, gate):
     length = (p.oy + u * h * 0.5 - seat.keeper) * u + 9
     assert length > travel + 12
     p.sleeves[j] = (length, travel)
+    from .toriiwork import FINISHES, roof
+
     material, mark = flight_style(p, j)
-    ink, base, lit, foil, edge = MATERIAL[material]
+    ink, base, lit, _, edge, _foil = FINISHES[material]
+
     with p.place(y=u * h * 0.5):
         centre = -u * length / 2
         # Edge of the moving pigment is the edge of the collider. The
@@ -232,24 +228,9 @@ def panel(p, w, h, u, b, j, gate):
         p.rect(-w * 0.18, centre, w * 0.31, length, lit, 3)
         p.rect(-w * 0.372, centre, 1.31, length, edge, 4)
         p.rect(w * 0.315, centre, 0.77, length, lit, 4)
-        # A different seal in each of three phrases. Split the lip light
-        # away from the engraving so even the tiny wing stays legible.
-        r = w * 0.478
-        height = 1.55 * r + 2.2
-        p.rect(0, -u * height * 0.5, w, height, ink, 6)
-        p.rect(0, -u * height * 0.5, w - 2.1, height - 1.7, "451b2e", 7)
-        with p.place(y=-u * 1.16, z=8):
-            mark.crest(Ink(Tooth(p, 0), r, depth=-u))
-        # A shallow swept lintel directs the eye to the open water.
-        for s in (-1, 1):
-            p.line(s * w * 0.13, -u * 2.55, s * w * 0.655, -u * 4.5, 2.23, ink, 17)
-            p.line(s * w * 0.2, -u * 2.43, s * w * 0.612, -u * 4.17, 1.03, foil, 18)
-        p.rect(0, -u * (height - 0.82), w, 0.76, edge, 17)
-        p.rect(0, -u * 1.76, w + 1.82, 3.49, ink, 17)
-        p.rect(0, -u * 0.93, w + 0.7, 1.86, foil, 18)
-        p.rect(0, -u * 0.48, w * 0.96, 0.96, gate.channel, 21)
-        p.oval(0, -u * (height + 1.3), w * 0.62, 1.04, gate.channel, 21)
-        p.shape(1888, 0, -u * 0.8, w * 1.94, 13, gate.channel, 22, hd=True)
+        # The lit joint slides over the fixed ferrule as it recedes.
+        with p.place(z=25):
+            roof(p, u, w, material, gate, mark)
 
 
 def gallery(p, j):

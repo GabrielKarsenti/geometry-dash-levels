@@ -35,13 +35,73 @@ def entrances(p):
 
 
 def crown(p, h, s, c, group):
-    with p.place(0, s * (h - 1.75), g=group, z=13):
-        # Slim motion pin in the colour of the actual mode.
-        gem(p, 0, 1.26 * s, 19.8, 12.8, NIGHT, 1)
-        gem(p, 0, 1.6 * s, 16.4, 9.74, HONEY, 2)
-        gem(p, 0, 1.8 * s, 10.61, 7.39, BRONZE, 3)
-        gem(p, 0, 1.93 * s, 7.45, 5.22, c, 4)
-        p.oval(-0.48, s * 2.31, 3.09, 1.31, IVORY, 5, -s * 14, hd=True)
+    # Twin up-swept flukes nest precisely on the existing sensor.
+    with p.place(0, s * (h - 1.75), g=group, z=12):
+        for k in (-1, 1):
+            a = -k * s * 24
+            p.oval(k * 6.25, -s * 1.47, 14.74, 5.32, NIGHT, 1, a)
+            p.oval(k * 6.64, -s * 1.22, 12.62, 3.82, HONEY, 2, a)
+            p.oval(k * 8.01, -s * 1.50, 7.94, 1.66, BRONZE, 3, a, hd=True)
+            p.dot(k * 11.85, -s * 3.38, 1.9, IVORY, 5, hd=True)
+        gem(p, 0, 1.32 * s, 16.83, 14.51, NIGHT, 3)
+        gem(p, 0, 1.62 * s, 13.53, 11.89, HONEY, 4)
+        gem(p, 0, 1.81 * s, 10.37, 8.72, BRONZE, 5)
+        gem(p, 0, 1.82 * s, 7.69, 6.31, c, 6)
+        p.oval(-0.59, 2.49 * s, 3.37, 1.46, IVORY, 7, -s * 14, hd=True)
+
+
+def glass(p, w, h, c, i, f):
+    """A pool of pigment, wave reflection and glints on the curved brass."""
+    from .atelier import path
+
+    well = mix(c, "102450", 0.60)
+    glow = mix(c, "7ccedf", 0.42)
+    warm = mix(c, HONEY, 0.7)
+    d = w * 0.67
+    for u in (1, -1):
+        p.shape(1888, 0, u * h * 0.51, 1.39 * w, 0.79 * h, (well, 0.88), 7)
+        p.shape(1888, -0.12 * w, u * h * 0.56, 0.91 * w, 0.43 * h, (glow, 0.34), 8, hd=True)
+        # A strip of reflection confined to the glass.
+        p.oval(-0.526 * w, u * 0.46 * h, 1.3 * f, h * 0.44, (IVORY, 0.41), 9, -u * 6, hd=True)
+        if f < 0.88:
+            continue
+        j = -u
+        p.oval(j * 0.956 * w, u * 0.27 * h, 5.28 * f, 8.56, BRONZE, 9, 4 * j * u)
+        p.oval(j * 0.956 * w, u * 0.27 * h, 3.36 * f, 6.84, HONEY, 10, 4 * j * u)
+        p.oval(j * 0.956 * w, u * 0.27 * h, 2.04 * f, 3.07, IVORY, 11, 4 * j * u, hd=True)
+    with p.place(hd=True):
+        # Broken contours use one point of light. No line through the pictogram.
+        path(
+            p,
+            [
+                (-0.90 * d, -0.48 * h),
+                (-0.44 * d, -0.61 * h),
+                (-0.16 * d, -0.62 * h),
+                (0.21 * d, -0.57 * h),
+                (0.48 * d, -0.56 * h),
+                (0.81 * d, -0.64 * h),
+            ],
+            0.84 * f,
+            (warm, 0.82),
+            10,
+        )
+        path(
+            p,
+            [
+                (-0.73 * d, -0.575 * h),
+                (-0.38 * d, -0.676 * h),
+                (-0.06 * d, -0.68 * h),
+                (0.39 * d, -0.625 * h),
+                (0.71 * d, -0.67 * h),
+            ],
+            0.52 * f,
+            (IVORY, 0.67),
+            11,
+        )
+        gem(p, 0, 0.627 * h, 1.74 * f, 6.45, IVORY, 11)
+        gem(p, -0.18, 0.627 * h, 5.53 * f, 0.82, warm, 11)
+        p.dot(0, 0.442 * h, 1.52 * f, warm, 10)
+        p.dot(0.23 * d, 0.523 * h, 0.88 * f, IVORY, 10)
 
 
 def wash(p, idx, i, c, at, w, h):
@@ -112,6 +172,7 @@ def aperture(p, idx, i, x, h, width):
     p.oval(0, 0, 2 * w - 4.65 * f, 2 * h - 6, c, 4)
     p.oval(0, 0, 2 * w - 10.13 * f, 2 * h - 13.3, mix(c, NIGHT, 0.76), 5, hd=True)
     p.oval(0, 0, 2 * w - 11.9 * f, 2 * h - 16.4, NIGHT, 6)
+    glass(p, w, h, c, i, f)
     for s in (-1, 1):
         p.oval(
             s * (w - 3.75 * f), 0, 1.48 * f, 0.78 * h, IVORY if s < 0 else ("fff6e1", 0.58), 8, hd=True

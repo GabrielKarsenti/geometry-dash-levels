@@ -6,12 +6,9 @@ and the two ends of *each* real landing have visible corners. The glass
 borrows light from the same color score that paints the water above it.
 """
 
-from math import floor
-
 from vectors import gem, tri
 
 from .atelier import mist, streak
-from .kirizuma import bridge
 from .lacquer import GLAZE, IVORY, JET, biome
 
 
@@ -185,68 +182,12 @@ def skiff(p, a, d, s, b, kind, seed, both):
 
 def raft(p, w, d, s, b, *, both=False, simple=False, ground=False):
     """Fit the face and bevels inside the exact physical slab."""
-    kind = biome(b)
     if both and in_chamber(b) and 220 < w < 235 and 15 < d < 17:
         corridor(p, w, d, s, b)
         return
-    field, lit, gold, heel = GLAZE[kind]
-    seed = floor(b * 12.32 + p.oy * 0.17) + int(s < 0) * 3
-    shade = p.lights["wax"]
-    tall = w >= 98 and d >= 14
-    trace(p, w, s, b)
-    # Lightly mark the two physical ends even on the quiet submerged pieces.
-    if both:
-        with p.place(y=-s * d):
-            trace(p, w, -s, b)
-    values = (0.21, 0.135, 0.06, 0.18, 0.12, 0.185)
-    left, right = (w * values[(seed + i) % 6] for i in (0, 3))
-    if in_chamber(b):
-        left += 0.02 * w
-        right += 0.045 * w
-    if not tall:
-        left = right = min(1.26, w * 0.051)
-    if w > 84:
-        for u in (-1, 1):
-            depth = min(d * 0.48, 6.91)
-            if not ground:
-                x = u * (w * 0.5 - 1.22)
-                p.rect(x, -s * depth * 0.43, 1.23, depth * 0.84, shade, 5)
-                p.rect(x - u * 1.62, -s * 0.76, 4.94, 1.51, "91d9ce" if s > 0 else "bd9cdc", 26)
-            if both:
-                p.rect(u * (w * 0.5 - 2.63), -s * (d - 0.71), 4.23, 1.4, "7e82ad", 26)
-    a = min(w - left - right, 159.5)
-    center = (left - right) * 0.5
-    new_d = min(d, 28.9)
-    if tall and not both and not ground and not simple:
-        # A broken tide-line of varying heights, never 2 identical long bars.
-        new_d *= (0.81, 0.91, 0.99, 0.83, 0.96)[seed % 5]
-    # One engraved anchor in each longer phrase is enough. Keep
-    # room for the painted backdrop on smaller and neighbouring pieces.
-    detailed = not simple and a > 78 and (81 < b < 88 or 15 < b < 17 or 37 < b < 39 or 162 < b < 165)
-    with p.place(center, 0):
-        if not detailed:
-            skiff(p, a, new_d, s, b, kind, seed, both)
-        elif both:
-            ferry(p, a, d, s, b, field, lit, gold, heel, seed, True)
-            with p.place(y=-s * d):
-                rim(p, a * 0.86, -s, b, part=seed + 1, run=False)
-        else:
-            arch = (
-                not simple
-                and a >= 78
-                and min(26, a * 0.23) <= d + 0.01
-                and not in_chamber(b)
-                and (seed % 5 < 2 or 7 < b < 27 or 111 < b < 129 or 158 < b < 175)
-            )
-            if arch:
-                bridge(p, a, s, b, field, lit, gold)
-                p.bridges = getattr(p, "bridges", [])
-                p.bridges.append((round(b, 3), round(a, 2), s))
-            else:
-                single(p, a, new_d, s, b, kind, field, lit, gold, heel, seed, simple)
-        rim(p, a, s, b, depth=min(2.82, d * 0.2), part=seed, run=not simple and not in_chamber(b))
-    p.islets = getattr(p, "islets", [])
-    p.islets.append((round(b, 3), round(w, 2), round(a, 2), kind, ground))
+    from .woodblock import rail
+
+    rail(p, w, d, s, b, both=both, simple=simple, ground=ground)
 
 
 def ferry(p, w, d, s, b, field, lit, gold, heel, seed, both=False):

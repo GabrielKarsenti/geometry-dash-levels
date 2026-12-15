@@ -34,7 +34,7 @@ TITLE = "Ocean gate"
 SOURCE = "OG17b"
 APPROVED = "1c4d3414daa3a36c4f015b0c91f6c0a28d3a71cd5e0ba71ad3eee93252113021"
 FOLDER = Path(__file__).resolve().parent
-OUT = FOLDER.parents[5] / "outputs" / TITLE / "Drift"
+OUT = FOLDER.parents[5] / "outputs" / TITLE / "Brushwork"
 COLLISION = (207, 216, 1707)
 SCENES = (
     (0, "The missing sun"),
@@ -484,6 +484,10 @@ def create():
     p.section(finale.crossing)
     p.section(locks.wire)
     p.section(locks.receivers)
+    from .inkshore import settings, shelves
+
+    p.section(settings)
+    p.section(shelves)
     p.section(fittings.traffic)
     p.section(fittings.cast)
     from .schools import animate

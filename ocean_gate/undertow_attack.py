@@ -128,7 +128,7 @@ def draw_charge(p):
             for side in (-1, 1):
                 # Reverse curves that draw inward from the wing.
                 pts = bezier(
-                    (35 * side, 19 * side), (18 * side, -9 * side), (4 * side, 15 * side), (0, 0), 6
+                    (35 * side, 19 * side), (18 * side, -9 * side), (4 * side, 15 * side), (0, 0), 4
                 )
                 taper(p, pts, [0.03, 1.75, 0.4], (cold, 0.86), 6)
             gem(p, 0, 0, 19.8, 2.6, FOAM, 7, 11)
@@ -144,7 +144,7 @@ def address(p, a):
     """Two short and widening foam lines bracket just the threatened lane."""
     at = a.launch
     arrival = a.impact
-    count = 5
+    count = 3
     shade = p.group(f"trial | lane {a.index}")
     hot, cold, _deep = light(a)
     p.alpha(88.1, shade, 0)
@@ -159,10 +159,10 @@ def address(p, a):
         for side in (-1, 1):
             left = (-r * 0.84, side * r * 0.73)
             q = bezier(
-                left, (0, side * r * 1.06), (r * 1.28, side * r * 0.93), (r * 2.52, side * r * 1.48), 6
+                left, (0, side * r * 1.06), (r * 1.28, side * r * 0.93), (r * 2.52, side * r * 1.48), 3
             )
             taper(p, q, [0.25, 2.83, 2.31, 0.13], (hot, 0.89, True), 0)
-            taper(p, q, [0.19, 1.37, 0.03], (cold, 0.82), 1, hd=True)
+            gem(p, *q[1], 0.53 * r, 1.31, cold, 1, side * 5, hd=True)
         p.glow(0, 0, 113, 31, hot, 2, 0.49)
     # Soft direction of flow, always underneath actual landable surfaces.
     path = [a.pos(at + (arrival - at) * k / count) for k in range(count + 1)]
@@ -186,7 +186,7 @@ def breakfree(p, a):
     with p.place(x, y, g=g):
         flare(p, 0, 0, a, 4)
         for side in (-1, 1):
-            q = bezier((-8, side * 8), (9, side * 36), (31, side * 24), (43, side * 45), 6)
+            q = bezier((-8, side * 8), (9, side * 36), (31, side * 24), (43, side * 45), 4)
             taper(p, q, [3.3, 6.4, 1.2, 0.03], (hot, 0.85, True), 1)
             taper(p, q, [0.1, 2.3, 0.05], (cold, 0.99), 2)
     return g
@@ -211,13 +211,13 @@ def spray(p, a):
         p.alpha(b + dt / 3 + 0.033, g, 0, 0.31)
         p.move(b + dt / 3, g, 14, 9 if dive else -9, 0.31, ease=3)
         with p.place(g=g, z=6):
-            pts = [a.pos(b + dt * j / 9) for j in range(4)]
+            pts = [a.pos(b + dt * j / 6) for j in range(3)]
             # Lacquer shadow with a cool rim and a hot streak down the spine.
             v = 1 if a.kind == "plunge" else 0.84
             taper(p, pts, [9 * v, 12 * v], (deep, 0.68), 1)
             taper(p, pts, [5 * v, 9 * v], (hot, 0.84, True), 2)
             taper(p, pts, [1.1, 3.41], (cold, 0.91), 3)
-            if i != 1:
+            if i == 0:
                 dx, dy = pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]
                 s = hypot(dx, dy)
                 m = 1 if dive else -1
@@ -225,7 +225,7 @@ def spray(p, a):
                     m *= 1 - i
                 border = [
                     (x - m * dy * u / s, y + m * dx * u / s)
-                    for (x, y), u in zip(pts, (8, 10, 11, 10), strict=True)
+                    for (x, y), u in zip(pts, (8, 11, 10), strict=True)
                 ]
                 taper(p, border, [0.09, 2.88, 0.6], (cold, 0.89), 4, hd=True)
                 x, y = border[2]
@@ -247,7 +247,7 @@ def spray(p, a):
                 (-r * 0.76, top * 1.3),
                 (r * 1.25, top * 0.78),
                 (r * 2.28, top * 1.72),
-                8,
+                5,
             )
             taper(p, q, [1.35, 7.34, 1.03, 0.05], (hot, 0.97, True), 3)
             taper(p, q, [0.09, 2.53, 0.17], cold, 4)

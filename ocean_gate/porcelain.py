@@ -26,7 +26,19 @@ def face(p, w, h, u, b, j, span=False):
     # Never erase a solid's physical ends. Expose them as clear, softly
     # edged glass where a tall support used to obliterate the background.
     p.rect(0, 0, w, h, ("07435b", 0.024) if d < h else ("092b43", 0.21), 0, hd=False)
-    if d < h:
+    if not span and 25 < w < 48 and h > 23 and (41.43 < b < 47.5 or 132.01 < b < 136.1):
+        from .woodblock import soundings
+
+        with p.place(0, u * h * 0.5, z=3):
+            soundings(p, w, h, u, b, j)
+        return
+    if span and not both:
+        # The platform has two genuine landing faces. The mortised body
+        # behind them must read as one solid from either side.
+        from .woodblock import casket
+
+        casket(p, w, h, u, b, d)
+    elif d < h:
         tip = u * h * 0.5
         v = (h - d) / 2
         for sign in (-1, 1):

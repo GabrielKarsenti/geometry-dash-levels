@@ -15,7 +15,7 @@ from .atelier import shape_size
 from .clearwater import sweep
 from .homecoming import STOP
 from .sightlines import SHAPES, silhouette
-from .wakes import SWIMMERS
+from .wakes import SOLOS, SWIMMERS
 
 
 def boundaries(p):
@@ -58,7 +58,12 @@ def boundaries(p):
             )
             gaps.append(gap)
     actors = Counter(v for v in p.inhabitants.values() if v in SWIMMERS)
-    assert sum(actors.values()) == 16 and set(actors) == SWIMMERS
+    # Every foreground animal is a particular phrase of the score. Missing,
+    # extra or substituted silhouettes should fail even at the correct count.
+    actual = {p.prior_ids[j]: name for j, name in p.inhabitants.items() if name in SWIMMERS}
+    assert actual == SOLOS and set(actors) == SWIMMERS
+    assert actors == Counter(veil=2, bell=3, raylet=2, sail=1, octopus=1, crane=1)
+    assert len(hidden) == 166 and len(p.guards) == 50
     return {
         "total": len(hidden),
         "edges": dict(axis),

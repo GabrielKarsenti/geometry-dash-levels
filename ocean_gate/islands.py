@@ -30,7 +30,7 @@ def shrine(
                 p.rect(0, 1.25, w * 0.78, 1.7, col, 4)
                 if not thin:
                     p.rect(0, 2.45, w * 0.81, 0.42, "765044", 5, hd=True)
-                    for k in range(-2, 3):
+                    for k in (-2, 0, 2):
                         p.rect(k * w * 0.15, 5.1, 1.32, 8.2, col, 2, hd=True)
                         if lit and (k + floor * 2) % 3:
                             a = k * w * 0.122
@@ -129,6 +129,7 @@ def shoal(p, x, y, w, n, seed, c, z=0, *, h=17, rise=0, direction=1, scale=1, hd
     """Fish follow a loose pair of S curves, with a few pale glints on their backs."""
     from .silverside import lanes
 
+    n = min(n, max(6, round(n * 0.58)))
     groups = lanes(p, seed, direction, n)
     rng = Random(seed)
     with p.place(x, y, z=z, hd=hd):
@@ -142,7 +143,7 @@ def shoal(p, x, y, w, n, seed, c, z=0, *, h=17, rise=0, direction=1, scale=1, hd
             first = len(p.ob)
             p.oval(a, b, s, s * 0.282, c, 0, tilt)
             blade(p, a + r, b + q, s * 0.352, s * 0.343, c, 0, -90 * direction + tilt)
-            if j % 3 == 1:
+            if j % 6 == 1:
                 u, v = center(0.32 * s * direction, tilt)
                 streak(
                     p,
@@ -154,7 +155,7 @@ def shoal(p, x, y, w, n, seed, c, z=0, *, h=17, rise=0, direction=1, scale=1, hd
                     "e38b5d" if j % 2 else "5ea5b4",
                     1,
                 )
-            if j % 7 == 2:
+            if j % 11 == 2:
                 p.oval(
                     a + 0.2 * s * direction, b + 0.2 * s, s * 0.28, s * 0.1, c, 1, tilt - 19 * direction
                 )

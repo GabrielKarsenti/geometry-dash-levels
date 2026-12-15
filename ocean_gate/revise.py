@@ -89,7 +89,8 @@ def update(label, previous, write):
         check["portals"] == 52
         and check["physical_surfaces"] == 916
         and check["collider_skins"] + check["outer_falls"] == check["physical_surfaces"]
-        and check["outer_falls"] == 162
+        and check["outer_falls"] == 166
+        and check["collider_skins"] == 750
     )
     if write:
         # Two art builds can have a common gameplay ancestor. Compare

@@ -30,7 +30,7 @@ def foam(p, cold):
         for j in range(3):
             pts = [(x - 2.4 * j - 3, y + 4.7 * j) for x, y in edge]
             path(p, pts, 1.23 - j * 0.2, lit if j == 0 else salt, 0, hd=j > 0)
-        for idx in (4, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 25, 27):
+        for idx in (4, 8, 11, 13, 16, 19, 21, 24, 27):
             x, y = edge[idx]
             q = r.uniform(0.52, 1.26)
             if idx == 21:
@@ -85,7 +85,7 @@ def foam(p, cold):
             p.move(t + 1.7, splash, 37 * (1 if cold else -1), -98, 1.12, ease=2)
             p.alpha(t + 1.49, splash, 0, 1.33)
             with p.place(42, 84, g=splash, hd=True):
-                for k in range(33):
+                for k in range(21):
                     x = r.gauss(0, 27)
                     y = r.gauss(10, 22) - x * x * 0.003
                     p.oval(x, y, r.uniform(1, 4.03), r.uniform(1.2, 3.44), lit, 3, -11)
