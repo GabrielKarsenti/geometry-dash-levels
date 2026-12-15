@@ -27,7 +27,11 @@ def proof(p):
     animals = set()
     contour = {p.ob[start].get(21) for start, end in p.skin_bindings.values() if start < end}
     count = Counter()
-    for q in p.ob[p.start_rows :]:
+    # The extra coastline shares the shore's existing pigment table. Keep
+    # those outlying colors from reweighting the standard camera's palette.
+    for j, q in enumerate(p.ob[p.start_rows :], p.start_rows):
+        if j in p.panoramic_rows:
+            continue
         if q.get(21) not in lookup:
             continue
         i = lookup[q[21]]

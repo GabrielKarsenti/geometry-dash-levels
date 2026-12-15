@@ -510,6 +510,72 @@ def _wild(p):
     mist(p, 190, 1.5, 230, 7, (PEACH, 0.18), 32)
 
 
+def _cape(p, side):
+    """Extend the three silhouettes past the outer edge on panoramic screens.
+
+    The two islands have different contours and their own dolly moves. Keep
+    the foot of each mountain and its reflection with the same moving shore.
+    """
+    if side < 0:
+        mist_line = [
+            (311.7, 103),
+            (332, 96),
+            (357, 101),
+            (389, 129),
+            (405, 126),
+            (446, 152),
+            (570, 161),
+        ]
+        blue = [(311.7, 92), (325, 80), (342, 79), (384, 110), (405, 111), (441, 136), (570, 147)]
+        near = [
+            (311.7, 64),
+            (325, 58),
+            (350, 61),
+            (373, 76),
+            (401, 79),
+            (427, 99),
+            (481, 92),
+            (570, 131),
+        ]
+    else:
+        mist_line = [(311.7, 58), (329, 61), (349, 73), (388, 90), (410, 88), (471, 148), (570, 113)]
+        blue = [(311.7, 88), (334, 93), (354, 89), (380, 108), (399, 100), (437, 113), (570, 109)]
+        near = [
+            (311.7, 66),
+            (334, 81),
+            (346, 82),
+            (355, 78),
+            (372, 91),
+            (393, 85),
+            (428, 96),
+            (570, 110),
+        ]
+
+    # Beyond the last house, three short terraces become open headlands.
+    mist_line.extend(((640, 153), (840, 147)))
+    blue.extend(((590, 116), (630, 134), (674, 128), (840, 157)))
+    near.extend(((614, 101), (655, 111), (677, 109), (750, 139), (840, 127)))
+
+    def bank(points):
+        return sorted((x * side, y) for x, y in points)
+
+    start = len(p.ob)
+    _land(p, bank(mist_line), HAZE, 0)
+    _land(p, bank(blue), JEWEL, 3)
+    _mirror(p, bank(near), 6)
+    _land(p, bank(near), PLUM, 8)
+    taper(p, [(side * x, y - 1) for x, y in blue[1:4]], [2.2, 0.34], JEWEL_L, 4)
+    # The bright bank has one last tree. The opposite shore recedes into mist.
+    if side > 0:
+        _umbrella(p, 334, 80, 8, 10, -1)
+    else:
+        for x in [-335, -352]:
+            _umbrella(p, x, _height(bank(near), x) - 1, 10 + (x + 352) * 0.3, 10, 1)
+    for x, y, w in ((320, -4, 17), (336, -15, 31), (378, -10, 46), (402, -25, 25), (367, -35, 11)):
+        gem(p, x * side, y, w, 0.86, JEWEL_D, 24, hd=True)
+    p.panoramic_rows.update(range(start, len(p.ob)))
+
+
 def bank(p, side):
     """Paint the left (side=-1) village headland or the right (side=+1) wild pine coast."""
     assert side in (-1, 1), side
@@ -517,3 +583,4 @@ def bank(p, side):
         _village(p)
     else:
         _wild(p)
+    _cape(p, side)

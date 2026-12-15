@@ -45,16 +45,36 @@ def cycle(p, name, colors, op=1):
     return channel
 
 
+def extend(p, *layers):
+    """Continue sky and water past both headlands for wider screens.
+
+    A second strip reproduces the vertical shading in its own local frame.
+    Keep all the existing layers the same width on the central canvas.
+    """
+    start = len(p.ob)
+    for x, y, w, h, color, z, shader in layers:
+        for side in (-1, 1):
+            extra = 1190 - w / 2
+            center = x + side * (w / 2 + extra / 2)
+            if shader:
+                mist(p, center, y, extra + 0.28, h, color, z)
+            else:
+                p.rect(center, y, extra + 0.28, h, color, z)
+    p.panoramic_rows.update(range(start, len(p.ob)))
+
+
 def match(p):
     # Drawn in the same moving coordinate system as the dash. Its position
     # is the intersection of the ship with the OLD bay, not screen center.
     flash = p.group("voyage | sun through glass")
-    p.alpha(175, flash, 0)
+    # Arm the wipe before its left edge can enter even a panoramic view.
+    p.alpha(162.25, flash, 0)
     p.alpha(BLOOM, flash, 0.12, 0.105)
     p.alpha(188.06, flash, 1, 0.24)
     p.alpha(188.43, flash, 0, 0.73)
     with p.place(-CENTER, 39.3, g=flash, z=826, layer=47):
         p.rect(96, 0, 1340, 855, "ffd08a", 1)
+        extend(p, (96, 0, 1340, 855, "ffd08a", 1, False))
         p.shape(1888, 0, 0, 771, 849, ("fffeed", 0.98), 2)
         p.glow(5, 0, 605, 503, "ffae42", 0, 0.77)
         p.glow(0, 0, 801, 25, "ffd777", 1, 0.75)
@@ -91,6 +111,13 @@ def sky(p):
     mist(p, 0, 160, 1220, 320, sky, 1)
     mist(p, 0, 91, 1219, 182, orange, 2)
     mist(p, 0, 32, 1220, 64, edge, 3)
+    extend(
+        p,
+        (0, 10, 1220, 852, top, 0, False),
+        (0, 160, 1220, 320, sky, 1, True),
+        (0, 91, 1219, 182, orange, 2, True),
+        (0, 32, 1220, 64, edge, 3, True),
+    )
     p.glow(0, 45, 865, 316, "ff8437", 4, 0.32)
     # The stars emerge behind the cloud shelf, never over the island props.
     stars = p.group("voyage | first stars")
@@ -277,6 +304,13 @@ def ocean(p):
     mist(p, 0, -110, 1219, -220, surf, 94)
     mist(p, 0, -37, 1219, -74, tide, 95)
     mist(p, 0, -6, 1218, -12, "ffb965", 96)
+    extend(
+        p,
+        (0, -188, 1220, 376, deep, 93, False),
+        (0, -110, 1219, -220, surf, 94, True),
+        (0, -37, 1219, -74, tide, 95, True),
+        (0, -6, 1218, -12, "ffb965", 96, True),
+    )
     p.glow(0, 1, 574, 43, "ff9438", 1, 0.74)
     rng = Random(79239)
     for side in (-1, 1):
@@ -354,7 +388,7 @@ def homecoming(p):
     p.hide_at = CUT
     lock = p.group("voyage | tracking")
     p.move(START, lock, 0, 0, STOP - START + 1, lock=True)
-    p.alpha(174, p.coda, 0)
+    p.alpha(162, p.coda, 0)
     p.alpha(CUT - 0.07, p.coda, 1, 0.11)
     with p.place(X(START) + CENTER, HORIZON, g=lock):
         match(p)

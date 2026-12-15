@@ -95,13 +95,16 @@ def update(label, previous, write):
     if write:
         # Two art builds can have a common gameplay ancestor. Compare
         # with the exact installed revision as well as that ancestor.
-        from .continuity import PREVIOUS, verify
+        from .continuity import COAST_BASE, PREVIOUS, verify, verify_shores
 
-        assert previous == PREVIOUS
+        assert previous == COAST_BASE
+        assert verify_shores(label)["previous_raw"] == receipt["raw"]
         parity = verify(label)
         assert parity == read(f"checks/{label}-continuity.json")
-        assert parity["from"] == previous and parity["to"] == label
-        assert parity["previous_decorated_sha256"] == receipt["raw"]
+        assert parity["from"] == PREVIOUS and parity["to"] == label
+        assert (
+            parity["previous_decorated_sha256"] == read(f"checks/{PREVIOUS}-installation.json")["raw"]
+        )
         assert parity["new_decorated_sha256"] == token
         assert parity["all_unrelated_rows_protected"] and check["approved_rows"] == 2233
         assert parity["physical_edits"] == check["physical_edits"]

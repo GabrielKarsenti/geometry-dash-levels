@@ -313,6 +313,7 @@ class Stage(Canvas):
         self.initial.update({1000: "061420", 1001: "050e1b", 1009: "071324"})
         self.end_x = max(o[2] for o in self.builtins)
         self._colors = {}
+        self.panoramic_rows = set()
         self.palette_ready = False
 
     def color(self, c, alpha=1, blend=False, key=None):
