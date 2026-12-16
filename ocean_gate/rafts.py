@@ -18,7 +18,8 @@ def sun(p):
 
     from .palette import PLAN
     from .dissolve import SCENES
-    marks={c.beat for c in SCENES}
+
+    marks = {c.beat for c in SCENES}
 
     for key, src, ground, lift in (
         ("tide reflection", 3, "0b3450", 0.63),
@@ -32,7 +33,7 @@ def sun(p):
         channel = p.locked(key, color(PLAN[0][1]))
         prev = 0
         for b, line in PLAN[1:]:
-            length = .3 if b in marks else min(b-prev-.04, 3.27)
+            length = 0.3 if b in marks else min(b - prev - 0.04, 3.27)
             p.tint(b - length, channel, color(line), length)
             prev = b
 
@@ -113,6 +114,12 @@ def corridor(p, w, d, s, b):
     trace(p, w, s, b)
     with p.place(y=-s * d):
         trace(p, w, -s, b)
+    # Give every real slab one continuous, quiet core. Shorter gilt
+    # inserts shift left and right and remain dim in the spotlight.
+    p.rect(0, -s * d * 0.5, w, d * 0.97, ("060e20", 0.82), 0)
+    for k in (-1, 1):
+        p.rect(k * (w * 0.5 - 2), -s * d * 0.5, 3.24, d * 0.97, field, 2)
+        p.rect(k * (w * 0.5 - 4), -s * d * 0.5, 0.85, d * 0.78, gold, 3)
     k = (3 * row + colnum + late) % 5
     a = w * (0.635, 0.746, 0.689, 0.79, 0.64)[k]
     center = w * (-0.09, 0.066, -0.034, 0.045, 0.114)[k]

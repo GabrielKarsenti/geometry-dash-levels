@@ -1,4 +1,4 @@
-"""Compare the staged course, timing and save fields with Brushwork."""
+"""Compare the staged course, timing and save fields with the installed preview."""
 
 import csv
 import json
@@ -9,8 +9,8 @@ from safe import sha
 
 from .atelier import APPROVED, TITLE, contents
 
-PREVIOUS = "SunsetW13B"
-ANCHOR = "5bd5552cf54c10b6e2f06f6b90e8a421e7d8ead63f98b23f3aad66fffc819e92"
+PREVIOUS = "SunsetW14A"
+ANCHOR = "b6c4e139a3cb9be9c7895cfc7e3d6a0fb5bb3b95c2b648917c41846d5f12d5f9"
 
 
 def read_info(label, kind):
@@ -39,7 +39,7 @@ def verify(label):
     assert review["flight_approaches"]["ship_passages"] == 11
     assert review["door_leaves"] == 33 and review["portals"] == 52
     assert review["modes"]["full"]["objects"] == len(b)
-    assert review["modes"]["low"]["objects"] < len(b) < len(a)
+    assert review["modes"]["low"]["objects"] < len(b) < 118638
     assert review["physics"]["ready"] and review["physics"]["input"]["count"] == 200
     for directory, suffix in [("build", "Projected.clicks"), ("checks", "Projected-normal.plan")]:
         ref = Path(directory, PREVIOUS + suffix).read_bytes()
@@ -47,6 +47,8 @@ def verify(label):
     assert review["physics"]["input"]["plan"] == sha(ref)
     windows = read_info(label, "windows")
     assert windows["data"] == sha(Path("checks", label + "-windows.csv").read_bytes())
+    assert windows["changes"] == []
+    assert windows["source"] == windows["candidate"]
     for key, name in [("source", PREVIOUS), ("candidate", label)]:
         file = Path("build", name + "Projected.gmd")
         assert windows[key] == sha(file.read_bytes())
@@ -66,6 +68,9 @@ def verify(label):
     assert read_info(label, "omissions") == {"tests": 594, "clears": []}
     sight = read_info(label, "sightlines")
     assert sight["masks"] == sight["issues"] == 0
+    faces = read_info(label, "faces")["info"]
+    assert faces["faces"]==307 and faces["total"]==266
+    assert faces["problems"]==0 and faces["worst"]<.006 and faces["sections"]==13
     return dict(
         to=label,
         previous_decorated_sha256=prior,
@@ -81,7 +86,9 @@ def verify(label):
         optional_previews=[],
         old_count=len(a),
         new_count=len(b),
-        removed_objects=len(a) - len(b),
+        removed_objects=max(0,len(a) - len(b)),
+        added_objects=max(0,len(b)-len(a)),
+        platform_edges_checked=faces["faces"],
         **{"from": PREVIOUS},
     )
 
@@ -90,4 +97,4 @@ if __name__ == "__main__":
     data = verify(sys.argv[1])
     for name in ["continuity", "parity"]:
         Path("checks", sys.argv[1] + "-" + name + ".json").write_text(json.dumps(data, indent=2))
-    print("Same inputs and outcomes. Objects removed", data["removed_objects"])
+    print("Same inputs and outcomes. Objects", data["old_count"], "to", data["new_count"])

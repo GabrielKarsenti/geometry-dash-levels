@@ -376,7 +376,7 @@ def casket(p, w, h, u, b, d):
         q.glint(0, y, 4.34 * r, 3.55 * r, lit, 7, 0.42)
 
 
-def soundings(p, w, h, u, b, index):
+def soundings(p, w, h, u, b, index, *, register=True):
     """Cast bells and bronze floating offerings echo the temple's toll.
     In the deep reprise the same mounts have weathered down to shell tips.
     All chimes and threads share the platform's actual translation.
@@ -440,4 +440,5 @@ def soundings(p, w, h, u, b, index):
             q.tooth(-0.028 * w, d + reach * 0.44, w * 0.24, 0.88 * reach, ("14586a", 0.65), 2)
             q.petal(w * 0.083, d + 0.202 * reach, 1.05, 0.51 * reach, copper, 3, hd=True)
             q.block(0, d, w * 0.52, 2.11, copper, 2)
-    p.islets.append((round(b, 3), round(w, 2), round(w, 2), biome(b), False))
+    if register:
+        p.islets.append((round(b, 3), round(w, 2), round(w, 2), biome(b), False))

@@ -192,7 +192,7 @@ def solo(s, name):
     else:
         mod = {"sail": w13_sail, "veil": w13_veil, "bell": w13_bell}[name]
         s.oval(0, 0, 2.014, 2.014, mod.INK, 0)
-        mod.draw(s)
+        mod.draw(Ink(s.s, s.r * 0.928) if name == "sail" else s)
 
 
 def breaking(s, kind, cast, inset=1):
@@ -422,7 +422,7 @@ def draw(p, idx):
     if idx in clusters():
         tilt = 0 if clusters()[idx] == 1 else 180
     if actor:
-        tilt = {"veil": -7, "sail": 4, "bell": -8, "raylet": 7, "octopus": -4}[name]
+        tilt = {"veil": -7, "sail": 21, "bell": -8, "raylet": 7, "octopus": -4}[name]
     s = Tooth(p, tilt)
     brush = Ink(s, c.radius, hand=-1 if name in ("surf", "curl", "barb") and j % 3 == 0 else 1)
     paint = PIGMENT[biome(c.beat)]

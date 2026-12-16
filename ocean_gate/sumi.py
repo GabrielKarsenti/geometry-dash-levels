@@ -140,7 +140,19 @@ def paint(s, kind, ink, j, ch, idx):
     from . import tidefold as draw
 
     edge = bearings().get(idx)
-    if idx == 1366:
+    if idx == 1289:
+        # A single comb shell tucked against the idol. The hazard is
+        # already touching the fish so its folds stay within the hit radius.
+        s.oval(0, 0, 1.82, 1.82, "0c314a", 1)
+        for n in range(-2, 3):
+            x = n * 0.37
+            y = (0.74, 0.36, 0.16)[abs(n)]
+            s.cut((0, -0.68), (x - 0.12, y), (x + 0.105, y + 0.035), "236273", 2)
+            s.cut((-0.03, -0.66), (x - 0.06, y), (x + 0.041, y + 0.045), "dea959", 3)
+        s.cut((-0.26, -0.59), (0.26, -0.59), (0, -0.93), "fff5ca", 4)
+    elif idx == 1272:
+        draw.lotus(s, (deep, "2e2841", "bd6738", "ffc866", "fff3bc"), False)
+    elif idx == 1366:
         pearlbell(s, (deep, "194544", "438377", "ffcd83", "fff0c4"), False)
     elif idx in (1348, 1351):
         # The two scales sit immediately below a single diving crest.

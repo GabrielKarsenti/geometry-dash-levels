@@ -100,52 +100,41 @@ def hillside(p, idx):
     seed = c.serial % 5
     u = -1 if seed % 2 else 1
     kind = bearings()[idx]
-    # The first inch moves with the visible wave. Past this the broken
-    # basalt faces are submerged, staggered in the darker water.
-    if kind == "fin":
-        with p.place(0, -0.61 * w, s=w):
-            s = Brush(p, u)
-            s.poly(
-                [
-                    (-0.93, 0.11),
-                    (0.86, 0),
-                    (0.78, -0.65),
-                    (0.4, -1.1),
-                    (-0.41, -1.85),
-                    (-0.29, -0.85),
-                    (-0.62, -0.93),
-                ],
-                ink,
-                1,
-            )
-            s.cut((0.71, -0.09), (0.42, -1), (-0.29, -1.65), tone, 2)
-            s.cut((-0.67, -0.03), (-0.21, -0.67), (-0.04, -1.26), edge, 3)
-        return
-    with p.place(0, -w * 0.58, s=w):
+    # Concentrate the light exactly at the hit. A low, rounded wash
+    # beneath it leaves the arch on the adjacent platform easy to see.
+    small = kind == "fin"
+    a = 0.84 if small else 1.26
+    h = 0.52 if small else 0.86 + 0.10 * (seed % 3)
+    with p.place(0, -0.60 * w, s=w):
         s = Brush(p, u)
-        h = max(1.4, min(7.1, (c.y + 25) / w))
-        shift = 0.26 * sin(seed + 1)
-        # Five large strokes give the cliff its broken silhouette. Only
-        # the turns at the waterline pick up enough light for a fine edge.
-        s.shape(3628, 0, -0.39 - h * 0.5, 2.34, -h, (ink, 0.79), 1)
-        s.cut((-1.31, -0.58), (-0.03, -0.83), (-0.89, -h * 0.87), (ink, 0.73), 1)
-        s.cut((1.39, -0.66), (-0.25, -0.58), (0.49 + shift, -h * 0.93), (ink, 0.74), 1)
-        s.cut((-1.76, -0.68), (-0.44, 0.27), (0.77, -0.68), deep, 3)
-        s.cut((-0.48, 0.06), (1.84, -0.78), (-0.28, -1.29), deep, 3)
-        s.cut((0.49, 0.03), (1.51, -0.37), (1.85, -0.78), tone, 4)
-        s.cut((-1.69, -0.64), (-1.33, -0.29), (-0.28, -0.17), tone, 4)
-        s.cut((1.19, -0.42), (0.65, -0.44), (0.49 + shift, -h * 0.89), (tone, 0.56), 4)
-        s.cut((-0.48, -0.46), (-0.96, -0.62), (-0.87, -h * 0.8), (tone, 0.44), 4)
-        s.oval(-0.92, -0.34, 1.46, 0.076, edge, 5, 6)
-        s.oval(-0.26, -0.48, 1.17, 0.049, foam, 5, -13)
-        s.cut((0.44, -0.15), (1.59, -0.4), (1.14, -0.23), edge, 5)
-    y = -min(c.y + 6, w * (1.37 + seed * 0.22))
-    with p.place(0, y, s=w, hd=True):
-        s = Brush(p, u)
-        s.oval(0.03, 0, 3.73, 0.21, (tone, 0.55), 7)
-        s.oval(0.43, -0.04, 1.83, 0.078, (edge, 0.73), 8)
-        s.oval(-1.12, 0.1, 0.86, 0.056, (foam, 0.53), 9)
-        s.oval(-0.67, -0.18, 0.71, 0.034, (leaf, 0.49), 10)
+        s.poly(
+            [
+                (-a, 0.03),
+                (0.93 * a, 0.03),
+                (a, -0.38 * h),
+                (0.72 * a, -0.72 * h),
+                (0.34 * a, -0.95 * h),
+                (-0.37 * a, -h),
+                (-0.84 * a, -0.69 * h),
+            ],
+            ink,
+            1,
+        )
+        s.poly(
+            [
+                (-a, 0.05),
+                (0.9 * a, 0.12),
+                (0.94 * a, -0.43 * h),
+                (0.23 * a, -0.60 * h),
+                (-0.69 * a, -0.47 * h),
+            ],
+            deep,
+            2,
+        )
+        s.oval(-0.29 * a, -0.30 * h, a, 0.063, tone, 3, -1)
+        if not small:
+            s.oval(0.19 * a, -0.38 * h, 0.62 * a, 0.043, edge, 4)
+            s.oval(-0.03 * a, -h * 1.24, 1.46 * a, 0.062, (edge, 0.38), 4, -2)
 
 
 def cord(p, c):
@@ -207,7 +196,7 @@ def daybreak(p):
                 [
                     (358, 239, "ea6a31", 0.22),
                     (226, 176, "fe8836", 0.36),
-                    (143, 114, "ff9236", 0.55),
+                    (143, 114, "ff9236", 0.44),
                     (97, 92, "ffc04c", 0.83),
                 ]
             ):
@@ -220,7 +209,7 @@ def daybreak(p):
             p.alpha(0.003, shadow, 0)
             p.alpha(0.77, shadow, 1, 4.8)
             # Keep the eclipse outside the camera until its alpha has initialized.
-            p.dot(3.5, 484, 57.3, ("3b2b4a", 0.74), 8, g=shadow)
+            p.dot(6.35, 485, 50.6, ("282644", 0.86), 8, g=shadow)
             p.move(0.26, shadow, 0, -480, 0.26, ease=1)
             p.shape(1888, 0, -32, 138, 40, ("ff8739", 0.66), 9)
             arc(p, 0, 0, 32.6, 190, 305, 1.1, "fffbda", 9, n=12)
@@ -350,7 +339,7 @@ def shelves(p):
         with p.place(mid, y, z=-132, layer=26, g=gs):
             s = Brush(p, 1 if items[0] % 3 else -1, u)
             a = w * 0.5
-            d = min(120, w * 0.47 + 14)
+            d = min(45, w * 0.29 + 8)
             s.poly(
                 [
                     (-a, 1),
@@ -358,8 +347,8 @@ def shelves(p):
                     (0.93 * a, -d * 0.22),
                     (0.7 * a, -d * 0.32),
                     (0.43 * a, -0.76 * d),
-                    (-0.02 * a, -d),
-                    (-0.2 * a, -0.74 * d),
+                    (0.14 * a, -0.93 * d),
+                    (-0.29 * a, -0.915 * d),
                     (-0.52 * a, -0.68 * d),
                     (-0.65 * a, -0.37 * d),
                     (-0.91 * a, -0.27 * d),

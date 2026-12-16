@@ -1,8 +1,7 @@
-"""Freestanding jade platforms, anchored to the actual playable faces.
+"""Paint the playable platforms from their physical faces.
 
-Everything here is art. There is no new floor, passable block or movement.
-The underside has a gilt lotus keel. The exact solid volume of a taller
-wall is indicated by translucent glass with a narrow perimeter.
+Use two precise ledges on free blocks and a single edge on deep supports.
+Landing stretches at y=0 are broken wherever neither player uses them.
 """
 
 from math import ceil
@@ -11,54 +10,15 @@ import numpy as np
 
 from layout import X
 
-from .atelier import mist, simulation
-from .rafts import raft
+from .atelier import simulation
+from .cutwater import course
 
 
 def face(p, w, h, u, b, j, span=False):
-    """One lacquered edge for a wall, two for free ledges."""
-    d = min(28.5 if w > 92 else 21.4, h, 13.2 + w * 0.131)
-    if 80 < b < 96 and w > 110:
-        d = min(29.5, h)
-    both = span and h <= 35
-    if both or h - d < 2.8:
-        d = h
-    # Never erase a solid's physical ends. Expose them as clear, softly
-    # edged glass where a tall support used to obliterate the background.
-    p.rect(0, 0, w, h, ("092b43", 0.16 if d >= h else 0.055), 0, hd=False)
-    if not span and 25 < w < 48 and h > 23 and (41.43 < b < 47.5 or 132.01 < b < 136.1):
-        from .woodblock import soundings
-
-        with p.place(0, u * h * 0.5, z=3):
-            soundings(p, w, h, u, b, j)
-        return
-    if span and not both:
-        # The platform has two genuine landing faces. The mortised body
-        # behind them must read as one solid from either side.
-        from .woodblock import casket
-
-        casket(p, w, h, u, b, d)
-    elif d < h:
-        tip = u * h * 0.5
-        v = (h - d) / 2
-        for sign in (-1, 1):
-            p.rect(sign * (w * 0.5 - 0.51), -0.5 * u * d, 1.02, h - d, ("559dbb", 0.034), 1)
-            fall = min(13.0, 2 * v)
-            mist(
-                p,
-                sign * (w * 0.5 - 0.57),
-                tip - u * (d + fall * 0.5),
-                1.21,
-                -u * fall,
-                ("aed0df", 0.17),
-                2,
-                hd=True,
-            )
+    """Expose the uncarved extent of a tall wall in faint, dark glass."""
+    p.rect(0, 0, w, h, ("092b43", 0.16 if span or h <= 28 else 0.055), 0, hd=False)
     with p.place(0, u * h * 0.5, z=3):
-        raft(p, w, d, u, b, both=both)
-    if span and not both:
-        with p.place(0, -u * h * 0.5, z=3):
-            raft(p, w, min(12, (h - d) * 0.84), -u, b, simple=True)
+        course(p, w, h, u, b, j, span)
 
 
 def joined(intervals, gap=0):
@@ -101,17 +61,8 @@ def beaches(p):
             # Short flares of gold connect only the plates we truly run on.
             with p.place(x, 0, layer=28, z=-83):
                 first = len(p.ob)
-                depth = min(25.75, 13.8 + (hi - lo) * 0.117)
                 beat = X.beat(x)
-                raft(
-                    p,
-                    hi - lo,
-                    depth,
-                    1,
-                    X.beat(x),
-                    ground=True,
-                    simple=hi - lo < 60 or (n > 1 and j != n // 2),
-                )
+                course(p, hi - lo, 36, 1, beat, -1, False)
                 if 176.05 < beat < 184:
                     from .pylons import housing
 

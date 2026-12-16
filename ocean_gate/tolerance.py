@@ -31,7 +31,7 @@ def init(label):
     global routes
     from .drift import diagnostic
 
-    a = diagnostic("SunsetW13B")
+    a = diagnostic("SunsetW14A")
     b = diagnostic(label)
     assert a[1].touches == b[1].touches
     routes = a, b
@@ -110,7 +110,7 @@ def run(label):
     probes = []
     with (
         ProcessPoolExecutor(
-            max_workers=7, mp_context=mp.get_context("spawn"), initializer=init, initargs=(label,)
+            max_workers=3, mp_context=mp.get_context("spawn"), initializer=init, initargs=(label,)
         ) as pool,
         path.open("w", newline="") as f,
     ):
@@ -127,12 +127,12 @@ def run(label):
     counts = Counter(r["kind"] for r in probes)
     errs = [r for r in probes if r["changed"]]
     report = {
-        "from": "SunsetW13B",
+        "from": "SunsetW14A",
         "to": label,
         "cases": len(probes),
         "counts": dict(counts),
         "changes": errs,
-        "source": sha(Path("build", "SunsetW13BProjected.gmd").read_bytes()),
+        "source": sha(Path("build", "SunsetW14AProjected.gmd").read_bytes()),
         "candidate": sha(Path("build", label + "Projected.gmd").read_bytes()),
         "data": sha(path.read_bytes()),
         "intended_pass": probes[0]["new"] == "clear",

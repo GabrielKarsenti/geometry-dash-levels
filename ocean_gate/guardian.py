@@ -27,6 +27,56 @@ PITCH = 1.19
 # The two eyes and the crest are kept clear at all three releases.
 # Sample a continuous bend between measured safe pockets. Short linear
 # moves preserve velocity at the joins, including through the high breach.
+# Offsets between the original paired keyframes at each throw. Leave the
+# brackets at both sides of every release untouched, including their easing.
+# Rise with the jump orb, then fold beneath the swinging lamp in one dive.
+SWELL = {
+    97.5625: 12,
+    97.75: 13,
+    97.9375: 12,
+    98.125: 9,
+    98.3125: 5,
+    98.50: 2,
+    101.5: -42,
+    101.6875: -39,
+    117.8125: -12,
+    118: -20,
+    118.1875: -33,
+    118.375: -39,
+    118.5625: -29,
+    127.9375: 10,
+    128.125: 22,
+    128.3125: 26,
+    128.5: 16,
+    136: 9,
+    136.1875: 17,
+    136.375: 23,
+    136.5625: 21,
+    136.75: 12,
+    137.125: 6,
+    137.3125: 15,
+    137.5: 15,
+    137.6875: 10,
+    137.875: 4,
+    138.0625: 1,
+    139: -5,
+    139.1875: -12,
+    139.375: -11,
+    139.5625: -4,
+    141.25: -6,
+    141.4375: -16,
+    141.625: -26,
+    141.8125: -34,
+    142: -31,
+    145.75: 6,
+    145.9375: 21,
+    146.125: 38,
+    146.3125: 53,
+    146.5: 51,
+    146.6875: 28,
+}
+
+
 def passage(points):
     import numpy as np
     from scipy.interpolate import CubicSpline
@@ -35,7 +85,13 @@ def passage(points):
     spine = CubicSpline(times, np.column_stack([x, y]), bc_type="natural")
     t = [ON, *np.arange(94.0, OFF, 0.1875), OFF]
     return tuple(
-        (float(b), round(float(u)), round(float(v)), 0) for b, (u, v) in zip(t, spine(t), strict=True)
+        (
+            float(b),
+            round(float(u)),
+            round(float(v)) + SWELL.get(float(b), 0),
+            int(b in (101.5, 101.875)),
+        )
+        for b, (u, v) in zip(t, spine(t), strict=True)
     )
 
 

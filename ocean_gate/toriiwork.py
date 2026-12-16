@@ -8,9 +8,9 @@ from .inkshore import Brush
 
 # Unlit timber, field, illuminated stile, reflected side, brass, glint
 FINISHES = {
-    "kelp": ("081526", "102e37", "12605b", "38907a", "d89549", "ffe9a7"),
+    "kelp": ("140e22", "342039", "663448", "9e5653", "d6905d", "ffe4ab"),
     "ember": ("200e20", "521d2b", "973429", "da5932", "efa145", "fff3bc"),
-    "glass": ("160f24", "301735", "763347", "c35a49", "ffb851", "fff5c2"),
+    "glass": ("120f22", "291632", "582442", "99504d", "f6b865", "ffefb9"),
     "shrine": ("150f24", "421629", "8a342e", "c15039", "efa246", "ffe1a6"),
 }
 

@@ -23,10 +23,22 @@ def lift(p):
     channels = {i: (c, a, m, k) for (c, a, m, k), i in p.ch.items()}
     disks = {p.labels[f"{t} | sun"] for t in ("sunset", "inlet")}
     # No scene light can shine over the transition plate, no matter its sort batch.
-    horizon = {j for a,b in p.scenic_spans for j in range(a,b)}
+    horizon = {j for a, b in p.scenic_spans for j in range(a, b)}
+    # The entire temple, including the sun in the distant gate, sits on
+    # the far layer. Its additive corona can then shine in the next batch
+    # and still be occluded by the keeper's opaque body.
+    temple = p.plates["sanctum"]
     shifts = Counter()
-    for j, obj in enumerate(p.ob[p.start_rows :],p.start_rows):
+    for j, obj in enumerate(p.ob[p.start_rows :], p.start_rows):
         if 24 not in obj or 21 not in obj or obj.get(36):
+            continue
+        if temple[0] <= j < temple[1] and obj[20] not in (23, 40):
+            light = channels[obj[21]][2]
+            if light:
+                obj[24], obj[25] = -3, -99
+            else:
+                z = (obj[24] - 1) * 100 + obj[25]
+                obj[24], obj[25] = -5, min(99, round((z + 700) * 0.495 - 100))
             continue
         if obj[20] == 11 and disks.intersection(tags(obj)) and not channels[obj[21]][2]:
             # Opaque sun and eclipse directly above their corona, before the
@@ -49,7 +61,7 @@ def lift(p):
             # of the wing undersides. Its eyes and breaking flash stay hot.
             continue
         if j in horizon and obj[24] == -3:
-            shifts[(-3,-1)] += 1
+            shifts[(-3, -1)] += 1
             obj[24] = -1
             obj[25] = -100
             continue

@@ -11,10 +11,10 @@ def projection(p, base):
 def launch(p, w):
     """A single floating front above the first reflection."""
     from .drift import DRAFT, LEFT, RIGHT
-    from .woodblock import front
+    from .cutwater import entry
 
     assert abs(w - (RIGHT - LEFT)) < 0.001 and DRAFT == 24
     p.rect(0, -DRAFT * 0.5, w, DRAFT, ("092637", 0.04), 0)
-    front(p, w, DRAFT, 1, 0, launch=True)
+    entry(p, w)
     p.islets = getattr(p, "islets", [])
     p.islets.append((0, w, w, "opening", True))

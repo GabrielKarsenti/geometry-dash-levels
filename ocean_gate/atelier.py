@@ -37,7 +37,11 @@ FOLDER = Path(__file__).resolve().parent
 OUT = FOLDER.parents[5] / "outputs" / TITLE / "Passages"
 COLLISION = (207, 216, 1707)
 from .dissolve import SCENES as PLACES
-SCENES = tuple((v.beat,v.name) for v in PLACES)+((188.36,"The sea takes wing"),(200,"A light comes home"))
+
+SCENES = tuple((v.beat, v.name) for v in PLACES) + (
+    (188.36, "The sea takes wing"),
+    (200, "A light comes home"),
+)
 SEA = "08162a"
 DARK = "040d1d"
 LIP = "99fce9"
@@ -314,6 +318,8 @@ class Stage(Canvas):
 
             if self.layer == 11:
                 alpha *= 0.56
+            elif self.layer == 23:
+                alpha *= 0.51
             elif self.layer == 22:
                 alpha *= 0.32
             elif self.layer in (12, 13, 14, 16, 17, 19):
@@ -396,10 +402,19 @@ class Stage(Canvas):
 
 def create():
     from . import (
-        dissolve, exposure, finale, fittings, locks, palette, porcelain, rafts, sea_rooms,
+        dissolve,
+        exposure,
+        finale,
+        fittings,
+        locks,
+        palette,
+        porcelain,
+        rafts,
+        sea_rooms,
     )
     from .oath import begin
-    p=Stage()
+
+    p = Stage()
     p.section(palette.light)
     p.section(rafts.sun)
     p.section(exposure.waterlight)
@@ -412,6 +427,7 @@ def create():
     p.section(locks.wire)
     p.section(locks.receivers)
     from .inkshore import shelves
+
     p.section(shelves)
     p.section(fittings.traffic)
     p.section(fittings.cast)

@@ -201,27 +201,32 @@ def jelly(p, x, y, s, z, name, b, color="f4859c", small=False, *, hd=None):
     p.move(b, g, 0, dy, 1.48, ease=3)
     p.move(b + 1.51, g, 0, -dy, 2.89, ease=1)
     p.move(b + 4.45, g, 0, dy, 1.97, ease=3)
+    p.move(b + 6.51, g, 1, -dy * 0.70, 2.18, ease=1)
+    p.move(b + 8.91, g, -1, dy * 0.66, 1.42, ease=1)
+    p.move(b + 10.51, g, 0, -dy * 0.91, 2.85, ease=1)
+    p.move(b + 13.53, g, 0, dy, 1.53, ease=1)
     with p.place(x, y, s=s, z=z, g=[g, rise], hd=hd):
         p.glow(0, 0, 151, 123, color, 0, 0.39)
         n = 3 if small else 6
         for j in range(n):
             t = (j - (n - 1) / 2) / n
-            d = (1.6 - abs(t)) * 74
+            d = (1.41 - abs(t) * 1.15 + (0, 0.2, -0.05)[j % 3]) * 72
+            sway = (1 if j % 2 else -1) * (6.1 + abs(t) * 12)
             pts = stroke(
                 (t * 45, 0),
-                (t * 61, -25),
-                (t * 72 + 13, -29),
-                (t * 49 + 9, -52),
-                (t * 37 + 2, -68),
-                (t * 134 + 19, -d * 0.88),
-                (t * 135 + 11, -d),
-                n=4,
+                (t * 60, -d * 0.18),
+                (t * 91 + sway, -d * 0.22),
+                (t * 85 + sway * 0.48, -d * 0.415),
+                (t * 79 - sway * 0.72, -d * 0.6),
+                (t * 120 - sway * 0.23, -d * 0.82),
+                (t * 131 + 9 + sway * 0.82, -d),
+                n=5 if small else 10,
             )
             root = pivot(p, *pts[0])
             strand = p.group()
             # The current lags the thrust of the bell. Keep each root
             # pinned to a different pleat so there is no rigid pendulum.
-            for q, offset in enumerate((0.16, 4.51)):
+            for offset in (0.16, 4.51, 8.98, 13.59):
                 tm = b + offset + 0.063 * j
                 if tm >= 65.76:
                     break
@@ -229,17 +234,43 @@ def jelly(p, x, y, s, z, name, b, color="f4859c", small=False, *, hd=None):
                 p.rotate(tm, strand, root, turn, 1.22, ease=1)
                 p.rotate(tm + 1.26, strand, root, -turn, 2.7, ease=1)
             with p.place(g=strand):
-                path(
+                tints = (color, "79bad1", "9c79bc") if not small else (color, color, "bc8aba")
+                width = 1.3 if small else (1.24 if j % 2 else 0.93)
+                taper(
                     p,
                     pts,
-                    1.44 if j % 2 else 0.95,
-                    color if j % 3 else "668db5",
+                    [width * (1.6 - 1.51 * (i / (len(pts) - 1)) ** 1.26) for i in range(len(pts))],
+                    (tints[j % 3], 0.72),
                     0,
                     hd=bool(j % 2) or p.high,
                 )
+                if (j == 1 or j == n - 2) and not small:
+                    taper(
+                        p,
+                        [(x - 0.84, y) for x, y in pts[:14]],
+                        [
+                            6.8,
+                            5.1,
+                            3.96,
+                            4.63,
+                            3.52,
+                            3.82,
+                            2.74,
+                            3.3,
+                            1.95,
+                            2.3,
+                            1.54,
+                            1.18,
+                            0.92,
+                            0.26,
+                        ],
+                        ("a693ce", 0.38),
+                        1,
+                        hd=True,
+                    )
                 if j % 2:
-                    for i in range(0, len(pts) - 1, 2):
-                        p.dot(*pts[i], 3 - i * 0.2, color, 1, hd=True)
+                    for i in range(1, len(pts) - 1, 3):
+                        p.dot(*pts[i], 2.44 - 2.1 * i / len(pts), (color, 0.74), 1, hd=True)
                 if j % 3 == 0 and not small:
                     path(p, [(a + 0.6, d - 1.4) for a, d in pts[:-2]], 0.69, "ecb5fb", 1, hd=True)
                     p.glow(*pts[3], 13, 18, "dc56fc", 2, 0.43, hd=True)
@@ -247,7 +278,7 @@ def jelly(p, x, y, s, z, name, b, color="f4859c", small=False, *, hd=None):
         axis = pivot(p)
         flash = p.group()
         p.alpha(46, flash, 0)
-        for hold in (b, b + 4.45):
+        for hold in (b, b + 4.45, b + 8.9, b + 13.45):
             if hold > 65.75:
                 break
             p.scale(hold, shell, axis, 0.868, 0.73, ease=1)
@@ -256,7 +287,7 @@ def jelly(p, x, y, s, z, name, b, color="f4859c", small=False, *, hd=None):
             p.alpha(hold + 0.28, flash, 0.06, 2.37)
         with p.place(g=shell):
             # The weight of the crown is borne by two curving ribs.
-            bell = bezier((-31, 0), (-31, 31), (31, 31), (31, 0), n=10)
+            bell = bezier((-31, 0), (-31, 31), (31, 31), (31, 0), n=13 if small else 24)
             poly(p, bell, ("402963", 0.89), 3)
             path(p, bell, 1.6, color, 4)
             p.oval(0, 6, 57, 14, ("c689a1", 0.35), 4, hd=True)
@@ -272,6 +303,7 @@ def jelly(p, x, y, s, z, name, b, color="f4859c", small=False, *, hd=None):
                 gem(p, k * 28, 0, 4.5, 15, color, 3)
             p.oval(0, 0.4, 62, 9, "372941", 5)
             p.oval(0, -0.63, 56, 5, color, 6)
+            p.shape(1888, 0, 10, 64, 24, (color, 0.41), 6, hd=True)
             for j in range(7):
                 x = (j - 3) * 7.56
                 p.oval(x, -2.4, 7.76, 9.43 - j % 2 * 3, color, 7, hd=True)
@@ -283,8 +315,8 @@ def jelly(p, x, y, s, z, name, b, color="f4859c", small=False, *, hd=None):
                 mon(p, 0, 8, 4, 9, dark=True, small=True)
 
             with p.place(g=flash, z=14):
-                p.glow(0, 7, 143, 110, "f36aac", 0, 0.71)
-                p.glow(0, 3, 82, 27, "ffbe8d", 0, 0.85)
+                p.glow(0, 7, 143, 110, "f36aac", 0, 0.47)
+                p.glow(0, 3, 82, 27, "ffbe8d", 0, 0.46)
                 path(p, bell, 1.57, "ffcdaf", 1)
                 for sign in (-1, 1):
                     segment = bezier((0, 22), (12 * sign, 22), (23 * sign, 17), (26 * sign, 6), n=6)
@@ -314,10 +346,10 @@ def bloom(p):
     ):
         for j, (x, y, s) in enumerate(
             [
-                (-238, 34, .87),
-                (-82, 109, .62),
+                (-238, 34, 0.87),
+                (-82, 109, 0.62),
                 (64, 58, 2.18),
-                (228, 109, .81),
+                (228, 109, 0.81),
                 (311, 38, 1.12),
             ]
         ):

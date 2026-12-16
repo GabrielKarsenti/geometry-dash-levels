@@ -1,16 +1,14 @@
 """Two painted gates, each sealed by a different memory phrase."""
 
-import itertools
-
 from layout import X
-from vectors import bezier, gem
+from vectors import gem
 
-from .art import bubbles, plane
-from .atelier import mist, path, pivot, streak
+from .art import plane
+from .atelier import mist, pivot
 from .banks import echo
 from .lantern import lantern as beam
 from .lantern import wader
-from .motifs import GILT, GLINT, HONEY, INK, lantern, mon, tassel
+from .motifs import GILT, GLINT, HONEY, INK, mon, tassel
 from .nightwater import wall
 
 
@@ -102,9 +100,8 @@ def seal(p, index):
         with p.place(g=burn, z=1):
             p.glow(0, 0, 545, 578, "ff8f34" if late else "159ecc", 0, 0.61)
             if late:
-                p.dot(0, 0, 113, "ef753c", 1)
-                p.dot(0, 0, 108, "ffb957", 2)
-                p.glow(0, 0, 336, 234, "ffbc57", 4, 0.55)
+                # Leave the actual sun on its horizon. The two doors reveal a seam of dawn.
+                p.glow(0, 0, 342, 183, "ffbc57", 4, 0.30)
             else:
                 echo(p, 0, 0, 1.08, 2, "092646")
             p.glow(0, 0, 731, 78, edge, 38, 0.53)
@@ -123,6 +120,6 @@ def seal(p, index):
 
 
 def signals(p):
-    for i,box in enumerate(p.route.musicboxes):
-        scrollwork(p,box,i)
-        beam(p,box,bool(i))
+    for i, box in enumerate(p.route.musicboxes):
+        scrollwork(p, box, i)
+        beam(p, box, bool(i))

@@ -1,7 +1,7 @@
 def crest(s):
     # Jade leading edges: swept planes set just above each ink wing
-    s.oval(-0.424, 0.777, 1.0, 0.32, "64cdbd", 2, 145)
-    s.oval(0.424, 0.777, 1.0, 0.32, "64cdbd", 2, 35)
+    s.oval(-0.424, 0.777, 1.0, 0.32, "ffbf72", 2, 145)
+    s.oval(0.424, 0.777, 1.0, 0.32, "ffbf72", 2, 35)
     # Ink manta wings lifting from a low central point
     s.oval(-0.45, 0.74, 1.0, 0.32, "160f22", 3, 145)
     s.oval(0.45, 0.74, 1.0, 0.32, "160f22", 3, 35)

@@ -6,11 +6,8 @@ from vectors import arc, bezier
 
 from .art import bubbles, plane
 from .atelier import mist, path, pivot, poly, streak, taper
-from .banks import echo
-from .bay import postgate
-from .islands import shoal, shrine, terrace, wall
 from .manta import stroke
-from .motifs import GLINT, HONEY, INK, lantern, smallgate
+from .motifs import GLINT, HONEY, INK, lantern
 
 
 def following_water(p, tail):
@@ -158,9 +155,10 @@ def returning(p):
         157.72,
         174.32,
         166.55,
-        cx=124,
-        y=172,
-        speed=-37,
+        cx=81,
+        y=201,
+        speed=-16,
+        scale=0.54,
         z=-279,
         layer=22,
         fade=2.51,
@@ -171,9 +169,10 @@ def returning(p):
         from .dissolve import ramp
 
         ramp(p, body, 162.13, 164.45, 0, 1)
-        p.move(158.14, body, 0, -32, 4, ease=1)
-        p.move(162.18, body, 0, 34, 4, ease=1)
-        p.move(166.2, body, 0, 38, 4.2, ease=1)
+        ramp(p, body, 167.23, 169.28, 1, 0)
+        p.move(158.14, body, 0, -9, 4, ease=1)
+        p.move(162.18, body, 0, 26, 4, ease=1)
+        p.move(166.2, body, 0, 8, 4.2, ease=1)
         with p.place(g=body):
             from .ember import light as carried_sun
 
@@ -203,6 +202,6 @@ def returning(p):
             y = rng.uniform(-92, 138)
             g = p.group()
             p.move(157.39 + j * 0.25, g, 0, rng.uniform(92, 232), 11)
-            with p.place(x, y, s=rng.uniform(0.44, 1.15), g=g, hd=j % 4 != 0):
+            with p.place(x if j != 4 else x - 93, y, s=rng.uniform(0.44, 1.15), g=g, hd=j % 4 != 0):
                 lantern(p, 0, 0, 0.99, 1, lit=True, cord=0, tails=False)
-        mist(p, 0, 46, 1484, 411, ("0c1c3a", 0.23), 30)
+        mist(p, 0, 46, 1922, 573, ("0c1c3a", 0.23), 30)
