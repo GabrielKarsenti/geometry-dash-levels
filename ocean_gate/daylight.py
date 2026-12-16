@@ -22,8 +22,10 @@ def luminous(color, opacity):
 def lift(p):
     channels = {i: (c, a, m, k) for (c, a, m, k), i in p.ch.items()}
     disks = {p.labels[f"{t} | sun"] for t in ("sunset", "inlet")}
+    # No scene light can shine over the transition plate, no matter its sort batch.
+    horizon = {j for a,b in p.scenic_spans for j in range(a,b)}
     shifts = Counter()
-    for obj in p.ob[p.start_rows :]:
+    for j, obj in enumerate(p.ob[p.start_rows :],p.start_rows):
         if 24 not in obj or 21 not in obj or obj.get(36):
             continue
         if obj[20] == 11 and disks.intersection(tags(obj)) and not channels[obj[21]][2]:
@@ -46,6 +48,13 @@ def lift(p):
             # The mask intercepts the light of the heart and the cold light
             # of the wing undersides. Its eyes and breaking flash stay hot.
             continue
+        if j in horizon and obj[24] == -3:
+            shifts[(-3,-1)] += 1
+            obj[24] = -1
+            obj[25] = -100
+            continue
+        if j in horizon and obj[24] == -1:
+            continue
         if obj[24] >= 1:
             continue
         assert obj[24] in (-5, -3, -1)
@@ -53,4 +62,4 @@ def lift(p):
         obj[24] += 2
         obj[25] = min(-1, obj[25] // 2 - 50)
     p.backlights = {f"{a} to {b}": n for (a, b), n in sorted(shifts.items())}
-    assert set(shifts) == {(-5, -3), (-3, -1), (-1, 1)}
+    assert set(shifts) == {(-5, -3), (-3, -1), (-1, 1)}, shifts

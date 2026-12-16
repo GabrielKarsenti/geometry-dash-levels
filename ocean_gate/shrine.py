@@ -223,9 +223,9 @@ def heart(p):
     """Let the light travel through staggered cracks before releasing the disc."""
     cage = p.group("sanctum | glass skin")
     light = p.group("sanctum | returning sun")
-    p.alpha(80.9, light, 0.11)
-    p.alpha(84, light, 0.44, 2.5)
-    p.alpha(87.2, light, 1, 2.69)
+    p.alpha(77,light,.11)
+    p.alpha(84, light, .37, 2.5)
+    p.alpha(87.2, light, .67, 2.69)
     p.alpha(94.1, light, 0.54, 1.45)
     p.alpha(95.54, light, 1, 0.46)
     p.alpha(97.45, light, 0, 2.24)

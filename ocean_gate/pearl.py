@@ -240,18 +240,28 @@ def whales(p):
     with plane(
         p, "pearl | seabed", 125.83, 145.4, 135, cx=102, y=26, speed=10.2, z=-433, layer=14, fade=2
     ):
-        for j in range(10):
-            x = -622 + 138 * j
-            h = (1.27 + 0.38 * sin(j * 9)) * 75
-            p.oval(x, 0, 128, h * 2.1, p.lights["range"], 0)
-            p.oval(x - 3, 0, 115, h * 2, p.lights["ink"], 1)
-            p.oval(x, 0, 88, h * 1.74, p.lights["range"], 2)
-            p.oval(x + 4, 0, 79, h * 1.69, "081f3b", 3)
-            p.glow(x, 76, 67, 171, "2491be", 4, 0.53)
-            if j % 2:
-                coral(p, x + 13, 41, 54, "294976", "6cbfba", 5, j, n=6, hd=True)
-            else:
-                kelp(p, x, 9, 66, p.lights["ink"], "508a9f", 5, seed=412 + j)
+        # A cold light on the sheer rock behind the pair. The calf swims
+        # through the negative space between two banks of kelp.
+        for n in range(2):
+            rng=Random(881+n)
+            pts=[]
+            heights=[]
+            for j in range(-13,14):
+                u=j*49+rng.random()*28
+                h=11+52*abs(sin(u*.0097+.51*n))**3
+                h=h * (.27+.73*min(1,abs(u)/163)) + rng.uniform(-14,11)-35*n
+                heights.append((u,h))
+                pts.extend([(u-6,h-8),(u,h),(u+9,h-rng.random()*3)])
+            poly(p,[(-742,-359),*pts,(712,-359)],p.lights["ink" if n else "range"],n*3)
+            for j,(x,h) in enumerate(heights):
+                if abs(x)<72:continue
+                if j%5==0:
+                    coral(p,x,h-3,32,"293f6c","5086a3",1+n*3,j,n=5,hd=True)
+                elif j%3==1:
+                    kelp(p,x,h-1,26+10*n,p.lights["ink"],"368282",1+n*3,seed=412+j)
+                if j%2:
+                    p.glow(x,h,58,28,"167baa",1,.25,hd=True)
+            taper(p,pts,[.76,.52],("2d7083",.38),1+n*3,hd=True)
         p.glow(71, 94, 733, 356, "2386cd", 6, 0.24)
         mist(p, 0, -37, 1395, 187, ("10122b", 0.75), 7)
     with plane(

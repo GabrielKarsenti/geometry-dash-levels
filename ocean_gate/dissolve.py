@@ -1,155 +1,205 @@
-"""Musical handoffs between paintings. The foreground owns the accents.
+"""The sea's thirteen rooms, each kept on its own plane until the music turns.
 
-Each row gives the first brush, the start and end of the still reading,
-the last brush, and the drift in world units per beat. Four beats make
-one bar. A wake carries across each handoff while the next actor enters.
+There is no double exposure. A layer of ink, sea or fire fills the distance
+during the brief handoff. All real input objects stay in front of that layer.
 """
 
 import itertools
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 from canvas import T
 from layout import X
+from layout_groups import tags
 
 
 @dataclass(frozen=True)
-class Exposure:
-    first: float
-    full: float
-    leaving: float
-    last: float
-    drift: float
-    strength: float = 1.0
-
-    def __post_init__(self):
-        assert 0 <= self.first < self.full < self.leaving < self.last < 189
-        assert 0.0 < self.strength <= 1
+class Passage:
+    beat: float
+    name: str
+    tag: str
+    # Tempo of the incoming cut, in beats, and its color at the join.
+    ink: str
+    close: float
+    hold: float
+    open: float
 
 
-# Leave the climax and the folding doors on their precise keyframes.
-# Extend their approach instead. Keep the bay moored for the final cut.
-REELS = {
-    "inlet | dive": Exposure(4.25, 10, 13.2, 19.9, 9.1),
-    "causeway | lintels": Exposure(10.75, 16, 24.4, 32.6, 6.2),
-    "causeway | lights": Exposure(11.8, 16.4, 24.3, 30.82, 14, 0.88),
-    "ferry | river light": Exposure(10.8, 16, 25.25, 32, 4.8),
-    "ferry | river smoke": Exposure(11.41, 17.55, 24.31, 30.3, 8.3, 0.77),
-    "ferry | homeward": Exposure(11.7, 16.25, 25.7, 31.7, -20.1),
-    "twin | eddies": Exposure(23.42, 30, 37.15, 45.15, 10.1, 0.71),
-    "twin | two carp": Exposure(24.62, 30.73, 37.33, 44.2, 6.3),
-    "dive | cliffs": Exposure(35.5, 42.1, 48.5, 55, 7.65),
-    "dive | first sight": Exposure(36.54, 42.5, 45.1, 50.3, -33, 0.83),
-    "dive | bell": Exposure(40.71, 45.64, 48.87, 53.42, 17.24),
-    # The crest rolls through the same column as the pulsing bells. The
-    # leading jelly rises behind the foam. Its trailing arms inherit the foam's arc.
-    "surf | downstream": Exposure(42, 49.81, 60.21, 67.5, 8.61, 0.68),
-    "surf | flood crest": Exposure(44.62, 48.49, 52.81, 60.04, 17.51),
-    "surf | spray": Exposure(45, 48.43, 56.16, 63.01, 15.13, 0.83),
-    "jellies | first bloom": Exposure(51.14, 58.17, 62.18, 68.24, 10.7),
-    "undertide | chamber": Exposure(60.1, 66.11, 73.58, 79.76, 3.85),
-    "undertide | ebb": Exposure(69.5, 74, 78.3, 84.2, 11.53, 0.78),
-    "breach | cut crystal": Exposure(96.35, 98.17, 99.37, 104.36, 25, 0.66),
-    "breach | caustics": Exposure(96.1, 98.84, 102, 108.31, 7.44, 0.82),
-    "breach | current lines": Exposure(96.15, 101.51, 104.1, 109.6, 16.04, 0.6),
-    "tide | dragon": Exposure(109.66, 113.31, 117.84, 123.85, -19.5, 0.84),
-    "crossing | two currents": Exposure(100.84, 104.34, 109.56, 115.27, 24.7, 0.51),
-    "palace | gold roof": Exposure(111.66, 117.68, 121.7, 130.11, 8.35),
-    "palace | embers": Exposure(109.75, 116.57, 122.87, 131.6, 13.7, 0.79),
-    "palace | undertow": Exposure(116.27, 121.04, 124.12, 132.35, 17.61, 0.88),
-    "pearl | seabed": Exposure(121.8, 129.64, 139.38, 146.55, 7.35),
-    "pearl | cetaceans": Exposure(123.16, 130.52, 139.54, 146.48, 16.24),
-    "pearl | flotsam": Exposure(125.48, 132.78, 137.27, 144.2, 16.61, 0.69),
-    "daybreak | chamber": Exposure(140.09, 146.51, 153.9, 160.64, 3.85),
-    "daybreak | ebb": Exposure(149.64, 154, 157.67, 164.42, 11.4, 0.78),
-    "return | light wells": Exposure(153.64, 161.08, 168.24, 177.5, 8.72),
-    "return | last swim": Exposure(155.2, 161.73, 170.53, 176.42, -29.64),
-    "return | festival": Exposure(153.44, 161.85, 170.16, 178.09, 11.5, 0.91),
-    "bay | crane": Exposure(171.82, 176.18, 180.77, 184.69, -39.84),
-}
-
-
-def ramp(p, group, at, to, a, b):
-    """A soft approach and release with complementary 3-segment fades."""
-    d = to - at
-    assert d > 0.15
-    for t, h, f in ((0, 0.24, 0.118), (0.24, 0.52, 0.882), (0.76, 0.24, 1)):
-        p.alpha(at + d * t, group, a + (b - a) * f, d * h - 0.008)
-
-
-def fade_reel(p, name, group, reel):
-    r = reel
-    p.reels = getattr(p, "reels", {})
-    p.reels[name] = (group, r)
-    # Some murals reach the right edge several beats before their centers.
-    # Hide the full painting before the camera can see its nearest stroke.
-    p.alpha(max(0.002, r.first - 16), group, 0)
-    ramp(p, group, r.first, r.full, 0, r.strength)
-    ramp(p, group, r.leaving, r.last, r.strength, 0)
-
-
-# Keep each major subject established while its successor arrives. Check
-# the decoded group envelopes, including rounding to GD trigger precision.
-HANDOFFS = (
-    ("ferry | homeward", "twin | two carp"),
-    ("twin | two carp", "dive | cliffs"),
-    ("dive | bell", "surf | flood crest"),
-    ("surf | flood crest", "jellies | first bloom"),
-    ("jellies | first bloom", "undertide | chamber"),
-    ("tide | dragon", "palace | gold roof"),
-    ("palace | gold roof", "palace | undertow"),
-    ("palace | undertow", "pearl | cetaceans"),
-    ("pearl | cetaceans", "daybreak | chamber"),
-    ("daybreak | chamber", "return | light wells"),
-    ("return | last swim", "bay | crane"),
+SCENES = (
+    Passage(0, "The missing sun", "eclipse", "02040a", 0, 0, 0),
+    Passage(16, "Lantern ferry", "ferry", "01060d", .60, .17, .74),
+    Passage(28, "The carp bridge", "carp", "472139", .48, .12, .68),
+    Passage(40, "The drowned bell", "ruins", "000000", .62, .27, .74),
+    Passage(48, "A bloom in the deep", "bloom", "17495c", .30, .13, .9),
+    Passage(64, "The first seal", "moon", "000000", .75, .24, .92),
+    Passage(80, "The stolen sunset", "sanctum", "010611", .55, .23, 1.05),
+    Passage(96, "Fire on the water", "fire", "000000", .52, .20, .65),
+    Passage(112, "Furnace shrine", "palace", "5e1931", .43, .13, .71),
+    Passage(128, "Whalesong", "pearl", "041226", .45, .18, .91),
+    Passage(144, "The second seal", "dawn", "000000", .73, .29, .95),
+    Passage(160, "Harbor lights", "harbor", "140b1c", .48, .19, 1.01),
+    Passage(176, "Through the horizon", "sunset", "7d384b", .55, .14, .99),
 )
+# All kicks, boss strikes and clicks remain on their original lanes. These
+# waits are strictly for lamps, foreground characters and other local fades.
+def ramp(p, group, at, to, a, b):
+    d = to - at
+    assert d > .15
+    for t, h, f in ((0, .24, .118), (.24, .52, .882), (.76, .24, 1)):
+        p.alpha(at+d*t,group,a+(b-a)*f,d*h-.008)
+
+
+# These support the single primary view of each room. The art of a location
+# follows its own lock even when the player's horizontal speed changes.
+DRIFT = {
+    'inlet | mountains': 3.05, 'inlet | archway': 3.05, 'inlet | islands': 6.84,
+    'paint | sun on the spray': 3.05,'paint | first catch': 3.05,
+    'ferry | river light': 3.8,'ferry | river smoke': 8.5,'ferry | homeward': -15.1,
+    'twin | two carp': 5.75, 'dive | bell': 9.4, 'jellies | first bloom': 7.9,
+    'daybreak | chamber':3.25,'undertide | chamber':3.25,
+    'palace | gold roof': 4.85, 'palace | embers': 13.1,
+    'pearl | seabed': 6.1,'pearl | cetaceans': 15.73, 'pearl | flotsam': 9.3,
+    'return | last swim':-27.5, 'return | festival':11.5,
+}
+# Secondary performers follow the framed action inside the room. All other
+# scenic layers run for the whole shot. Their appearance is cut by the master.
+PERFORMERS={'manta | swim','sunset | last lanterns','sunset | release',
+            'bay | crane','paint | swifts at sea','inlet | shore'}
+def camera(p, name, start, stop, speed):
+    key = getattr(p,'showing',None)
+    if key is None or name in PERFORMERS or name.startswith('near | '):
+        return max(start, .012),stop,speed,False
+    a,b,_ = p.sets[key]
+    # For the opening pieces start together so the sun and arch remain
+    # centred from the first renderer frame. Leave the other rooms parked
+    # beyond the first field of view until they join the scrolling camera.
+    return max(.012,a-1.35), max(b+.25, 190 if key=='sunset' else b), DRIFT.get(name,speed),True
+
+
+def begin(p):
+    p.sets={}
+    p.plates={}
+    p.cover={}
+    p.showing=None
+    p.mattes={}
+    p.room_movement={}
+    for i,c in enumerate(SCENES):
+        b=SCENES[i+1].beat if i+1<len(SCENES) else 188.36
+        g=p.group('location | '+c.tag)
+        p.sets[c.tag]=(c.beat,b,g)
+        if c.beat:
+            p.alpha(.012,g,0)
+            p.alpha(c.beat,g,1,c.hold*.35)
+        if b<187:
+            h=SCENES[i+1].hold
+            # The alpha switch lives behind opaque ink, including two small
+            # intervals of guard time for quantization and different tick rates.
+            p.alpha(b-h*.37,g,0,h*.29)
+
+
+@contextmanager
+def location(p,key):
+    assert p.showing is None
+    a,b,g=p.sets[key]
+    p.showing=key
+    n=len(p.ob)
+    with p.place(g=g):
+        yield
+    p.plates[key]=(n,len(p.ob))
+    p.showing=None
+
+
+def screen(p):
+    from .tidechange import veil
+    for c in SCENES[1:]:
+        a=c.beat-c.hold*.5
+        b=c.beat+c.hold*.5
+        f=c.beat-2.4
+        # Park this ink outside the start camera. One move per passage,
+        # with a generous overlap around both sides of the hinge.
+        g=p.group("ink | "+c.tag)
+        track=p.group("horizon | "+c.tag)
+        p.move(f,track,0,0,4.8,lock=True)
+        p.alpha(.016,g,0)
+        ramp(p,g,a-c.close,a,0,1)
+        ramp(p,g,b,b+c.open,1,0)
+        with p.place(X(f)+92,142,z=-297,g=[track,g],layer=49):
+            n=len(p.ob)
+            p.rect(0,0,1240,930,c.ink)
+            p.cover[c.tag]=(g,track,n)
+        with p.place(X(f)+92,142,z=-296,g=track,layer=49):
+            veil(p,c)
+    # Verify every generated sprite belongs to the intended setting, including
+    # the inverse masks, animated brushes and distant glints.
+    for key,(lo,hi) in p.plates.items():
+        group=p.sets[key][2]
+        for q in p.ob[lo:hi]:
+            if 24 not in q: continue
+            assert group in tags(q),(key,q)
+            z=100*(q[24]-1)+q[25]
+            # Reserve the start of B1 for the cover and the guardian. A stable
+            # compressed order preserves the painting's relative brush depth.
+            if z>=-500:
+                assert z<100,(key,z)
+                q[24]=-3
+                q[25]=round(-100+(min(-1,z)+500)*.396)
+    p.scenic_spans=tuple(p.plates.values())
 
 
 def inspect(p):
-    assert set(p.reels) == set(REELS)
-    timeline = {}
-    for name, (group, r) in p.reels.items():
-        cmds = sorted((q for q in p.ob if q[1] == 1007 and q[51] == group), key=lambda q: q[2])
-        assert len(cmds) == 7 and not cmds[0][35] and not cmds[-1][35]
-        nodes = [(X.beat(q[2]), q[10] / T, q[35]) for q in cmds]
-        assert all(a + t <= b + 0.004 for (a, t, _), (b, _, _) in itertools.pairwise(nodes))
-        assert abs(nodes[1][0] - r.first) < 0.002
-        assert abs(sum(nodes[3][:2]) - r.full) < 0.011
-        assert abs(nodes[4][0] - r.leaving) < 0.002
-        assert abs(sum(nodes[-1][:2]) - r.last) < 0.011
-        assert abs(nodes[3][2] - r.strength) < 0.002
-        timeline[name] = nodes
+    """Audit serialized exposures at subframe precision, including LDM."""
+    from collections import Counter,defaultdict
+    from .homecoming import CUT
+    assert tuple(p.plates) == tuple(k.tag for k in SCENES)
+    ids=set(g for a,b,g in p.sets.values())
+    assert len(ids)==len(SCENES) and len(p.cover)==len(SCENES)-1
+    cmds=defaultdict(list)
+    for q in p.ob:
+        if q[1]==1007:cmds[q[51]].append((X.beat(q[2]),q[10]/T,q[35]))
+    def val(g,b):
+        v=1.
+        for at,d,z in sorted(cmds[g]):
+            if at>b:break
+            if d and b<at+d:return v+(z-v)*(b-at)/d
+            v=z
+        return v
+    counts={}
+    log=[]
+    for key,(a,b,g) in p.sets.items():
+        lo,hi=p.plates[key]
+        items=[q for q in p.ob[lo:hi] if 24 in q]
+        assert items and all(set(tags(q)) & ids=={g} for q in items)
+        assert all(q[24]<-1 or (q[24]==-1 and q[25] < -97) for q in items)
+        assert val(g,a+.11)==1 and val(g,b-.25)==1
+        assert len(cmds[g])==(0 if a==0 else 2)+int(b<187)
+        assert all(x+d<=y+.003 for (x,d,_),(y,_,_) in itertools.pairwise(sorted(cmds[g])))
+        counts[key]=dict(Counter('detail' if q.get(103) else 'always' for q in items))
+        assert counts[key]['always']>60
+    samples=0
+    for prev,c in itertools.pairwise(SCENES):
+        g,t,n=p.cover[c.tag]
+        obj=p.ob[n]
+        assert obj[1]==211 and set(tags(obj))=={g,t} and obj[24]==-1 and obj[25]==-97
+        assert obj[128]*30>1120 and obj[129]*30>800
+        assert not obj.get(103)
+        assert len(cmds[g])==7
+        assert val(g,c.beat-1.05)==0 and val(g,c.beat+1.26)<1e-4
+        assert not any(q.get(103) for q in p.ob if q[1] in (1007,901) and q[51] in (t,g))
+        inv=p.sets[prev.tag][2]
+        new=p.sets[c.tag][2]
+        minimum=1
+        for j in range(-1400,1401):
+            b=c.beat+j*.001
+            old=val(inv,b)
+            incoming=val(new,b)
+            assert old*incoming==0,(c.tag,b,old,incoming)
+            if old<1 and incoming<1:
+                minimum=min(minimum,val(g,b))
+                assert val(g,b)>.998,(c.tag,b,old,incoming,val(g,b))
+            samples+=1
+        log.append(dict(beat=c.beat,at_s=round(c.beat*T,4),name=c.name,key=c.tag,
+                        color=c.ink,close_s=round(c.close*T,4),hold_s=round(c.hold*T,4),
+                        reveal_s=round(c.open*T,4),min_cover=round(minimum,5)))
+    assert abs(CUT-p.sets['sunset'][1])<.01
+    return dict(scenes=len(p.plates),overlapping_scenes=0,inspected=samples,transitions=log,sprites=counts)
 
-    def opacity(name, b):
-        a = 0
-        for t, n, end in timeline[name]:
-            if t > b:
-                break
-            if n and b < t + n:
-                return a + (end - a) * (b - t) / n
-            a = end
-        return a
-
-    report = []
-    for outgoing, incoming in HANDOFFS:
-        a = max(REELS[incoming].first, REELS[outgoing].full)
-        b = min(REELS[outgoing].last, REELS[incoming].leaving)
-        assert b - a >= 4, (outgoing, incoming)
-        combined = [
-            (opacity(outgoing, a + (b - a) * j / 120), opacity(incoming, a + (b - a) * j / 120))
-            for j in range(121)
-        ]
-        assert min(sum(pair) for pair in combined) > 0.57, (
-            outgoing,
-            incoming,
-            min(sum(pair) for pair in combined),
-        )
-        report.append(
-            {
-                "outgoing": outgoing,
-                "incoming": incoming,
-                "overlap_sec": round((b - a) * T, 3),
-                "both_visible_samples": sum(min(pair) > 0.12 for pair in combined),
-                "minimum_combined_opacity": round(min(sum(pair) for pair in combined), 3),
-            }
-        )
-    return {"plates": len(timeline), "staged_crossfades": report}

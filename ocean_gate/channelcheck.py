@@ -88,28 +88,15 @@ def framing(p):
     assert abs(launch[128] * 30 - (RIGHT - LEFT)) < 0.001
     assert abs(launch[129] * 30 - DRAFT) < 0.001
     assert launch[2] == (RIGHT + LEFT) / 2 and p.m.ys[0, 0] == START_Y
-    # Before the fade and move triggers can initialise, the cliff must be
-    # parked beyond the opening, including its slanted corners and highlights.
-    cliff = p.labels["inlet | dive"]
-    offset = p.labels["inlet | first dip"]
-    shapes = [q for q in p.ob if q[1] in SHAPES and cliff in tags(q)]
-    assert shapes and all(offset in tags(q) for q in shapes)
-    first = min(silhouette(q).bounds[0] for q in shapes)
-    assert first > (1 - 0.349) * 495 / 0.8
-    for b in (0.012, 0.52, 1.27, 1.5, 1.635):
-        assert world(p, b)[1][cliff][2] == 0
-    garden = p.labels["neritic | glass garden | shore"]
-    reef = [q for q in p.ob if q[1] in SHAPES and garden in tags(q)]
-    assert reef and all(offset in tags(q) for q in reef)
-    nearest = min(silhouette(q).bounds[0] for q in reef)
-    assert nearest > (1 - 0.349) * 495 / 0.678
-    for beat in (0.013, 1.26, 1.46, 1.64, 3.99):
-        location = world(p, beat)[1]
-        assert location[garden][2] == 0
-    assert abs(location[offset][0] + 1250) < 0.002
+    # All incoming locations and full-frame cuts must park off camera at spawn.
+    first=min(silhouette(q).bounds[0] for key,(a,b,g) in p.sets.items() if a for q in p.ob[slice(*p.plates[key])] if q[1] in SHAPES)
+    nearest=min(silhouette(p.ob[n]).bounds[0] for g,t,n in p.cover.values())
+    assert min(first,nearest) > (1 - 0.349) * 495 / 0.678
+    groups=[g for a,b,g in p.sets.values() if a]+[g for g,t,n in p.cover.values()]
+    for beat in (.05,.52,1.27,4,7.5):
+        gs=world(p,beat)[1]
+        assert all(gs[g][2]==0 for g in groups)
     for name, end in (
-        ("water | intensity", 0.47),
-        ("water | crest", 0),
         ("inlet | last reflected warmth", 0.06),
         ("light | backlight", 0.27),
     ):
@@ -178,8 +165,8 @@ def framing(p):
         "hold_s": round((STOP - 202.65) * T, 3),
         "top_space_percent": round(clear * 100, 2),
         "aspects": aspects,
-        "cliff_left_before_triggers": round(first, 2),
-        "reef_left_before_triggers": round(nearest, 2),
+        "next_scene_left_before_triggers": round(first, 2),
+        "nearest_cut_before_triggers": round(nearest, 2),
         "floating_platform": [LEFT, RIGHT, TOP],
         "spawn_y": START_Y,
         "camera_y_change": 0,

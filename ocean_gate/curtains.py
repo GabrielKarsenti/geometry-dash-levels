@@ -12,7 +12,7 @@ from .eelgrass import garden
 
 # Middle of each quiet, underwater passage. No plants at all at the exit.
 CUTS = (
-    (7.64, 10.48, 2.50, 2.28, 0, "LR", 0.9),
+    (44.12, 46.2, 2.42, 1.41, 0, "LR", 0.9),
     (49.72, 54.96, 2.14, 2.21, 1, "LR", 0.86),
     (89.28, 92.21, 3.07, 2.86, 0, "LR", 0.98),
 )
@@ -34,8 +34,9 @@ class Mark:
 
 
 def wings(p):
-    p.shots = []
     for peak, release, rise, fall, kind, keys, scale in CUTS:
+        if p.showing != ('ruins' if peak < 47 else 'bloom' if peak < 75 else 'sanctum'):
+            continue
         begin, end = peak - rise, release + fall
         start_alpha = 0.56 if kind == 0 else 0.41
         g = p.group(f"depth | sea fans {peak}")

@@ -31,7 +31,7 @@ def init(label):
     global routes
     from .drift import diagnostic
 
-    a = course("SunsetW11DProjected", prepare_rows=split_flights, prepare_geometry=apply)
+    a = diagnostic("SunsetW13B")
     b = diagnostic(label)
     assert a[1].touches == b[1].touches
     routes = a, b
@@ -61,9 +61,8 @@ def vary(spec):
             result = (None, "clear", 0)
         shots.append((m, result))
     (a, old), (c, new) = shots
-    # Evaluate on the same physical planes despite the elevated start.
-    ramp = 90 - 30 * np.cumsum((c.warp[0] == 1) & (c.b < 9.6))
-    pointwise = np.isclose(a.ys + ramp, c.ys, atol=0.001, rtol=0, equal_nan=True).all(axis=0)
+    # Both exports now share the elevated starting point.
+    pointwise = np.isclose(a.ys, c.ys, atol=0.001, rtol=0, equal_nan=True).all(axis=0)
     change = round(float(a.b[np.flatnonzero(~pointwise)[0]]), 5) if not pointwise.all() else None
     early = change is not None and (old[0] is None or change < old[0] - 0.001)
     return {
@@ -111,7 +110,7 @@ def run(label):
     probes = []
     with (
         ProcessPoolExecutor(
-            max_workers=2, mp_context=mp.get_context("spawn"), initializer=init, initargs=(label,)
+            max_workers=7, mp_context=mp.get_context("spawn"), initializer=init, initargs=(label,)
         ) as pool,
         path.open("w", newline="") as f,
     ):
@@ -128,12 +127,12 @@ def run(label):
     counts = Counter(r["kind"] for r in probes)
     errs = [r for r in probes if r["changed"]]
     report = {
-        "from": "SunsetW11D",
+        "from": "SunsetW13B",
         "to": label,
         "cases": len(probes),
         "counts": dict(counts),
         "changes": errs,
-        "source": sha(Path("build", "SunsetW11DProjected.gmd").read_bytes()),
+        "source": sha(Path("build", "SunsetW13BProjected.gmd").read_bytes()),
         "candidate": sha(Path("build", label + "Projected.gmd").read_bytes()),
         "data": sha(path.read_bytes()),
         "intended_pass": probes[0]["new"] == "clear",

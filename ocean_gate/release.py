@@ -154,54 +154,6 @@ def freed(p, turn):
 def returning(p):
     with plane(
         p,
-        "return | light wells",
-        157.3,
-        173.56,
-        166.23,
-        cx=43,
-        y=41,
-        speed=11.23,
-        z=-498,
-        layer=14,
-        fade=2.3,
-    ):
-        wall(
-            p,
-            [
-                (-649, 144),
-                (-415, 92),
-                (-267, 123),
-                (-171, 74),
-                (-131, 98),
-                (-36, 33),
-                (82, 27),
-                (159, 51),
-                (215, 113),
-                (265, 94),
-                (306, 105),
-                (392, 161),
-                (520, 92),
-                (654, 65),
-            ],
-            p.lights["ink"],
-            1,
-            shade=p.lights["range"],
-            rim="384262",
-            seed=531,
-        )
-        postgate(p, 63, 16, 3.05, 5, lit=True)
-        p.glow(62, 147, 341, 325, "e66a34", 38, 0.47)
-        p.glow(62, 86, 154, 306, "ff7628", 39, 0.49)
-        mist(p, 0, -4, 1411, 285, ("101e33", 0.84), 40)
-        for k in range(5):
-            x = (-287, -151, 238, 296, 390)[k]
-            y = (111, 87, 101, 99, 149)[k]
-            shrine(p, x, y, 0.86 + k % 3 * 0.26, 4, levels=2 + k % 2, thin=k % 3 == 2)
-            p.glow(x, y + 16, 73, 42, "ff7724", 30, 0.22, hd=True)
-        smallgate(p, -68, 61, 0.91, 6, ink="0b172a", col="4b2036")
-        terrace(p, -149, 81, 148, -56, 12, INK, 6)
-    with plane(
-        p,
         "return | last swim",
         157.72,
         174.32,
@@ -231,10 +183,7 @@ def returning(p):
 
             with p.place(z=27):
                 marks(p, "lantern")
-            shoal(p, -86, -68, 233, 25, 640, "365474", 4, h=10, rise=44)
-            echo(p, -199, -75, 0.51, 7, "0d2036", hd=True)
-            echo(p, -255, -49, 0.31, 7, "0d2036", hd=True)
-            bubbles(p, -44, -27, 1.87, 814, 24, 8, dx=-91, height=73, c="ffd471")
+            bubbles(p, -44, -27, 1.37, 814, 12, 8, dx=-91, height=73, c="ffd471")
     with plane(
         p,
         "return | festival",
@@ -249,8 +198,8 @@ def returning(p):
         fade=2.43,
     ):
         rng = Random(1012)
-        for j in range(23):
-            x = -575 + j * 55.5
+        for j in range(9):
+            x = -453 + j * 104.0
             y = rng.uniform(-92, 138)
             g = p.group()
             p.move(157.39 + j * 0.25, g, 0, rng.uniform(92, 232), 11)

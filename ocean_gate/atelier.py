@@ -34,25 +34,10 @@ TITLE = "Ocean gate"
 SOURCE = "OG17b"
 APPROVED = "1c4d3414daa3a36c4f015b0c91f6c0a28d3a71cd5e0ba71ad3eee93252113021"
 FOLDER = Path(__file__).resolve().parent
-OUT = FOLDER.parents[5] / "outputs" / TITLE / "Brushwork"
+OUT = FOLDER.parents[5] / "outputs" / TITLE / "Passages"
 COLLISION = (207, 216, 1707)
-SCENES = (
-    (0, "The missing sun"),
-    (16, "Lantern causeway"),
-    (28, "Twin currents"),
-    (40, "The dive"),
-    (48, "Riptide"),
-    (64, "The first seal"),
-    (80, "The stolen sunset"),
-    (96, "The masked guardian"),
-    (112, "Furnace shrine"),
-    (128, "Pearl diver"),
-    (144, "The second seal"),
-    (160, "The return"),
-    (176, "Through the horizon"),
-    (188.5, "The sea takes wing"),
-    (200, "A light comes home"),
-)
+from .dissolve import SCENES as PLACES
+SCENES = tuple((v.beat,v.name) for v in PLACES)+((188.36,"The sea takes wing"),(200,"A light comes home"))
 SEA = "08162a"
 DARK = "040d1d"
 LIP = "99fce9"
@@ -329,8 +314,8 @@ class Stage(Canvas):
 
             if self.layer == 11:
                 alpha *= 0.56
-            elif self.layer == 22 and self.z < -300:
-                alpha *= 0.67
+            elif self.layer == 22:
+                alpha *= 0.32
             elif self.layer in (12, 13, 14, 16, 17, 19):
                 alpha *= 0.82
             rgb, alpha = luminous(rgb, alpha), 1
@@ -411,83 +396,22 @@ class Stage(Canvas):
 
 def create():
     from . import (
-        ascent,
-        banks,
-        bay,
-        breakers,
-        chime,
-        curtains,
-        exposure,
-        finale,
-        fittings,
-        fracture,
-        koi,
-        littoral,
-        locks,
-        manta,
-        openwater,
-        palace,
-        palette,
-        pearl,
-        porcelain,
-        release,
-        river,
-        sanctuary,
-        seals,
-        shrine,
-        soaring,
-        waterglass,
+        dissolve, exposure, finale, fittings, locks, palette, porcelain, rafts, sea_rooms,
     )
-
-    p = Stage()
-    from . import rafts
-
+    from .oath import begin
+    p=Stage()
     p.section(palette.light)
     p.section(rafts.sun)
     p.section(exposure.waterlight)
     p.section(porcelain.beaches)
-    p.section(bay.overture)
-    p.section(bay.reprise)
-    p.section(banks.scroll)
-    p.section(banks.procession)
-    p.section(river.lantern_ferry)
-    p.section(koi.twin)
-    p.section(banks.dive)
-    p.section(chime.bronze_toll)
-    p.section(breakers.surge)
-    p.section(breakers.bloom)
-    p.section(seals.locks)
-    p.section(sanctuary.courtyard)
-    p.section(fracture.glass)
-    p.section(fracture.twinflow)
-    p.section(ascent.sea_spirit)
-    p.section(palace.furnace)
-    p.section(pearl.whales)
-    from .oath import begin
-
     begin(p)
-    p.section(release.returning)
-    from . import aftersun, pelagic
-
-    p.section(aftersun.goldbreak)
-    p.section(pelagic.currents)
-    p.section(openwater.veil)
-    p.section(openwater.rays)
-    p.section(waterglass.blueglass)
-    p.section(waterglass.pollen)
-    p.section(openwater.inlet)
-    p.section(shrine.torii)
-    p.section(shrine.sunset)
-    p.section(manta.passage)
-    p.section(curtains.wings)
-    p.section(littoral.shelf)
-    p.section(soaring.flight)
+    dissolve.begin(p)
+    sea_rooms.compose(p)
+    p.section(dissolve.screen)
     p.section(finale.crossing)
     p.section(locks.wire)
     p.section(locks.receivers)
-    from .inkshore import settings, shelves
-
-    p.section(settings)
+    from .inkshore import shelves
     p.section(shelves)
     p.section(fittings.traffic)
     p.section(fittings.cast)

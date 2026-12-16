@@ -58,8 +58,6 @@ def seal(p, index):
     t = 72.12 + extra
     spot = 70.3 + extra
     box = p.route.musicboxes[index]
-    scrollwork(p, box, index)
-    beam(p, box, late)
     name = "daybreak" if late else "undertide"
     with plane(
         p,
@@ -122,46 +120,9 @@ def seal(p, index):
         with p.place(g=dusk):
             mist(p, 0, 202, 1264, -359, ("050c22", 0.64), 79)
         wader(p, t, late, name)
-    with plane(
-        p,
-        name + " | ebb",
-        70.15 + extra,
-        81.96 + extra,
-        76 + extra,
-        cx=87,
-        y=147,
-        speed=16,
-        z=-292,
-        layer=18,
-        fade=1.87,
-    ):
-        for k in range(4):
-            x = -384 + k * 247
-            for h in (-1, 1):
-                u, v = x + h * 41, h * 97
-                if late:
-                    lantern(p, u, v, 1.63, 0, lit=True, cord=21, hd=k % 3 == 2)
-                    p.glow(u, v, 114, 119, "ff8837", 12, 0.41, hd=True)
-                else:
-                    # Distant mantas presage the larger one.
-                    echo(p, u, v, 0.42 if k % 3 else 0.71, 0, "071d33", hd=k % 2 == 0, reverse=h < 0)
-                    bubbles(p, u, v, 1.81, 451 + k + h, 10, 7, dx=25, height=66)
-        for k in range(2):
-            offset = k * 13
-            pts = bezier(
-                (-527, -116 + offset),
-                (-88, 186 + offset),
-                (196, -165 + offset),
-                (572, 144 + offset),
-                21,
-            )
-            path(p, pts, 1.32, ("b27046", 0.63) if late else ("3784a5", 0.54), 10, hd=k > 0)
-            if k % 2:
-                for a, b in itertools.pairwise(pts[::2]):
-                    streak(p, *a, *b, 2.4, ("fbc585", 0.38), 11, hd=True)
-        mist(p, 0, -6, 1106, 418, ("0b122d", 0.32), 14)
 
 
-def locks(p):
-    seal(p, 0)
-    seal(p, 1)
+def signals(p):
+    for i,box in enumerate(p.route.musicboxes):
+        scrollwork(p,box,i)
+        beam(p,box,bool(i))

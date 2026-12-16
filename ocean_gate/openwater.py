@@ -46,7 +46,7 @@ def inlet(p):
         shrine(
             p, -39, 167, 0.71, 3, levels=2, thin=True, wall="12243a", roof="0c273e", hd=True, lit=False
         )
-        mist(p, 40, 101, 1122, 256, ("063456", 0.66), 45)
+        p.shape(1888, 40, 48, 1645, 444, ("063456", 0.61), 45)
     with plane(p, "cove | inlet", 77.93, 100.02, PEAK, cx=0, speed=10.8, z=-338, layer=18, fade=1.62):
         bank = [
             (-536, 154),
@@ -82,7 +82,7 @@ def inlet(p):
                 p.rect(s * 14.6, 18.8, 10.7, 2.51, "061c31", 0, 8 * s)
             p.rect(0, 13, 31, 1.86, "061c31")
             p.rect(0, 18.2, 31, 3.7, "061c31")
-        mist(p, 32, 89, 1220, 253, ("06385c", 0.56), 37)
+        p.shape(1888, 32, 24, 1831, 426, ("06385c", 0.49), 37)
     with plane(
         p, "cove | shoal", 80, 98.35, PEAK, cx=0, speed=9.7, z=-299, layer=19, fade=2.6, ld=True
     ):

@@ -180,19 +180,19 @@ def knot(q, x, y, r, colors, *, large=False):
 def lip(q, w, b, step, depth):
     """Full contact, pearl rim, a broken dark stroke under the reflected light."""
     sea = q.s > 0
-    jade = "3bbcae" if sea else "9878c3"
-    bright = "bffff4" if sea else "eed1ff"
+    jade = "46dec8" if sea else "b68ed7"
+    bright = "d0fff1" if sea else "f2dcff"
     cool = "41ffe5" if sea else "bf7aff"
-    d = min(depth * 0.22, 3.05)
-    q.block(0, d * 0.63, w, d * 1.26, JET, 27)
+    d = min(depth * 0.27, 3.74)
+    q.block(0, d * 0.698, w, d * 1.396, JET, 27)
     q.block(0, d * 0.45, w - 0.48, d * 0.90, jade, 28)
-    q.block(0, d * 0.14, w - 0.81, d * 0.3, bright, 29)
+    q.block(0, d * 0.14, w - 0.81, d * 0.355, bright, 29)
     x = (0.10 if step % 2 else -0.08) * w
     q.petal(x, d * 0.45, w * 0.66, d * 0.84, bright, 30)
     if w > 43:
         for sign in (-1, 1):
             q.block(sign * (w * 0.5 - 2.57), d * 0.49, 4.44, d * 0.92, WHITE, 30)
-        q.glint(x, d * 0.19, w * 0.97, 13, cool, 31, 0.35)
+        q.glint(x, d * 0.19, w * 1.05, 15, cool, 31, 0.37)
     if not (w > 115 and 1.43 < b < 184 and (step % 3 == 0 or b < 15)):
         return
     p = q.p

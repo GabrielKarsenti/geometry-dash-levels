@@ -38,7 +38,7 @@ def proof(p):
         count[i] += 1
         if q.get(20) in {28, 30, 31, 38, 48}:
             animals.add(i)
-        if q.get(20) == 9 or 32 <= q.get(20, 0) <= 37 or not swatches[i][1] or q[21] in contour:
+        if q.get(20) in (9,49) or 32 <= q.get(20, 0) <= 37 or not swatches[i][1] or q[21] in contour:
             full.add(i)
     # Treat a luminous transparent stroke and a solid differently even if
     # their apparent color matches on the current backdrop.

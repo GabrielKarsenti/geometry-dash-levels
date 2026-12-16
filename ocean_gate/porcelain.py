@@ -25,7 +25,7 @@ def face(p, w, h, u, b, j, span=False):
         d = h
     # Never erase a solid's physical ends. Expose them as clear, softly
     # edged glass where a tall support used to obliterate the background.
-    p.rect(0, 0, w, h, ("07435b", 0.024) if d < h else ("092b43", 0.21), 0, hd=False)
+    p.rect(0, 0, w, h, ("092b43", 0.16 if d >= h else 0.055), 0, hd=False)
     if not span and 25 < w < 48 and h > 23 and (41.43 < b < 47.5 or 132.01 < b < 136.1):
         from .woodblock import soundings
 
@@ -42,15 +42,15 @@ def face(p, w, h, u, b, j, span=False):
         tip = u * h * 0.5
         v = (h - d) / 2
         for sign in (-1, 1):
-            p.rect(sign * (w * 0.5 - 0.51), -0.5 * u * d, 1.02, h - d, ("559dbb", 0.062), 1)
-            fall = min(28.0, 2 * v)
+            p.rect(sign * (w * 0.5 - 0.51), -0.5 * u * d, 1.02, h - d, ("559dbb", 0.034), 1)
+            fall = min(13.0, 2 * v)
             mist(
                 p,
                 sign * (w * 0.5 - 0.57),
                 tip - u * (d + fall * 0.5),
                 1.21,
                 -u * fall,
-                ("aed0df", 0.34),
+                ("aed0df", 0.17),
                 2,
                 hd=True,
             )

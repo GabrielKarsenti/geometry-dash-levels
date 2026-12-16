@@ -7,7 +7,6 @@ from vectors import gem, mirrored
 from .art import plane
 from .atelier import mist, path, poly
 from .bay import cloud, postgate
-from .breakers import roller
 from .islands import shrine, terrace
 from .lanterncourt import channel, screens
 from .manta import stroke
@@ -66,8 +65,14 @@ def imperial(p):
     mon(p, 0, 86, 19, 44, dark=True)
     channel(p)
     terrace(p, -193, 17, 386, 0, 42, "20162b", 60)
-    p.rect(0, -6, 386, 47, "1e1528", 57)
-    mist(p, 0, 29, 640, 258, ("1f132c", 0.87), 63)
+    # Water comes right to the foot of the boardwalk.
+    p.rect(0,10.8,385,18.7,"1e1528",57)
+    for s in (-1,1):
+        poly(p,[(s*120,10),(s*188,18),(s*253,10),(s*323,16),(s*485,4),(s*169,1)],"231124",58)
+        gem(p,s*141,1,211,2.34,"b85538",60)
+        for i in range(4):
+            gem(p,s*(169+i*19),-2-i*2.6,78-i*8,2.7,("231124",.7-.12*i),60)
+    p.shape(1888, 0, -34, 918, 268, ("1f132c", 0.80), 63)
     p.glow(0, 17, 601, 37, "fa5927", 64, 0.42, hd=True)
 
 
@@ -79,7 +84,7 @@ def furnace(p):
         126.12,
         116.45,
         cx=130,
-        y=16,
+        y=33,
         speed=10.25,
         z=-466,
         layer=14,
@@ -96,7 +101,7 @@ def furnace(p):
         mist(p, 0, 143, 1331, -514, ("300d24", 0.28), 68)
         # Violet at the foot of the altar separates the hot glass teeth
         # from the lit windows, leaving the roof and crest in direct sun.
-        mist(p, 0, 42, 1386, 266, ("110d28", 0.55), 69)
+        mist(p, 0, -118, 1584, 620, ("110d28", 0.63), 69)
         p.shape(1888, 0, 96, 699, 269, ("100e2a", 0.47), 71)
     with plane(
         p, "palace | embers", 110.9, 129.98, 120.8, cx=110, y=0, speed=19, z=-199, layer=20, fade=1.37
@@ -130,21 +135,5 @@ def furnace(p):
         for x, y, s in [(-371, 219, 1.07), (-174, 262, 1.21), (62, 247, 0.84), (339, 214, 1.29)]:
             lantern(p, x, y, s, 6, lit=True, cord=0, tails=False, hd=True)
         mist(p, 0, 317, 1282, -210, ("42112d", 0.5), 22)
-    # The warm breaking wave rises where the cold one did on the first dash.
-    with plane(
-        p,
-        "palace | undertow",
-        119,
-        130.3,
-        123.84,
-        cx=174,
-        y=162,
-        speed=27,
-        scale=0.84,
-        z=-367,
-        layer=17,
-        fade=1.4,
-    ):
-        with mirrored(p, horizontal=True):
-            roller(p, cold=False)
-        p.glow(49, 36, 472, 271, "f46c24", 10, 0.27)
+
+

@@ -17,6 +17,8 @@ def sun(p):
     from canvas import mix
 
     from .palette import PLAN
+    from .dissolve import SCENES
+    marks={c.beat for c in SCENES}
 
     for key, src, ground, lift in (
         ("tide reflection", 3, "0b3450", 0.63),
@@ -30,9 +32,7 @@ def sun(p):
         channel = p.locked(key, color(PLAN[0][1]))
         prev = 0
         for b, line in PLAN[1:]:
-            length = min(
-                b - prev, 0.45 if b in (48, 96, 104, 112, 128, 144, 160) else 1.86 if b < 160 else 3.52
-            )
+            length = .3 if b in marks else min(b-prev-.04, 3.27)
             p.tint(b - length, channel, color(line), length)
             prev = b
 

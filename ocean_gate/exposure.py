@@ -63,7 +63,27 @@ STOPS = (
 LIGHTS = ("horizon", "ray", "panel", "leaf", "lacquer", "foam")
 
 
+# Use the timing of the room cut for the room light as well. The physical
+# cues continue to pulse in their own colors even when fully silhouetted.
+AMENDS = {
+    16: ('1b9c86 3b8287',.43,.07),21: ('348979 407e88',.38,.09),24:('216567 2b6179',.33,.16),
+    28: ('b83856 fb9449',.62,.06),32: ('d05659 f99265',.59,.06),37:('a23148 c84d64',.41,.15),
+    40: ('249f9f 55bbbc',.54,.12),44:('195e75 46a7af',.44,.14),
+    48: ('5b3dc7 9981d2',.48,.06),52:('6335bd 9772d5',.52,.05),56:('45358f 9770d3',.39,.12),62:('391e6f 6a3d89',.33,.14),
+    64: ('152747 344f88',.31,.31),68:('113a52 337695',.27,.38),72.75:('164a5c 3c7199',.4,.13),
+    96: ('ea343b ff5d36',.71,.03),98:('d82236 fe473a',.52,.068),101.64:('ca253e c91145',.49,.06),
+    104:('cd254f ea3a30',.61,.06),109.9: ('aa173e cc323c',.47,.06),
+    112:('f0692e ff8536',.58,.08),116:('ce3634 fe6f47',.41,.08),120:('ff7738 e58d3f',.56,.085),
+    128:('2b839a 6eccc8',.41,.13),132:('1a7383 39bba3',.49,.14),136:('0d6f83 2ab6b1',.38,.16),140:('0f4b5b 1f8690',.34,.17),
+    144:('962543 a83259',.36,.27),148: ('a22b39 ca465b',.36,.39),152:('ba493d fe8e4f',.52,.14),156: ('972239 da4e58',.41,.11),
+    160:('eb794c d36955',.52,.09),164: ('ee9058 e76f60',.46,.06),169:('d66b4a fc926e',.52,.06),
+}
+
+
 def waterlight(p):
+    from .dissolve import SCENES
+    beats={c.beat for c in SCENES}
+
     initial = STOPS[0]
     ch = [p.locked(name, s) for name, s in zip(LIGHTS, initial[2].split(), strict=True)]
     wash = p.group("light | backlight")
@@ -73,9 +93,15 @@ def waterlight(p):
     p.alpha(0.02, wash, initial[3], 0.90)
     last = 0
     for at, t, colors, op, opacity in STOPS[1:]:
+        if at in beats:
+            t = .045
+        if at in AMENDS:
+            head,op,opacity=AMENDS[at]
+            colors=head+' '+colors.split(' ',2)[2]
         assert at - t > last - 0.01
         for channel, col in zip(ch, colors.split(), strict=True):
-            p.tint(at - t, channel, col, t)
+            if channel != p.lights["panel"]:
+                p.tint(at - t, channel, col, t)
         p.alpha(at - t, wash, op, t)
         p.tint(at - t, dim, "020d21", t, op=opacity * 0.68)
         last = at

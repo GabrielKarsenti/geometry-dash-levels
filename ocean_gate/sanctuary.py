@@ -45,10 +45,11 @@ def steps(p, late):
             p.glow(x, 68 - j * 2, 148, 127, tint, 29, 0.32, hd=True)
     postgate(p, 0, 44, 1.98, 31, lit=late, ropes=True)
     smallgate(p, 0, 43, 1.78, 32, col=rail, rim=light, ink=low, hd=True)
-    mist(p, 0, 62, 901, 136, ("0f1732", 0.57), 66)
+    p.rect(0,-126,1460,284,low,60)
+    mist(p,0,86,1460,142,(low,.81),66)
     # The top of each riser is visible between the foreshortened rails.
-    poly(p, [(-305, -139), (-30, 45), (30, 45), (305, -139)], low, 68)
-    for k in range(19):
+    poly(p, [(-709,-436),(-305, -139), (-30, 45), (30, 45), (305, -139),(709,-436)], low, 68)
+    for k in range(28):
         t = (k / 18) ** 2
         a = 30 + t * 267
         y = 45 - 183 * t
@@ -60,9 +61,9 @@ def steps(p, late):
             x = rng.uniform(-a * 0.87, a * 0.87)
             gem(p, x, y + 0.5 * h, rng.uniform(6, 24), 0.62, light, 71, hd=True)
     for side in (-1, 1):
-        p.line(29 * side, 45, 301 * side, -137, 12, low, 72)
-        p.line(29 * side, 45, 301 * side, -137, 5, rail, 73)
-        p.line(29 * side, 46, 301 * side, -136, 0.96, light, 74)
+        p.line(29 * side, 45, 666 * side, -382, 12, low, 72)
+        p.line(29 * side, 45, 666 * side, -382, 5, rail, 73)
+        p.line(29 * side, 46, 666 * side, -381, 0.96, light, 74)
         for i in (0, 1, 2, 4, 6):
             t = (i / 6) ** 2
             x = side * (36 + t * 192)
@@ -142,8 +143,17 @@ def threshold(p, late):
             ):
                 p.glow(8, 102, 248, 305, "f97c36" if late else "1d8ca5", -3, 0.38)
                 p.glow(35, 149, 109, 134, "ffa245" if late else "2ce3dd", -2, 0.49)
-                p.rect(0, -57, 119, 121, "0c1829", 0)
-                p.rect(0, -62, 96, 132, "162b37", 0)
+                stone="190f27" if late else "061529"
+                block="361125" if late else "0d2336"
+                metal="9b4830" if late else "1d536b"
+                poly(p,[(-69,-385),(-49,-36),(-62,-21),(-62,3),(62,3),(62,-21),(49,-36),(69,-385)],stone,0)
+                poly(p,[(-44,-384),(-39,-35),(39,-35),(42,-384)],block,1)
+                p.rect(0,-8,129,5,block,1)
+                p.rect(0,-14,119,1.2,metal,1)
+                p.rect(0,-38,98,1.5,metal,2,hd=True)
+                for d in (-1,1):
+                    p.line(d*35,-42,d*43,-382,2.3,stone,2)
+                    p.line(d*33,-42,d*41,-382,.97,metal,3,hd=True)
                 sentinel(p, lit=late)
                 with p.place(z=48, g=eye):
                     hue = "ff9924" if late else "44eede"
@@ -152,7 +162,7 @@ def threshold(p, late):
                     streak(p, 41, 145, 55, 147, 2.32, "ffe499" if late else "a7fff7", 2)
                     p.glow(32, 104, 57, 51, hue, 1, 0.44)
                     p.glow(64, 180, 102, 177, hue, 2, 0.18, hd=True)
-                mist(p, 0, -8, 147, 221, ("0c172c", 0.86), 53)
+                p.shape(1888,0,16,262,238,(stone,.61),53)
                 if late:
                     p.glow(0, 63, 206, 213, "ff5e23", 54, 0.29, hd=True)
         # Gold or aqua reflects in the water only as the doors separate.

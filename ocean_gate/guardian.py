@@ -461,9 +461,9 @@ def currents(p):
     # Uneven tapered trails and large negative spaces keep the rapid
     # changes legible against the saturated blue of the deep ocean.
     with p.place(z=-285):
-        p.rect(0, 123, 1470, 1060, ("03162a", 0.31))
-        p.shape(1888, 162, 167, 859, 557, ("020e26", 0.84), 1)
-        p.glow(117, 88, 691, 234, "006e80", 2, 0.26, hd=True)
+        p.rect(0, 123, 1470, 1060, ("100d20", 0.075))
+        p.shape(1888, 162, 167, 491, 231, ("080b21", 0.32), 1)
+        p.glow(117, 88, 691, 234, "006e80", 2, 0.11, hd=True)
     for i, (b, sy, d) in enumerate(
         ((94.6, 1, 3.94), (98.82, -1, 4.74), (102.77, 1, 4.08), (106.22, -1, 4.54), (109.78, 1, 4.12))
     ):

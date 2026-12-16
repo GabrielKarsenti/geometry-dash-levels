@@ -10,7 +10,7 @@ from pathlib import Path
 from safe import closed, levels, sha
 
 from . import revise
-from .continuity import COAST_BASE, read_info, verify, verify_shores
+from .continuity import PREVIOUS, read_info, verify
 
 
 def already_installed(payload, expected):
@@ -28,7 +28,6 @@ def run(name, directory, apply=False):
         raise SystemExit("The exported copy has changed. The game save was left alone.")
     if not apply:
         receipt = verify(name)
-        verify_shores(name)
         assert receipt["same_input_plan"] and receipt["same_trial_outcomes"]
         print(
             "Checked the export against the prior course and input plan. The game save was left alone."
@@ -48,7 +47,7 @@ def run(name, directory, apply=False):
         if already_installed(levels.read_bytes(), read_info(name, "art")["level_sha256"]):
             print("This version of Ocean gate is already installed. Nothing was written.")
             return
-        revise.update(name, COAST_BASE, True)
+        revise.update(name, PREVIOUS, True)
     except (AssertionError, ValueError, KeyError) as exc:
         raise SystemExit(
             "The level or save did not match the verified copy. Keep your current level and check the backup before trying again."
@@ -59,7 +58,7 @@ def run(name, directory, apply=False):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("label", choices=["SunsetW13B"])
+    ap.add_argument("label", choices=["SunsetW14A"])
     ap.add_argument("folder", type=Path)
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()

@@ -79,13 +79,13 @@ def twin(p):
         26.73,
         42.3,
         34.65,
-        cx=123,
-        y=157,
+        cx=108,
+        y=135,
         speed=8.3,
         z=-241,
         layer=16,
         fade=1.73,
-        scale=1.087,
+        scale=.795,
     ):
         p.glow(0, 0, 677, 384, "265c9d", 0, 0.37)
         p.glow(-79, 56, 527, 341, "552cad", 0, 0.32)
@@ -134,39 +134,4 @@ def twin(p):
         p.glow(0, 0, 54, 43, "ffb463", 42, 0.19)
         streak(p, -62, -1, 68, 1, 2.16, ("fcc273", 0.38, True), 43, hd=True)
         p.glow(0, 0, 27, 25, "ffb14e", 52, 0.05)
-    with plane(
-        p, "twin | eddies", 26.64, 43, 34, cx=99, y=177, speed=16.2, z=-427, layer=18, fade=2.05
-    ):
-        for side in (-1, 1):
-            with mirrored(p, horizontal=side < 0, vertical=side < 0):
-                for j in range(4):
-                    a = bezier(
-                        (-581, 46 - 7 * j),
-                        (-251, -147 + 6 * j),
-                        (-144, 221 + 12 * j),
-                        (339, 107 + j * 9),
-                        13,
-                    )
-                    path(
-                        p,
-                        a,
-                        1.71 if j == 0 else 0.67,
-                        ("6396cc", 0.37) if side > 0 else ("df8e6e", 0.26),
-                        1,
-                        hd=j > 1,
-                    )
-                    if not j:
-                        for k in (5, 8, 11):
-                            streak(p, *a[k - 1], *a[k], 2.11, "74688b", 3, hd=True)
-                school(
-                    p,
-                    -168,
-                    -6,
-                    6.8,
-                    13,
-                    "6e4968" if side < 0 else "355478",
-                    3,
-                    seed=451,
-                    direction=-1,
-                    hd=True,
-                )
+

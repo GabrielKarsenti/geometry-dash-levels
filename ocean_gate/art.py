@@ -31,21 +31,16 @@ def plane(
     moor=None,
 ):
     """Drift in editor units per beat on a locked stage. Spawn before the frame enters."""
-    from .dissolve import REELS, fade_reel
+    from .dissolve import camera
 
-    reel = REELS.get(name)
-    if reel:
-        start, stop, speed = reel.first, reel.last, reel.drift
-    start = max(start, 0.012)
-    lock = p.group(name)
-    group = [lock]
-    if reel:
-        fade_reel(p, name, lock, reel)
-    elif start > 0.025:
-        p.alpha(max(0.007, start - 8), lock, 0)
-        p.alpha(start, lock, 1, fade)
-    if stop < 190 and not reel:
-        p.alpha(stop - fade, lock, 0, fade)
+    start,stop,speed,held = camera(p,name,start,stop,speed)
+    lock=p.group(name)
+    group=[lock]
+    if not held and start>.025:
+        p.alpha(max(.007,start-8),lock,0)
+        p.alpha(start,lock,1,fade)
+    if stop<190 and not held:
+        p.alpha(stop-fade,lock,0,fade)
     travel = min(stop, moor) - start if moor is not None else stop - start
     assert travel > 0
     p.move(start, lock, 0, 0, travel, lock=True)
@@ -53,15 +48,10 @@ def plane(
         wind = p.group()
         p.move(start, wind, -speed * travel, bob, travel)
         group.append(wind)
-    # Store the dive mural beyond the first frame. Even before the
-    # initial alpha trigger executes there is only one mountain range.
-    offset = 1250 if name == "inlet | dive" else 0
-    if offset:
-        gate = p.group("inlet | first dip")
-        p.move(1.28, gate, -offset, 0, 0.35)
-        group.append(gate)
+    if held:
+        p.room_movement[name]=(p.showing,lock,start,stop,speed)
     with p.place(
-        X(start) + cx + speed * (peak - start) + offset, y, z=z, g=group, layer=layer, s=scale, hd=ld
+        X(start) + cx + speed * (peak - start), y, z=z, g=group, layer=layer, s=scale, hd=ld
     ):
         before = getattr(p, "depth_span", None)
         p.depth_span = (start, stop)
