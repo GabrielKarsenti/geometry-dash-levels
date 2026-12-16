@@ -7,7 +7,6 @@ useful to identify actors even after the unrelated shutters are cut.
 
 from dataclasses import dataclass, replace
 from pathlib import Path
-from shutil import copyfile
 
 import canvas
 from canvas import T
@@ -262,7 +261,7 @@ def strip_locks(p, r):
     r.tide_gates = {g for g in r.tide_gates if g in used}
 
 
-def rebuild(p, r):
+def before_rests(p, r):
     p.cuts = apply(p, r)
     assert len(p.ob) == NATIVE
     p.prior_flights = split_flights(p.ob)
@@ -270,6 +269,13 @@ def rebuild(p, r):
     flight(p)
     resolve(p, r)
     strip_locks(p, r)
+
+
+def rebuild(p, r):
+    from .intervals import arrange
+
+    before_rests(p, r)
+    arrange(p, r)
 
 
 def export_plan(label):
@@ -293,7 +299,11 @@ def export_plan(label):
         canvas.TITLE, canvas.DESC = title, desc
     path = Path("build", name + ".gmd")
     path.write_bytes(strip_desc(path.read_bytes()))
-    copyfile(Path("build", SOURCE + ".clicks"), Path("build", name + ".clicks"))
+    base = Path("build", SOURCE + ".clicks").read_text().splitlines(keepends=True)
+    assert len(base) == 200
+    lines = [line for line in base if float(line.split()[0]) not in stage.rests]
+    assert len(lines) == len(route.touches)
+    Path("build", name + ".clicks").write_text("".join(lines))
     # Build *only* the local check fixture used by layout_plan to validate
     # the source. It retains its original guard beyond the last input.
     raw = unpack(original()[0]["k4"].encode())
@@ -319,7 +329,7 @@ def diagnostic(label):
     from .atelier import contents
 
     name = label + "Projected"
-    p, r = course(name, prepare_geometry=rebuild)
+    p, r = course(name, prepare_geometry=before_rests if label == "SunsetW14B" else rebuild)
     _, _, header, data = contents(Path("build", name + ".gmd"))
     parts = header.split(",")
     key = int(parts[parts.index("kA36") + 1])

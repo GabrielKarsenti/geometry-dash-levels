@@ -251,7 +251,7 @@ def inspect(label, simulate=False):
     veil = movers[p.veil][0]
     assert veil[1] == 1007 and veil[2] == 1 and veil[35] == 0
     assert set(p.thresholds) == {k for k, o in enumerate(before) if o[1] in PORTALS}
-    assert len(p.thresholds) == 52
+    assert len(p.thresholds) == 50
     assert len(p.narrow) == 1
     for k, (lo, hi, at, i) in p.thresholds.items():
         q = before[k]

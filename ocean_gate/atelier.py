@@ -34,7 +34,7 @@ TITLE = "Ocean gate"
 SOURCE = "OG17b"
 APPROVED = "1c4d3414daa3a36c4f015b0c91f6c0a28d3a71cd5e0ba71ad3eee93252113021"
 FOLDER = Path(__file__).resolve().parent
-OUT = FOLDER.parents[5] / "outputs" / TITLE / "Passages"
+OUT = FOLDER.parents[5] / "outputs" / TITLE / "Stillwater"
 COLLISION = (207, 216, 1707)
 from .dissolve import SCENES as PLACES
 

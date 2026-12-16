@@ -87,8 +87,8 @@ def carvings(p):
     from .guardian import VOLLEYS
     from .sightlines import silhouette
 
-    assert len(p.inhabitants) == 413 and len(p.forests) == 227
-    assert set(p.forests) == {j for j, q in enumerate(p.ob[: p.start_rows]) if q[1] == 216}
+    assert len(p.inhabitants) == 391 and len(p.forests) == 220
+    assert set(p.forests) == {j for j, q in enumerate(p.builtins) if q[1] == 216}
     assert set(p.armaments) == set(VOLLEYS)
     assert all(p.inhabitants[j] == p.volley[j].kind for j in VOLLEYS)
     details = 0

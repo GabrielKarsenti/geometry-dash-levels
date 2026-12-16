@@ -23,22 +23,29 @@ class Passage:
     close: float
     hold: float
     open: float
+    # Whalesong follows the pad's lift. Shifting only the matte and the
+    # painted plates leaves the musical accents and the mask strike fixed.
+    lead: float = 0
+
+    @property
+    def cut(self):
+        return self.beat + self.lead
 
 
 SCENES = (
     Passage(0, "The missing sun", "eclipse", "02040a", 0, 0, 0),
-    Passage(16, "Lantern ferry", "ferry", "01060d", 0.60, 0.17, 0.74),
-    Passage(28, "The carp bridge", "carp", "472139", 0.48, 0.12, 0.68),
-    Passage(40, "The drowned bell", "ruins", "000000", 0.62, 0.27, 0.74),
-    Passage(48, "A bloom in the deep", "bloom", "17495c", 0.30, 0.13, 0.9),
-    Passage(64, "The first seal", "moon", "000000", 0.75, 0.24, 0.92),
-    Passage(80, "The stolen sunset", "sanctum", "010611", 0.55, 0.23, 1.05),
-    Passage(96, "Fire on the water", "fire", "000000", 0.52, 0.20, 0.65),
-    Passage(112, "Furnace shrine", "palace", "5e1931", 0.43, 0.13, 0.71),
-    Passage(128, "Whalesong", "pearl", "041226", 0.45, 0.18, 0.91),
-    Passage(144, "The second seal", "dawn", "000000", 0.73, 0.29, 0.95),
-    Passage(160, "Harbor lights", "harbor", "140b1c", 0.48, 0.19, 1.01),
-    Passage(176, "Through the horizon", "sunset", "7d384b", 0.55, 0.14, 0.99),
+    Passage(16, "Lantern ferry", "ferry", "01060d", 0.45, 0.18, 0.82),
+    Passage(28, "The carp bridge", "carp", "472139", 0.55, 0.17, 0.95),
+    Passage(40, "The drowned bell", "ruins", "000000", 0.80, 0.27, 0.68),
+    Passage(48, "A bloom in the deep", "bloom", "17495c", 0.63, 0.22, 0.94),
+    Passage(64, "The first seal", "moon", "000000", 0.88, 0.27, 0.94),
+    Passage(80, "The stolen sunset", "sanctum", "010611", 0.72, 0.20, 0.71),
+    Passage(96, "Fire on the water", "fire", "000000", 0.56, 0.23, 0.59),
+    Passage(112, "Furnace shrine", "palace", "5e1931", 0.58, 0.18, 0.91),
+    Passage(128, "Whalesong", "pearl", "041226", 0.68, 0.14, 0.38, -0.173),
+    Passage(144, "The second seal", "dawn", "000000", 0.56, 0.23, 0.69),
+    Passage(160, "Harbor lights", "harbor", "140b1c", 0.61, 0.18, 1.00),
+    Passage(176, "Through the horizon", "sunset", "7d384b", 0.54, 0.15, 0.68),
 )
 
 
@@ -116,18 +123,18 @@ def begin(p):
         p.sets[c.tag] = (c.beat, b, g)
         if c.beat:
             p.alpha(0.012, g, 0)
-            p.alpha(c.beat, g, 1, c.hold * 0.35)
+            p.alpha(c.cut, g, 1, c.hold * 0.35)
         if b < 187:
             h = SCENES[i + 1].hold
             # The alpha switch lives behind opaque ink, including two small
             # intervals of guard time for quantization and different tick rates.
-            p.alpha(b - h * 0.37, g, 0, h * 0.29)
+            p.alpha(SCENES[i + 1].cut - h * 0.37, g, 0, h * 0.29)
 
 
 @contextmanager
 def location(p, key):
     assert p.showing is None
-    a, b, g = p.sets[key]
+    _a, _b, g = p.sets[key]
     p.showing = key
     n = len(p.ob)
     with p.place(g=g):
@@ -140,8 +147,8 @@ def screen(p):
     from .tidechange import veil
 
     for c in SCENES[1:]:
-        a = c.beat - c.hold * 0.5
-        b = c.beat + c.hold * 0.5
+        a = c.cut - c.hold * 0.5
+        b = c.cut + c.hold * 0.5
         f = c.beat - 2.4
         # Park this ink outside the start camera. One move per passage,
         # with a generous overlap around both sides of the hinge.
@@ -178,10 +185,11 @@ def screen(p):
 def inspect(p):
     """Audit serialized exposures at subframe precision, including LDM."""
     from collections import Counter, defaultdict
+
     from .homecoming import CUT
 
     assert tuple(p.plates) == tuple(k.tag for k in SCENES)
-    ids = set(g for a, b, g in p.sets.values())
+    ids = {g for a, b, g in p.sets.values()}
     assert len(ids) == len(SCENES) and len(p.cover) == len(SCENES) - 1
     cmds = defaultdict(list)
     for q in p.ob:
@@ -233,19 +241,24 @@ def inspect(p):
                 assert val(g, b) > 0.998, (c.tag, b, old, incoming, val(g, b))
             samples += 1
         log.append(
-            dict(
-                beat=c.beat,
-                at_s=round(c.beat * T, 4),
-                name=c.name,
-                key=c.tag,
-                color=c.ink,
-                close_s=round(c.close * T, 4),
-                hold_s=round(c.hold * T, 4),
-                reveal_s=round(c.open * T, 4),
-                min_cover=round(minimum, 5),
-            )
+            {
+                "beat": c.beat,
+                "at_s": round(c.beat * T, 4),
+                "matte_s": round(c.cut * T, 4),
+                "name": c.name,
+                "key": c.tag,
+                "color": c.ink,
+                "close_s": round(c.close * T, 4),
+                "hold_s": round(c.hold * T, 4),
+                "reveal_s": round(c.open * T, 4),
+                "min_cover": round(minimum, 5),
+            }
         )
     assert abs(CUT - p.sets["sunset"][1]) < 0.01
-    return dict(
-        scenes=len(p.plates), overlapping_scenes=0, inspected=samples, transitions=log, sprites=counts
-    )
+    return {
+        "scenes": len(p.plates),
+        "overlapping_scenes": 0,
+        "inspected": samples,
+        "transitions": log,
+        "sprites": counts,
+    }

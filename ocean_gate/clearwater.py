@@ -100,9 +100,9 @@ def sweep():
             obj.y,
             obj.b,
             obj.kind,
-            len(result),
+            m.p.slots[k] - 1271,
         )
-    assert len(result) == 413
+    assert len(result) == 391 and set(result) == set(range(1271,1684))-set(m.p.excised)
     return result
 
 

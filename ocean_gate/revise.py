@@ -86,11 +86,11 @@ def update(label, previous, write):
     item, token, _, _ = contents(path)
     assert token == check["level_sha256"] and item["k2"] == TITLE and token != receipt["raw"]
     assert (
-        check["portals"] == 52
-        and check["physical_surfaces"] == 916
+        check["portals"] == 50
+        and check["physical_surfaces"] == 887
         and check["collider_skins"] + check["outer_falls"] == check["physical_surfaces"]
-        and check["outer_falls"] == 166
-        and check["collider_skins"] == 750
+        and check["outer_falls"] == 158
+        and check["collider_skins"] == 729
     )
     if write:
         # Two art builds can have a common gameplay ancestor. Compare
@@ -109,8 +109,10 @@ def update(label, previous, write):
             check["physical_edits"]["all_other_changes"] == 0
             and check["physical_edits"]["retimed_hazards"] == 42
         )
-        assert parity["same_input_plan"] and parity["same_trial_outcomes"]
-        assert check["portal_ripples"] == 52 and check["speed_wakes"] == 10
+        assert not parity["same_input_plan"] and parity["retained_input_times_exact"]
+        assert parity["same_trial_outcomes"] and parity["no_lost_windows"]
+        assert parity["interrupted_fades"] == 0 and len(parity["cuts"]) == 12
+        assert check["portal_ripples"] == 50 and check["speed_wakes"] == 10
         closed()
         assert path.read_bytes() == (OUT / "Ocean gate.gmd").read_bytes()
     closed()

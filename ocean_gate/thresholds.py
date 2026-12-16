@@ -31,7 +31,7 @@ def entrances(p):
     p.narrow = set()
     p.ripples = {}
     p.speed_wakes = {}
-    assert len(p.entries) == 52
+    assert len(p.entries) == 50
 
 
 def crown(p, h, s, c, group):

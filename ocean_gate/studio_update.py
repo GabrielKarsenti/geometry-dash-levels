@@ -28,9 +28,10 @@ def run(name, directory, apply=False):
         raise SystemExit("The exported copy has changed. The game save was left alone.")
     if not apply:
         receipt = verify(name)
-        assert receipt["same_input_plan"] and receipt["same_trial_outcomes"]
+        assert receipt["retained_input_times_exact"] and receipt["same_trial_outcomes"]
+        assert receipt["no_lost_windows"] and len(receipt["cuts"]) == 12
         print(
-            "Checked the export against the prior course and input plan. The game save was left alone."
+            "Checked the 12 clicks removed across seven transitions and verified all 188 remaining input times. The game save was left alone."
         )
         return
     try:
@@ -58,7 +59,7 @@ def run(name, directory, apply=False):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("label", choices=["SunsetW14B"])
+    ap.add_argument("label", choices=["SunsetW15A"])
     ap.add_argument("folder", type=Path)
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()

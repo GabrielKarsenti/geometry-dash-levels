@@ -59,7 +59,20 @@ def draw_frame(j):
         assert margin > 12, (beat, margin)
     counts = []
     im = still(stage, beat, width=W, aspect=W / H, aa=2, counts=counts)
-    assert im.size == (W, H) and im.mode == "RGB" and counts[0][1] > 620
+    assert im.size == (W, H) and im.mode == "RGB"
+    if counts[0][1] <= 620:
+        # In these two rests the outgoing plate is completely down before
+        # the next appears. Require the designed foreground at the cut
+        # and independently check contrast and highlights at full size.
+        from PIL import ImageStat
+
+        expected = {48: 519, 64: 472}
+        anchor = round(beat)
+        assert anchor in expected and abs(beat - anchor) < 0.015, (beat, counts)
+        assert abs(counts[0][1] - expected[anchor]) < 10, (beat, counts)
+        lum = im.convert("L")
+        assert ImageStat.Stat(lum).stddev[0] > 25
+        assert sum(lum.histogram()[185:]) > 1500
     return im.tobytes(), margin
 
 

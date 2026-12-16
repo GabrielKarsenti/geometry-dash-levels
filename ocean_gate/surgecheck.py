@@ -1,4 +1,4 @@
-"""Checks for the W11D to W12 physical change, independent of the painting pass."""
+"""Check the raised course and the seven transition cuts, independent of the painting pass."""
 
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -8,9 +8,162 @@ from layout import X, make
 from layout_groups import compact, tags
 
 from .atelier import contents, shape_size
-from .drift import HEIGHT, NATIVE, ORDER, rebuild
+from .drift import HEIGHT, NATIVE, ORDER, before_rests, rebuild
 from .shoals import apply
 from .sluices import split_flights
+
+# Lock the intended gameplay delta to editor ordinals, independently of the
+# transition builder. Compare before group compaction, then check both exports.
+REMOVED_INPUTS = (16, 27.875, 28.375, 47.5, 48, 64.375, 65, 96, 96.5, 112.5, 127.5, 128)
+EXCISED = {
+    32,
+    49,
+    84,
+    167,
+    251,
+    252,
+    288,
+    321,
+    330,
+    331,
+    347,
+    362,
+    363,
+    387,
+    388,
+    401,
+    402,
+    415,
+    468,
+    475,
+    549,
+    577,
+    615,
+    703,
+    704,
+    705,
+    706,
+    725,
+    726,
+    727,
+    728,
+    772,
+    773,
+    903,
+    908,
+    938,
+    939,
+    963,
+    964,
+    985,
+    1019,
+    1301,
+    1302,
+    1303,
+    1332,
+    1333,
+    1370,
+    1371,
+    1396,
+    1397,
+    1398,
+    1399,
+    1458,
+    1459,
+    1461,
+    1498,
+    1499,
+    1500,
+    1501,
+    1558,
+    1559,
+    1560,
+    1563,
+    2003,
+    2006,
+    2023,
+    2055,
+    2056,
+    2061,
+    2080,
+    2102,
+    2133,
+}
+ALLOWED = {
+    146: {29},
+    250: {29},
+    389: {2, 10, 29},
+    488: {2, 128},
+    569: {2, 128},
+    570: {2, 128},
+    574: {2, 128},
+    576: {2, 3, 128, 129},
+    894: {2},
+    896: {3},
+    935: {3, 32},
+    965: {3, 32, 128, 129},
+    984: {3},
+    1012: {3},
+    1013: {2},
+    1037: {2, 3},
+    1038: {2, 3},
+    1065: {3},
+    1462: {3},
+    2131: {3},
+    2139: {3},
+}
+
+
+def rests(current, course, export):
+    staged, route = make()
+    rebuild(staged, route)
+    old = dict(zip(current.slots, current.ob, strict=True))
+    new = dict(zip(staged.slots, staged.ob, strict=True))
+    assert old.keys() - new.keys() == EXCISED
+    extras = new.keys() - old.keys()
+    assert extras == set(range(2193, 2202))
+    assert [new[k][1] for k in sorted(extras)] == [207, 207, 35, 207, 207, 35, 207, 207, 35]
+    assert len(export) == len(new) == 1925 and len(old) == 1988
+    assert [row(k) for k in compact(staged).ob] == export
+    changed = {}
+    for i in old.keys() & new.keys():
+        diff = {k for k in old[i].keys() | new[i].keys() if old[i].get(k) != new[i].get(k)}
+        if diff:
+            changed[i] = diff
+    assert changed == ALLOWED, changed
+    assert staged.rests == REMOVED_INPUTS
+    assert len(course.touches) == 200 and len(route.touches) == 188
+    assert route.touches == [v for v in course.touches if v[0] not in REMOVED_INPUTS]
+    assert staged.volley.keys() == current.volley.keys()
+    assert new[146][29] == -40 and old[146][29] == -48
+    for k, first in current.volley.items():
+        now = staged.volley[k]
+        assert first.crossing == now.crossing and first.kind == now.kind
+        assert abs(first.impact - now.impact) < 0.00002
+        assert now.height == first.height + (32 if k == 1497 else 0)
+        if k not in (1462, 1497):
+            assert first == now
+    assert staged.volley[1462].socket == (0, -13) and staged.volley[1497].height == 176
+    assert all(
+        new[i][3] == y and abs(X.beat(new[i][2] - 25) - t) < 0.00002
+        for i, t, y in ((2195, 48.817, 48), (2198, 96.34, 54), (2201, 127.827, 30))
+    )
+    return {
+        "previous_rows": len(old),
+        "current_rows": len(new),
+        "unmodified_rows": len(old) - len(EXCISED) - len(ALLOWED),
+        "retired_rows": len(EXCISED),
+        "edited_rows": len(ALLOWED),
+        "added_rows": len(extras),
+        "removed_inputs": list(REMOVED_INPUTS),
+        "remaining_inputs": len(route.touches),
+        "shortened_phrases": [16, 28, 48, 64, 96, 112, 128],
+        "pads": 3,
+        "new_decks": 6,
+        "retired_by_type": {str(k): v for k, v in Counter(old[i][1] for i in EXCISED).items()},
+        "unchanged_attack_arrivals": len(staged.volley),
+        "protected_rest": True,
+    }
 
 
 def delta(export):
@@ -20,8 +173,8 @@ def delta(export):
     assert len(prev.ob) == NATIVE
     assert [row(k) for k in compact(prev).ob] == contents(Path("build/SunsetW11DProjected.gmd"))[3]
     current, course = make()
-    rebuild(current, course)
-    assert [row(k) for k in compact(current).ob] == export
+    before_rests(current, course)
+    assert [row(k) for k in compact(current).ob] == contents(Path("build/SunsetW14BProjected.gmd"))[3]
     assert set(current.slots) == set(range(2193)) - current.retired
     retired = Counter(prev.ob[i][1] for i in current.retired)
     assert retired == {207: 90, 901: 90, 3604: 25}, retired
@@ -50,6 +203,7 @@ def delta(export):
     return {
         "physical_rows_before": NATIVE,
         "physical_rows_after": len(export),
+        "transition_edits": rests(current, course, export),
         "panels_removed": retired[207],
         "triggers_removed": retired[901] + retired[3604],
         "added_flight_pairs": 7,

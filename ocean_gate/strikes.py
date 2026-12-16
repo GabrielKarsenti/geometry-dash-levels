@@ -83,12 +83,16 @@ def socket(t, port):
     return x + s * u, y + s * v
 
 
-def arm(rows):
+def arm(rows, *, resocket=None):
     """Input can be diagnostic, compact or directly serialized in GD."""
     from .guardian import VOLLEYS
 
     result = {}
     for j, port, kind in zip(VOLLEYS, PORTS, TYPES, strict=True):
+        if resocket is not None:
+            if j not in resocket:
+                continue
+            port = resocket[j]
         q = rows[j]
         assert q[1] in (1707, 742)
         ((k, d),) = [(k, u) for k, u in enumerate(rows) if u[1] == 901 and u[51] in tags(q)]

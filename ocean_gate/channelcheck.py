@@ -63,7 +63,7 @@ def boundaries(p):
     actual = {p.prior_ids[j]: name for j, name in p.inhabitants.items() if name in SWIMMERS}
     assert actual == SOLOS and set(actors) == SWIMMERS
     assert actors == Counter(veil=2, bell=3, raylet=2, sail=1, octopus=1, crane=1)
-    assert len(hidden) == 166 and len(p.guards) == 50
+    assert len(hidden) == 158 and len(p.guards) == 47
     return {
         "total": len(hidden),
         "edges": dict(axis),
@@ -89,13 +89,19 @@ def framing(p):
     assert abs(launch[129] * 30 - DRAFT) < 0.001
     assert launch[2] == (RIGHT + LEFT) / 2 and p.m.ys[0, 0] == START_Y
     # All incoming locations and full-frame cuts must park off camera at spawn.
-    first=min(silhouette(q).bounds[0] for key,(a,b,g) in p.sets.items() if a for q in p.ob[slice(*p.plates[key])] if q[1] in SHAPES)
-    nearest=min(silhouette(p.ob[n]).bounds[0] for g,t,n in p.cover.values())
-    assert min(first,nearest) > (1 - 0.349) * 495 / 0.678
-    groups=[g for a,b,g in p.sets.values() if a]+[g for g,t,n in p.cover.values()]
-    for beat in (.05,.52,1.27,4,7.5):
-        gs=world(p,beat)[1]
-        assert all(gs[g][2]==0 for g in groups)
+    first = min(
+        silhouette(q).bounds[0]
+        for key, (a, b, g) in p.sets.items()
+        if a
+        for q in p.ob[slice(*p.plates[key])]
+        if q[1] in SHAPES
+    )
+    nearest = min(silhouette(p.ob[n]).bounds[0] for g, t, n in p.cover.values())
+    assert min(first, nearest) > (1 - 0.349) * 495 / 0.678
+    groups = [g for a, b, g in p.sets.values() if a] + [g for g, t, n in p.cover.values()]
+    for beat in (0.05, 0.52, 1.27, 4, 7.5):
+        gs = world(p, beat)[1]
+        assert all(gs[g][2] == 0 for g in groups)
     for name, end in (
         ("inlet | last reflected warmth", 0.06),
         ("light | backlight", 0.27),

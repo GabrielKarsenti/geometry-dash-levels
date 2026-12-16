@@ -31,7 +31,10 @@ def guardrails():
     m, sw, _ = simulation()
     guards = {}
     for j, q in enumerate(m.p.ob):
-        if q[1] != 144:
+        # Only the uniform, out-of-bounds spines may lose their paint.
+        # A nonuniform tooth is part of a ship jaw even when a good
+        # trajectory just clears it by more than twenty units.
+        if q[1] != 144 or 128 in q or 129 in q:
             continue
         x = q[2]
         b = X.beat(x)
