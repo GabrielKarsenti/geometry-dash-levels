@@ -15,6 +15,9 @@ FINISHES = {
 }
 
 
+FERRULES = {1674: 1734, 1677: 2171, 1679: 1738}
+
+
 def stiles(p, u, w, length, material, run, gate):
     """A turned sleeve, copper bindings and polished relief at the join."""
     key, base, lit, rim, brass, sun = FINISHES.get(material, FINISHES["shrine"])
@@ -76,7 +79,7 @@ def stiles(p, u, w, length, material, run, gate):
             s.rect(0, d - 0.36, w, 0.87, brass, 7)
 
 
-def roof(p, u, w, material, gate, mark):
+def roof(p, u, w, material, gate, mark, *, joint=False):
     """The outer tips curl up away from the measured opening."""
     from .points import Tooth
     from .wakes import Ink
@@ -89,6 +92,16 @@ def roof(p, u, w, material, gate, mark):
     s.rect(0, depth * 0.49, w, depth * 0.98, ink, 1)
     s.rect(0, depth * 0.58, w - 2.6, depth * 0.70, base, 2)
     s.rect(0, depth * 0.54, w - 5.3, depth * 0.69, ink, 3)
+    if joint:
+        # A flush bronze shoe fits the adjacent lantern without crossing it.
+        s.rect(0, depth * 0.79, w - 2, 1.94, brass, 8)
+        for sign in (-1, 1):
+            s.cut(
+                (0, depth * 0.3), (sign * a * 0.7, depth * 0.56), (sign * a * 0.7, depth * 0.69), rim, 8
+            )
+        s.rect(0, 1.41, w * 0.94, 2.82, sun, 11)
+        s.rect(0, 1.12, w * 0.71, 1.83, gate.channel, 12)
+        return
     for v in (-1, 1):
         d = a * v
         s.rect(d * 0.85, depth * 0.60, 0.86, depth * 0.63, brass, 4)
@@ -139,6 +152,18 @@ def plumb(s, idx):
     narrow = idx in (1682, 1683)
     finish = "glass" if idx > 1679 else "ember" if idx > 1674 else "kelp"
     ink, base, lit, rim, brass, sun = FINISHES[finish]
+    if idx in FERRULES:
+        # Fitted lantern on a shared pole. The core covers the entire disc.
+        s.oval(0, 0, 2.014, 2.014, ink, 0)
+        s.rect(0, 0, 1.35, 1.66, ink, 1)
+        s.rect(0, 0, 1.08, 1.22, base, 2)
+        for side in (-1, 1):
+            s.cut((side * 0.85, -0.18), (side * 0.48, 0.77), (side * 0.36, -0.62), lit, 2)
+            s.cut((side * 0.60, 0.36), (0, 0.99), (0, 0.6), brass, 3)
+            s.cut((0, -0.49), (side * 0.27, 0.06), (0, 0.48), sun if side < 0 else rim, 4)
+        s.rect(0, -0.62, 1.66, 0.11, brass, 5)
+        s.rect(0, -0.84, 1.24, 0.06, rim, 6)
+        return
     t = 1.022 if narrow else 1.21
     a = 0.93 if narrow else 1.015
     s.oval(0, 0, 2.014, 2.014, ink, 0)

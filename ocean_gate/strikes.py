@@ -85,10 +85,10 @@ def socket(t, port):
 
 def arm(rows, *, resocket=None):
     """Input can be diagnostic, compact or directly serialized in GD."""
-    from .guardian import VOLLEYS
+    from .guardian import SOURCE_VOLLEYS
 
     result = {}
-    for j, port, kind in zip(VOLLEYS, PORTS, TYPES, strict=True):
+    for j, port, kind in zip(SOURCE_VOLLEYS, PORTS, TYPES, strict=True):
         if resocket is not None:
             if j not in resocket:
                 continue

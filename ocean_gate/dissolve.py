@@ -1,7 +1,7 @@
-"""The sea's thirteen rooms, each kept on its own plane until the music turns.
+"""The sea's five movements, each kept on its own plane until the music turns.
 
 There is no double exposure. A layer of ink, sea or fire fills the distance
-during the brief handoff. All real input objects stay in front of that layer.
+while the set changes. Foreground lights go out only during hands-off arcs.
 """
 
 import itertools
@@ -32,21 +32,67 @@ class Passage:
         return self.beat + self.lead
 
 
+# Closing the distance and dimming the lane are separate exposures. Each
+# foreground envelope starts after release and ends ahead of the next press.
+ARCS = {
+    16: (14.36, 14.74, 16.34, 16.89),
+    80: (78.53, 78.99, 79.94, 80.37),
+    96: (95.23, 95.53, 96.10, 96.39),
+    160: (159.38, 159.74, 160.34, 160.89),
+}
+
+
+def room(at, name, tag, ink, descent, reveal):
+    _, a, b, _ = ARCS[at]
+    return Passage(at, name, tag, ink, descent, b - a + 0.066, reveal, (a + b) * 0.5 - at)
+
+
 SCENES = (
     Passage(0, "The missing sun", "eclipse", "02040a", 0, 0, 0),
-    Passage(16, "Lantern ferry", "ferry", "01060d", 0.45, 0.18, 0.82),
-    Passage(28, "The carp bridge", "carp", "472139", 0.55, 0.17, 0.95),
-    Passage(40, "The drowned bell", "ruins", "000000", 0.80, 0.27, 0.68),
-    Passage(48, "A bloom in the deep", "bloom", "17495c", 0.63, 0.22, 0.94),
-    Passage(64, "The first seal", "moon", "000000", 0.88, 0.27, 0.94),
-    Passage(80, "The stolen sunset", "sanctum", "010611", 0.72, 0.20, 0.71),
-    Passage(96, "Fire on the water", "fire", "000000", 0.56, 0.23, 0.59),
-    Passage(112, "Furnace shrine", "palace", "5e1931", 0.58, 0.18, 0.91),
-    Passage(128, "Whalesong", "pearl", "041226", 0.68, 0.14, 0.38, -0.173),
-    Passage(144, "The second seal", "dawn", "000000", 0.56, 0.23, 0.69),
-    Passage(160, "Harbor lights", "harbor", "140b1c", 0.61, 0.18, 1.00),
-    Passage(176, "Through the horizon", "sunset", "7d384b", 0.54, 0.15, 0.68),
+    room(16, "The lantern crossing", "ferry", "000000", 1.57, 1.52),
+    room(80, "The guardian wakes", "sanctum", "010611", 1.64, 1.26),
+    room(96, "Fire on the water", "fire", "000000", 1.23, 1.17),
+    # The broken mask is the last light before the return to the bay.
+    room(160, "The homeward tide", "sunset", "01030b", 1.07, 1.47),
 )
+
+
+def blackout(p):
+    """Remove object art at the trough while the real icon remains lit.
+
+    Only sprite opacity is animated here. In particular no touch, alpha
+    trigger, switch, camera, collision group, or HUD becomes a member.
+    """
+    from render_plan import ORBS, SPEED
+
+    ignore = {n for a, b in p.plates.values() for n in range(a, b)}
+    ignore.update(n for _, _, n in p.cover.values())
+    p.arcs = {}
+    p.foreground = []
+    for n, q in enumerate(p.ob):
+        native = n < p.start_rows
+        if native:
+            if q[1] == 3027 or q[1] not in (*ORBS, *SPEED, 35, 3624, 3628):
+                continue
+        elif 24 not in q or n in ignore:
+            continue
+        if len(p.arcs) % 7500 == 0:
+            p.foreground.append(p.group(f"lamps | plane {len(p.foreground)}"))
+        g = p.foreground[-1]
+        p.arcs[n] = g
+        assert len(tags(q)) < 10
+        p.ob[n] = {**q, 57: ".".join(map(str, (*tags(q), g)))}
+    for at, (start, a, b, end) in ARCS.items():
+        distance = min(
+            min(abs(s - end), abs(s + d - start))
+            for s, d in p.route.touches
+            if s < at + 5 and s > at - 5
+        )
+        assert distance > 0.05
+        assert all(s + d < start or s > end + 0.51 for s, d in p.route.touches), at
+        for g in p.foreground:
+            ramp(p, g, start, a, 1, 0)
+            ramp(p, g, b, end, 0, 1)
 
 
 # All kicks, boss strikes and clicks remain on their original lanes. These
@@ -66,9 +112,9 @@ DRIFT = {
     "inlet | islands": 6.84,
     "paint | sun on the spray": 3.05,
     "paint | first catch": 3.05,
-    "ferry | river light": 3.8,
+    "ferry | river light": 2.2,
     "ferry | river smoke": 8.5,
-    "ferry | homeward": -15.1,
+    "ferry | homeward": -5.65,
     "twin | two carp": 5.75,
     "dive | bell": 9.4,
     "jellies | first bloom": 7.9,
@@ -102,6 +148,8 @@ def camera(p, name, start, stop, speed):
     # For the opening pieces start together so the sun and arch remain
     # centred from the first renderer frame. Leave the other rooms parked
     # beyond the first field of view until they join the scrolling camera.
+    if key in ("ferry", "fire") and name not in ("ferry | homeward", "ferry | river smoke"):
+        speed = min(2.45, max(-2.45, speed))
     return (
         max(0.012, a - 1.35),
         max(b + 0.25, 190 if key == "sunset" else b),
@@ -123,12 +171,12 @@ def begin(p):
         p.sets[c.tag] = (c.beat, b, g)
         if c.beat:
             p.alpha(0.012, g, 0)
-            p.alpha(c.cut, g, 1, c.hold * 0.35)
+            p.alpha(c.cut, g, 1, min(0.07, c.hold * 0.22))
         if b < 187:
             h = SCENES[i + 1].hold
             # The alpha switch lives behind opaque ink, including two small
             # intervals of guard time for quantization and different tick rates.
-            p.alpha(SCENES[i + 1].cut - h * 0.37, g, 0, h * 0.29)
+            p.alpha(SCENES[i + 1].cut - min(0.096, h * 0.21), g, 0, 0.065)
 
 
 @contextmanager
@@ -149,12 +197,12 @@ def screen(p):
     for c in SCENES[1:]:
         a = c.cut - c.hold * 0.5
         b = c.cut + c.hold * 0.5
-        f = c.beat - 2.4
+        f = c.beat - 4.45
         # Park this ink outside the start camera. One move per passage,
         # with a generous overlap around both sides of the hinge.
         g = p.group("ink | " + c.tag)
         track = p.group("horizon | " + c.tag)
-        p.move(f, track, 0, 0, 4.8, lock=True)
+        p.move(f, track, 0, 0, 9.3, lock=True)
         p.alpha(0.016, g, 0)
         ramp(p, g, a - c.close, a, 0, 1)
         ramp(p, g, b, b + c.open, 1, 0)
@@ -213,7 +261,7 @@ def inspect(p):
         items = [q for q in p.ob[lo:hi] if 24 in q]
         assert items and all(set(tags(q)) & ids == {g} for q in items)
         assert all(q[24] < -1 or (q[24] == -1 and q[25] < -97) for q in items)
-        assert val(g, a + 0.11) == 1 and val(g, b - 0.25) == 1
+        assert val(g, a + 3.8) == 1 and val(g, b - 3.8) == 1
         assert len(cmds[g]) == (0 if a == 0 else 2) + int(b < 187)
         assert all(x + d <= y + 0.003 for (x, d, _), (y, _, _) in itertools.pairwise(sorted(cmds[g])))
         counts[key] = dict(Counter("detail" if q.get(103) else "always" for q in items))
@@ -226,12 +274,12 @@ def inspect(p):
         assert obj[128] * 30 > 1120 and obj[129] * 30 > 800
         assert not obj.get(103)
         assert len(cmds[g]) == 7
-        assert val(g, c.beat - 1.05) == 0 and val(g, c.beat + 1.26) < 1e-4
+        assert val(g, c.beat - 4.30) == 0 and val(g, c.beat + 4.30) < 1e-4
         assert not any(q.get(103) for q in p.ob if q[1] in (1007, 901) and q[51] in (t, g))
         inv = p.sets[prev.tag][2]
         new = p.sets[c.tag][2]
         minimum = 1
-        for j in range(-1400, 1401):
+        for j in range(-4100, 4101):
             b = c.beat + j * 0.001
             old = val(inv, b)
             incoming = val(new, b)

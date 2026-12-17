@@ -217,7 +217,7 @@ BLOWS = (
     Blow("heart", event_key(1230), (0, 12), (128, -47), -148),
 )
 # The darting hazards actually present at the crossing, in reading order.
-VOLLEYS = tuple(
+SOURCE_VOLLEYS = tuple(
     map(
         event_key,
         (
@@ -238,6 +238,13 @@ VOLLEYS = tuple(
         ),
     )
 )
+# The last shot clears the camera before the speed arrows. Resume only
+# when both trails have become the spider again. Stable slots include
+# the pre-wave and post-wave throws whose tells used to overlap its ends.
+QUIET = frozenset((1599, 1602, 1609, 1618, 1622))
+VOLLEYS = tuple(v for v in SOURCE_VOLLEYS if v not in QUIET)
+assert len(SOURCE_VOLLEYS) == 42 and len(VOLLEYS) == 37
+
 HONEY = "ffdc8b"
 PEARL = "fff6ce"
 JADE = "6bf3e6"
@@ -560,9 +567,12 @@ def challenge(p):
     p.move(ON, lock, 0, 0, OFF - ON + 0.5, lock=True)
     p.alpha(81.667, group, 0)
     ramp(p, group, ON, 95.81, 0, 1)
-    ramp(p, group, 147.86, 149.23, 1, 0.21)
-    ramp(p, group, 151.38, 152.44, 0.21, 1)
-    ramp(p, group, 161.27, OFF, 1, 0)
+    # Let the guardian dive away before the current splits. Return
+    # over clear water, ahead of the next windup after spider mode.
+    ramp(p, group, 142.92, 144.23, 1, 0)
+    ramp(p, group, 152.235, 153.286, 0, 1)
+    # The guardian stays below the water after the last strike.
+    ramp(p, group, 159.53, 159.94, 1, 0)
     p.trial_start = len(p.ob)
     with p.place(X(ON), 0, g=[group, lock], layer=48):
         hunting.drive(p)
@@ -571,8 +581,7 @@ def challenge(p):
             answer(p, blow)
         with p.place(z=-257):
             silhouette(p)
-        from .undertide import floodgates, return_light
+        from .undertide import return_light
 
         return_light(p)
-        floodgates(p)
     p.trial_last = len(p.ob)

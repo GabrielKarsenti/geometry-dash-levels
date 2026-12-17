@@ -271,6 +271,13 @@ def before_rests(p, r):
     strip_locks(p, r)
 
 
+def stillwater(p, r):
+    from .intervals import arrange
+
+    before_rests(p, r)
+    arrange(p, r, legacy=True)
+
+
 def rebuild(p, r):
     from .intervals import arrange
 
@@ -302,6 +309,9 @@ def export_plan(label):
     base = Path("build", SOURCE + ".clicks").read_text().splitlines(keepends=True)
     assert len(base) == 200
     lines = [line for line in base if float(line.split()[0]) not in stage.rests]
+    from .riptides import PHRASES
+
+    lines = sorted(lines + [f"{t} {d}\n" for t, d in PHRASES], key=lambda s: float(s.split()[0]))
     assert len(lines) == len(route.touches)
     Path("build", name + ".clicks").write_text("".join(lines))
     # Build *only* the local check fixture used by layout_plan to validate
@@ -329,7 +339,10 @@ def diagnostic(label):
     from .atelier import contents
 
     name = label + "Projected"
-    p, r = course(name, prepare_geometry=before_rests if label == "SunsetW14B" else rebuild)
+    p, r = course(
+        name,
+        prepare_geometry={"SunsetW14B": before_rests, "SunsetW15A": stillwater}.get(label, rebuild),
+    )
     _, _, header, data = contents(Path("build", name + ".gmd"))
     parts = header.split(",")
     key = int(parts[parts.index("kA36") + 1])

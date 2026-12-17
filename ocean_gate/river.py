@@ -86,8 +86,8 @@ def lantern_ferry(p):
         "ferry | homeward",
         13.64,
         29.08,
-        20.55,
-        cx=114,
+        48.0,
+        cx=104,
         y=104,
         speed=-21.4,
         z=-269,
@@ -97,8 +97,8 @@ def lantern_ferry(p):
     ):
         reflections(p)
         hull = p.group("ferry | breathing")
-        for j in range(4):
-            b = 13.67 + j * 4
+        for j in range(16):
+            b = 15.88 + j * 4
             p.move(b, hull, 0, 3.95, 1.97, ease=1)
             p.move(b + 2.0, hull, 0, -3.95, 1.97, ease=1)
         with p.place(g=hull, z=9):

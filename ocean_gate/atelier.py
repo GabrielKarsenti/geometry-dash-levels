@@ -17,7 +17,7 @@ from layout_groups import compact, tags
 from layout_motion import Motion
 from layout_safe import strip_desc
 from layout_sweep import Sweep
-from render_plan import PORTALS
+from render_plan import PORTALS, SPEED
 from safe import flat, sha, unpack
 from score_cuts import END
 from vectors import (
@@ -34,7 +34,7 @@ TITLE = "Ocean gate"
 SOURCE = "OG17b"
 APPROVED = "1c4d3414daa3a36c4f015b0c91f6c0a28d3a71cd5e0ba71ad3eee93252113021"
 FOLDER = Path(__file__).resolve().parent
-OUT = FOLDER.parents[5] / "outputs" / TITLE / "Stillwater"
+OUT = FOLDER.parents[5] / "outputs" / TITLE / "Undercurrent"
 COLLISION = (207, 216, 1707)
 from .dissolve import SCENES as PLACES
 
@@ -291,13 +291,16 @@ class Stage(Canvas):
         self.alpha(0.002, self.veil, 0)
         self.alpha(0.002, hide, 0)
         for o in self.builtins:
-            if o[1] in COLLISION or o[1] in PORTALS:
-                g = self.veil if o[1] in PORTALS else hide
+            if o[1] in COLLISION or o[1] in PORTALS or o[1] in SPEED:
+                g = self.veil if o[1] in PORTALS or o[1] in SPEED else hide
                 if g == self.veil:
                     assert 96 not in o and 135 not in o
                     o[96] = 1
                 o[135] = 1
                 o[57] = ".".join(map(str, (*tags(o), g)))
+        from .footing import for_paint
+
+        self.builtins = for_paint(self, self.builtins)
         self.lights = {}
         self.initial.update({1000: "061420", 1001: "050e1b", 1009: "071324"})
         self.end_x = max(o[2] for o in self.builtins)
@@ -437,11 +440,14 @@ def create():
     from .guardian import challenge
     from .homecoming import homecoming
     from .refraction import waves
+    from .undertide import floodgates
     from .undertow import undertow
 
     p.section(challenge)
+    p.section(floodgates)
     p.section(undertow)
     p.section(waves)
+    p.section(dissolve.blackout)
     p.cut_index = len(p.ob)
     p.section(homecoming)
     return p.settle()

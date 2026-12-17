@@ -407,6 +407,10 @@ def section(w, h, u, b, j, both):
         if j == 552 or w > 198 and b > 30:
             return "twin span", double_span, MAPLE, 49
         return "stone arch", bow, MAPLE, 61 if j == 556 else 47
+    if j in (574, 576) or 48 <= b < 64:
+        from .lantern_quay import shape
+
+        return shape(j, w, h, u, both, PORT, CEDAR)
     if b < 48:
         if w > 100:
             return "reef pier", pier, VERDIGRIS, 44
@@ -417,21 +421,6 @@ def section(w, h, u, b, j, both):
         if j in (1694, 1702, 1722):
             return "reef stone", sounding, VERDIGRIS, 38
         return "bell" if u < 0 else "votive", sounding, VERDIGRIS, h
-    if b < 64:
-        if both:
-            return "double slab", mortise, VIOLET, h
-        if j in (576, 585, 590, 595):
-            return "pearl recess", pearl, ABALONE, 40
-        if j in (577, 579, 580, 586, 587, 589, 591, 593, 594):
-            return (
-                "organ pipes",
-                columnar,
-                (VIOLET if u < 0 else ABALONE),
-                {587: 69, 586: 56, 577: 44, 593: 51, 579: 47}.get(j, 56),
-            )
-        if j == 592:
-            return "low beam", mortise, ABALONE, h
-        return "shell arcade", nacre, ABALONE if u > 0 else VIOLET, 62 if j in (581, 588) else 48
     if b < 80:
         if both:
             return "lunar joint", mortise, MOON, h
@@ -480,6 +469,10 @@ def section(w, h, u, b, j, both):
             return "final arch", double_span, COPPER, 32
         return "palace threshold", beam, COPPER, 31
     if b < 144:
+        if 1707 <= j <= 1721:
+            from .seaworks import vent
+
+            return "basalt vent", vent, OPAL if u < 0 else NIGHT, min(42, h)
         if both:
             return "blue inlay", mortise, NIGHT, h
         if w < 36:

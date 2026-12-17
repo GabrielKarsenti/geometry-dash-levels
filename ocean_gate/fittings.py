@@ -4,7 +4,7 @@ from layout import X
 from render_plan import ORBS, PORTALS, SPEED
 from vectors import gem
 
-from . import locks, pylons, thresholds, wakes
+from . import locks, pilings, pylons, thresholds, torii, wakes
 from .atelier import GOLD, SUN, blade, shape_size
 from .porcelain import face
 from .regalia import pearl
@@ -19,53 +19,30 @@ VINE = "723c45"
 JADE = "277176"
 
 
-def distance(p, b):
-    """Let the used portal sink into the fog and bring back the way out
-    after the final decision. The active portal always runs at full light."""
-    for case in p.route.musicboxes:
-        t = case.start
-        stop = case.end
-        if t - 0.44 < b < t + 0.16:
-            g = p.group()
-            p.alpha(t + 0.19, g, 0.17, 0.31)
-            p.alpha(stop + 0.25, g, 1, 1)
-            return [g]
-        if stop < b < stop + 0.37:
-            g = p.group()
-            p.alpha(t - 1.16, g, 0.18, 0.36)
-            p.alpha(case.notes[-1].b - 0.03, g, 1, 0.42)
-            return [g]
-    return []
-
-
 def traffic(p):
     thresholds.entrances(p)
+    torii.procession(p)
     # Stop blocks and J blocks retain their normal behavior and have no illustration.
     for idx, o in enumerate(p.builtins):
         i, x, y = o[1], o[2], o[3]
         first = len(p.ob)
         b = X.beat(x)
+        if i == 3027:
+            assert o[36] and o[352] and not o.get(11)
+            continue
         if i in ORBS:
             s = o.get(32, 1)
-            # Leave late-revealed memory rings on their original reveal group.
+            with p.place(x, y, g=p.companions(o) + ([p.tide_out] if b >= 184.8 else [])):
+                pilings.tether(p, idx, b, y, 14 * s)
+            first = len(p.ob)
             with p.place(
                 x, y, g=p.companions(o) + ([p.tide_out] if b >= 184.8 else []), s=s, z=-14, layer=35
             ):
                 pearl(p, i, b, o)
                 if x in p.keys:
                     locks.key(p, p.keys[x])
-        elif i in PORTALS:
-            dim = distance(p, b)
-            first = len(p.ob)
-            with p.place(x, y, z=-13, layer=36, g=p.companions(o) + dim):
-                thresholds.aperture(p, idx, i, x, 45 * o.get(129, 1), o.get(128, 1))
-        elif i in SPEED:
-            hue, cnt = SPEED[i]
-            dim = distance(p, b)
-            first = len(p.ob)
-            with p.place(x, y, z=-18, layer=34, g=dim):
-                h = o.get(129, 1) * 16 + 3
-                thresholds.slipstream(p, idx, i, b, hue, cnt, h)
+        elif i in PORTALS or i in SPEED:
+            continue
         elif i == 35:
             with p.place(x, y, z=-14, layer=34):
                 p.rect(0, 0, 35, 5, BASALT, 1)
@@ -92,8 +69,6 @@ def cast(p):
 
     armaments(p)
     from .clearwater import sweep
-    from .inkshore import foot
-    from .toriiwork import stays
 
     wakes.setup(p)
     moves = {o[51]: o.get(29, 0) for o in p.builtins if o[1] == 901}
@@ -117,6 +92,8 @@ def cast(p):
             from .landing import launch
 
             with p.place(x, y + h * 0.5, z=-70, layer=30, g=gs):
+                pilings.platform(p, idx, b, w, h, 1)
+                first = len(p.ob)
                 launch(p, w)
             p.skin_bindings[idx] = (first, len(p.ob))
             continue
@@ -143,9 +120,24 @@ def cast(p):
                 final_y = y + sum(moves.get(g, 0) for g in gs)
                 floating = final_y > h / 2 + 2 and final_y + h / 2 < 375
                 with p.place(x, y, g=gs, z=-79, layer=30):
-                    pylons.foot(p, idx, b, w, h, u, floating)
-                    face(p, w, h, u, b, idx, floating)
+                    if idx in p.ribs:
+                        if idx in p.rib_heads:
+                            from .surfline import flank
+
+                            with p.place(-x, -y, z=-14, layer=38):
+                                flank(p, idx, p.rib_heads[idx])
+                        first = len(p.ob)
+                        p.rect(0, 0, w, h, ("050d21", 0.03), 0, hd=False)
+                    else:
+                        with p.place(y=u * h * 0.5):
+                            pilings.platform(p, idx, b, w, h, u, floating)
+                        first = len(p.ob)
+                        face(p, w, h, u, b, idx, floating)
         elif i == 216:
+            if idx not in p.guards:
+                with p.place(x, y, g=gs):
+                    pilings.spike(p, idx, b, w, h, -1 if o.get(6, 0) == 180 else 1)
+            first = len(p.ob)
             with p.place(x, y, g=gs, z=-25, layer=31):
                 wakes.spike(p, w, h, o.get(6, 0) == 180, idx, b)
         elif i == 1707:
@@ -159,9 +151,7 @@ def cast(p):
                     stream(p, p.volley[idx])
             first = len(p.ob)
             with p.place(x, y, g=gs):
-                stays(p, idx, sweep()[idx])
-                foot(p, idx)
-                pylons.gallery(p, idx)
+                pilings.weight(p, idx, sweep()[idx], wakes.roles()[idx])
             first = len(p.ob)
             fg = wakes.roles()[idx] in wakes.SWIMMERS or idx in p.volley
             # A gate slides into the socket behind the stationary weight.

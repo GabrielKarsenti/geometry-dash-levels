@@ -124,6 +124,20 @@ def roles():
         ]
         if any((sweep()[k].radius, k) > (c.radius, j) for k in close):
             bank[j] = "wake"
+    # Pairs at the quay share one side of a canopy. Alternate a spear
+    # end with the curled wake of the ferry and a folded fin at the bow.
+    for j, k in (
+        (1372, "fan"),
+        (1376, "quill"),
+        (1378, "lance"),
+        (1380, "barb"),
+        (1384, "quill"),
+        (1389, "lance"),
+        (1393, "fan"),
+        (1394, "quill"),
+    ):
+        if bank.get(j) == "curl":
+            bank[j] = k
     return bank
 
 
@@ -425,7 +439,7 @@ def draw(p, idx):
         tilt = {"veil": -7, "sail": 21, "bell": -8, "raylet": 7, "octopus": -4}[name]
     s = Tooth(p, tilt)
     brush = Ink(s, c.radius, hand=-1 if name in ("surf", "curl", "barb") and j % 3 == 0 else 1)
-    paint = PIGMENT[biome(c.beat)]
+    paint = PIGMENT["harbor" if 47.08 < c.beat < 64 else biome(c.beat)]
     if name == "octopus":
         from .cephalopod import octopus
 

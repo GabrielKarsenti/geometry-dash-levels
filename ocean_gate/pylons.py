@@ -214,7 +214,7 @@ def panel(p, w, h, u, b, j, gate):
     length = (p.oy + u * h * 0.5 - seat.keeper) * u + 9
     assert length > travel + 12
     p.sleeves[j] = (length, travel)
-    from .toriiwork import FINISHES, roof
+    from .toriiwork import FERRULES, FINISHES, roof
 
     material, mark = flight_style(p, j)
     ink, base, lit, _, edge, _foil = FINISHES[material]
@@ -230,7 +230,7 @@ def panel(p, w, h, u, b, j, gate):
         p.rect(w * 0.315, centre, 0.77, length, lit, 4)
         # The lit joint slides over the fixed ferrule as it recedes.
         with p.place(z=25):
-            roof(p, u, w, material, gate, mark)
+            roof(p, u, w, material, gate, mark, joint=j in FERRULES.values() or j in (1736, 2185, 2187))
 
 
 def gallery(p, j):

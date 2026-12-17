@@ -60,19 +60,19 @@ def draw_frame(j):
     counts = []
     im = still(stage, beat, width=W, aspect=W / H, aa=2, counts=counts)
     assert im.size == (W, H) and im.mode == "RGB"
-    if counts[0][1] <= 620:
-        # In these two rests the outgoing plate is completely down before
-        # the next appears. Require the designed foreground at the cut
-        # and independently check contrast and highlights at full size.
-        from PIL import ImageStat
+    # Count the actual lit pixels. The renderer may cull entire plates,
+    # so a command count by itself is not evidence of a missing icon.
+    from .dissolve import ARCS
 
-        expected = {48: 519, 64: 472}
-        anchor = round(beat)
-        assert anchor in expected and abs(beat - anchor) < 0.015, (beat, counts)
-        assert abs(counts[0][1] - expected[anchor]) < 10, (beat, counts)
+    trough = any(lo + 0.025 <= beat <= hi - 0.025 for _, lo, hi, _ in ARCS.values())
+    if trough or counts[0][1] <= 620:
         lum = im.convert("L")
-        assert ImageStat.Stat(lum).stddev[0] > 25
-        assert sum(lum.histogram()[185:]) > 1500
+        lit = sum(lum.histogram()[185:])
+        assert lit > 255, (beat, counts, lit)
+        if trough:
+            assert lit < 3600 and sum(lum.histogram()[:26]) > W * H * 0.984, (beat, lit)
+        else:
+            assert any(lo <= beat <= hi for lo, _, _, hi in ARCS.values()), (beat, counts)
     return im.tobytes(), margin
 
 

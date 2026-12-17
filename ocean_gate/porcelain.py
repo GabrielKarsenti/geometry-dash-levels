@@ -49,6 +49,7 @@ def beaches(p):
     for o in p.builtins:
         if o[1] == 35 and o[3] == 0:
             coverage.append((o[2] - 21, o[2] + 21))
+    p.roots = []
     p.pylons = []
     p.runways = []
     p.springs = []
@@ -60,14 +61,10 @@ def beaches(p):
             x = (lo + hi) / 2
             # Short flares of gold connect only the plates we truly run on.
             with p.place(x, 0, layer=28, z=-83):
-                first = len(p.ob)
-                beat = X.beat(x)
-                course(p, hi - lo, 36, 1, beat, -1, False)
-                if 176.05 < beat < 184:
-                    from .pylons import housing
+                from .pilings import platform
 
-                    # The two floating beaches in the ship channel are part
-                    # of the same red pier as the last open pair of jaws.
-                    with p.place(z=-27, layer=38):
-                        housing(p, -1 - len(p.runways), -6.7, 1, (hi - lo) * 0.64, "shrine", "landing")
+                beat = X.beat(x)
+                platform(p, -1 - len(p.runways), beat, hi - lo, 36, 1)
+                first = len(p.ob)
+                course(p, hi - lo, 36, 1, beat, -1, False)
                 p.runways.append((lo, hi, first, len(p.ob)))

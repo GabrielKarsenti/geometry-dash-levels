@@ -80,9 +80,15 @@ def project_course(p, header, rows):
     for j, o in enumerate(rows[: p.start_rows]):
         v = dict(o)
         assert not v.get(103)
-        if v[1] in COLLISION or v[1] in PORTALS:
-            hidden = p.veil if v[1] in PORTALS else p.conceal
-            if v[1] in PORTALS:
+        if j in p.arcs:
+            assert tags(v)[-1] == p.arcs[j] and p.arcs[j] in p.foreground
+            if len(tags(v)) == 1:
+                v.pop(57)
+            else:
+                v[57] = ".".join(map(str, tags(v)[:-1]))
+        if v[1] in COLLISION or v[1] in PORTALS or v[1] in SPEED:
+            hidden = p.veil if v[1] in PORTALS or v[1] in SPEED else p.conceal
+            if v[1] in PORTALS or v[1] in SPEED:
                 assert v.pop(96) == 1
             assert v.pop(135) == 1 and tags(v)[-1] == hidden
             gs = tags(v)[:-1]
@@ -98,7 +104,9 @@ def project_course(p, header, rows):
     projection, _, actual_header, actual_lines = contents(Path("build", name + ".gmd"))
     assert actual_header.split(",kA13,")[-1] == suffix
     assert list(map(row, stripped)) == actual_lines
-    p.physical_delta = surgecheck.delta(actual_lines)
+    from .check_riptides import measure
+
+    p.physical_delta = measure(p, rows, actual_lines)
     p.jaw_checks = surgecheck.locks(p, rows)
     return unpack(projection["k4"].encode()).encode()
 
@@ -110,6 +118,63 @@ def replay(label, restored):
     assert record["deliberate_misses"] == record["controls_hit"]
     assert record["input"]["course"] == sha(restored)
     return record
+
+
+def live_runs(label, digest):
+    """Check actual test evidence. A planned stop is never verification."""
+    trials = Path(__file__).resolve().parents[2] / "Undercurrent" / "Trials"
+    runs = []
+    for record in sorted(trials.glob("t*/result.json")):
+        meta = json.loads(record.read_text())
+        if meta.get("raw") != digest or meta.get("source") != label:
+            continue
+        folder = record.parent
+        inputs = (folder / "events.txt").read_text()
+        assert (folder / "before.png").is_file()
+        assert inputs.count(" down\n") == meta["presses"]
+        completed = False
+        score = folder / "score.png"
+        if score.is_file() and meta["status"] == "outro reached":
+            # The HUD stops polling after the final input. Confirm the
+            # completion banner against a reviewed screenshot on this Mac.
+            import numpy as np
+            from PIL import Image
+
+            def banner(path):
+                with Image.open(path) as im:
+                    assert im.width == 813 and 540 <= im.height <= 542
+                    return np.asarray(im.convert("RGB").crop((161, 121, 657, 167))).astype(float)
+
+            completed = bool((abs(banner(score) - banner(trials / "t067" / "score.png"))).mean() < 18)
+        through = (
+            meta["base"] == 0
+            and meta["stop"] == 190.36
+            and meta["peak"] >= 290
+            and meta["presses"] == 180
+            and inputs.count(" up\n") == 180
+            and (
+                meta["status"] == "planned stop"
+                and " esc" in inputs
+                or completed
+                and "Inputs 363 of 363" in inputs
+                and " esc" not in inputs
+            )
+            and "reset detected" not in inputs
+        )
+        runs.append(
+            {
+                "trial": folder.name,
+                "status": meta["status"],
+                "presses": meta["presses"],
+                "peak": meta["peak"],
+                "through_last_input": through,
+                "completed_from_zero": through and completed,
+                "finish_frame": sha(score.read_bytes()) if completed else None,
+                "events_sha256": sha(inputs.encode()),
+                "plan_sha256": sha((folder / "input.plan").read_bytes()),
+            }
+        )
+    return runs
 
 
 def inspect(label, simulate=False):
@@ -125,7 +190,10 @@ def inspect(label, simulate=False):
     restored = project_course(p, hdr, rows)
     before = [{1: 0, 2: 0, 3: 0} for _ in p.builtins]
     for i, k in enumerate(p.slots):
-        before[k] = rows[i]
+        before[k] = rows[i] if i not in p.arcs else p.builtins[k]
+    from .footing import for_paint
+
+    before = for_paint(p, before)
     after = rows[p.start_rows :]
     assert max(o[2] for o in rows) == p.finish_x
     assert max(o[2] for o in rows[: p.cut_index]) == max(o[2] for o in before) == p.end_x
@@ -135,19 +203,15 @@ def inspect(label, simulate=False):
     coda = verify_cut(p, rows)
     assert all(math.isfinite(v) for o in rows for k, v in o.items() if k != 57)
     assert not any(o[1] in (31, 1933) for o in rows)
-    assert {o[1] for o in after} == ART | VISUAL | LIGHT | {1913, 3604, 33, 1612, 3600, 2904, 2905}
-    # Only the second scroll can receive two additional display transforms.
-    # Check every member, including the approved O and X strokes, is decorative.
-    banner = p.labels["Daybreak memory"]
-    assert all(o[1] in ART and o.get(20) == 37 for o in rows if banner in tags(o))
-    assert Counter(o[1] for o in after if o[1] in VISUAL and o[51] == banner) == {901: 1, 2067: 1}
-    assert [o[371] for o in after if o[1] == 1913] == [0.678, 0.82]
+    assert {o[1] for o in after} == ART | VISUAL | LIGHT | {3604, 33, 1612, 3600, 2904, 2905}
+    assert not p.route.musicboxes and not any("memory" in k.lower() for k in p.labels)
+    assert not [o for o in after if o[1] == 1913]
     anchors = {o[51] for o in before if o[1] in (901, 1007)}
     channels, pulses = set(), []
     movers = defaultdict(list)
     wires = {s.channel for s in p.sockets.values()}
     spawners = {o[51] for o in before if o[1] == 3604}
-    assert len(wires) == 22
+    assert len(wires) == 11 and Counter(s.channel for s in p.sockets.values()) == {k: 2 for k in wires}
     assert {o[51] for o in after if o[1] == 1006 and o[51] in wires} == wires
     assert sum(o[1] == 1006 and o[51] in wires for o in after) == len(wires)
     sockets = {(s.move, s.channel) for s in p.sockets.values()}
@@ -205,7 +269,7 @@ def inspect(label, simulate=False):
             if v == 1913:
                 assert set(o) <= {1, 2, 3, 10, 20, 30, 36, 85, 371}
             elif v in VISUAL:
-                assert p.original_groups < o[51] <= p.ng or o[51] == banner
+                assert p.original_groups < o[51] <= p.ng
                 if 71 in o:
                     assert p.original_groups < o[71] <= p.ng
                 movers[o[51]].append(o)
@@ -223,7 +287,9 @@ def inspect(label, simulate=False):
     )
     assert set(p.skin_bindings) == {k for k, q in enumerate(before) if q[1] in COLLISION}
     assert set(p.orb_bindings) == {
-        k for k, q in enumerate(before) if q[1] in ICONS or q.get(20) == 3 and q[1] in (3624, 3628)
+        k
+        for k, q in enumerate(before)
+        if q[1] != 3027 and q[1] in ICONS or q.get(20) == 3 and q[1] in (3624, 3628)
     }
     from .sightlines import check_tooth, edge_layers
 
@@ -251,36 +317,57 @@ def inspect(label, simulate=False):
     veil = movers[p.veil][0]
     assert veil[1] == 1007 and veil[2] == 1 and veil[35] == 0
     assert set(p.thresholds) == {k for k, o in enumerate(before) if o[1] in PORTALS}
-    assert len(p.thresholds) == 50
-    assert len(p.narrow) == 1
+    assert len(p.thresholds) == 53
+    from .torii import FAMILIES
+
+    assert set(p.gate_of) == set(p.seals) == set(p.thresholds) | set(p.speed_wakes)
+    assert len(p.gate_of) == 63 and len(p.doorways) == 49
+    assert {g[0] for g in p.doorways.values() if len(g[0]) > 1} == set(FAMILIES)
+    for lead, (keys, cx, w, base, roof, start, end) in p.doorways.items():
+        assert keys[0] == lead and w > 29 and 96 < roof - base < 305
+        assert all(p.gate_of[j] == lead for j in keys)
+        posts = [v for v in p.roots if v.slot == lead]
+        assert len(posts) == 2 and all(v.kind == "strut" for v in posts)
+        assert all(abs(v.x - x) < 0.001 for v, x in zip(posts, (cx - w, cx + w), strict=True))
+        prior = None
+        for j in keys:
+            q = before[j]
+            assert q[96] == q[135] == 1 and p.veil in tags(q)
+            assert base < q[3] < roof and abs(q[2] - cx) < w - 20
+            lo, hi, x, y = p.seals[j]
+            assert start <= lo < hi <= end and abs(x - q[2]) < 11
+            assert prior is None or x - prior >= 38
+            prior = x
+            assert all(
+                211 == r[1] and not r.get(103) and abs(r[2] - x) < 0.002 for r in rows[hi - 2 : hi]
+            )
+            assert abs(rows[hi - 1][3] - y - 11.14) < 0.003 and abs(rows[hi - 2][3] - y + 11.28) < 0.003
+            assert not any(
+                r[1] == 3621
+                and max(shape_size(r)) > 65
+                and abs(r[2] - q[2]) < 1.15
+                and abs(r[3] - q[3]) < 1.15
+                for r in rows[start:end]
+            )
+            assert p.orb_bindings[j] == (start, end)
     for k, (lo, hi, at, i) in p.thresholds.items():
         q = before[k]
         assert i == q[1] and tags(q) == (p.veil,)
         assert p.orb_bindings[k] == (lo, hi)
         assert abs(at - p.entries[i, q[2]]) < 0.0001
-        # Both detail modes retain the original centers and heights.
-        # The four-speed setting narrows only the gilded illustration.
-        tight = i == 12 and any(q1[1] == 1334 and 0 < q1[2] - q[2] < 45 for q1 in before)
-        assert tight == (k in p.narrow)
-        f = 0.66 if tight else 1
-        parts = [
-            o
-            for o in rows[lo:hi]
-            if o[1] == 3621 and not o.get(103) and abs(o[2] - q[2]) < 0.001 and abs(o[3] - q[3]) < 0.001
-        ]
-        for dw, dh in [(0, 0), (4.65, 6)]:
-            assert any(
-                abs(shape_size(o)[0] - (37.90 * q.get(128, 1) - dw) * f) < 0.002
-                and abs(shape_size(o)[1] - (90 * q.get(129, 1) - dh)) < 0.002
-                for o in parts
-            ), (k, q)
+        lo, hi = p.gate_effect[k]
         tm, approach, halo, wake, axis, life = p.ripples[k]
         assert tm == at and 0.3 < life <= 0.94
-        assert Counter(r[1] for r in rows[lo:hi] if r.get(36)) == {901: 5, 1007: 9, 2067: 1}
-        for g in (approach, halo, wake):
+        assert Counter(r[1] for r in rows[lo:hi] if r.get(36)) == {901: 1, 1007: 9, 2067: 1}
+        twin = i in (286, 287) and 148 < tm < 152
+        peaks = (0.67, 0.48, 0.43) if twin else (0.91, 0.74, 0.62)
+        if twin:
+            assert abs(life - 0.41) < 0.001
+            assert abs(tm - (148.524 if i == 286 else 151.476)) < 0.025
+        for g, peak in zip((approach, halo, wake), peaks, strict=True):
             effects = [o for o in movers[g] if o[1] == 1007]
             assert len(effects) == 3 and effects[0][35] == effects[-1][35] == 0
-            assert effects[1][35] >= 0.61
+            assert abs(effects[1][35] - peak) < 0.001
             assert effects[0][2] < effects[1][2] < q[2] and effects[2][2] > effects[1][2]
             assert any(g in tags(r) and not r.get(103) for r in rows[lo:hi])
         (pulse,) = [r for r in movers[halo] if r[1] == 2067]
@@ -305,13 +392,14 @@ def inspect(label, simulate=False):
             if 71 in q:
                 assert members[q[71]] == 1
         assert all(members[g] > 0 for g in range(1, p.original_groups + 1))
-        assert members[p.conceal] == len(p.skin_bindings)
-        assert members[p.veil] == len(p.thresholds)
+        assert members[p.conceal] == len(p.skin_bindings) + sum(len(v) - 1 for v in p.tiles.values())
+        assert members[p.veil] == len(p.gate_of)
         details[setting] = {
             "objects": len(active),
             "groups": len(members),
             "movement_axes": len({q[71] for q in active if 71 in q}),
         }
+    runs = live_runs(label, digest)
     report = {
         "name": TITLE,
         "build": label,
@@ -354,10 +442,12 @@ def inspect(label, simulate=False):
         "eighth_note_accents": dict(Counter(k for _, k, _ in p.accents)),
         "jump_cues": sum(o[1] in (3624, 3628) and o.get(20) == 3 for o in before),
         "orbs": sum(o[1] in ORBS and o[1] != 3027 for o in before),
-        "code_orbs": sum(o[1] == 3027 for o in before),
+        "code_orbs": sum(o[1] == 3027 and bool(o.get(11)) for o in before),
+        "wave_centers": sum(o[1] == 3027 and not o.get(11) and o.get(352) == 1 for o in before),
         "portals": sum(o[1] in PORTALS for o in before),
         "portal_ripples": len(p.ripples),
-        "slimmer_cube_portals": len(p.narrow),
+        "gates": len(p.doorways),
+        "shared_gates": len(FAMILIES),
         "speed_wakes": len(p.speed_wakes),
         "portal_emblems": dict(Counter(o[1] for o in before if o[1] in PORTALS)),
         "speeds": sum(o[1] in SPEED for o in before),
@@ -368,13 +458,14 @@ def inspect(label, simulate=False):
             Counter(o[1] for o in after if o[1] in VISUAL | LIGHT | {1913, 3604})
         ),
         "max_pulse_roundtrip_ms": max(abs(round(t * 2) / 2 - t) for t in pulses) * T * 1000,
-        "game_opened_for_test": False,
+        "game_opened_for_test": bool(runs),
+        "normal_mode_trials": runs,
     }
     print(json.dumps(report, indent=1), flush=True)
     if simulate:
         report["physics"] = replay(label, restored)
     dest = Path(f"checks/{label}-art.json")
-    if simulate or not dest.exists():
+    if simulate or not dest.exists() or json.loads(dest.read_text()).get("level_sha256") != digest:
         dest.write_text(json.dumps(report, indent=2))
     return report
 

@@ -1,8 +1,8 @@
 """Slow pressure waves on the painted distance, never on the playfield.
 
 BG through B2 only. The nearest painted reef, the player, cues, hazards,
-and portal symbols are in front of this range. The pair of incoming waves
-marks the *entrances* to the memory locks, not individual answers.
+and portal symbols are in front of this range. In the second tunnel the small
+distortions line up with the two native mode contacts.
 """
 
 from layout import X
@@ -11,7 +11,7 @@ from layout import X
 # disable. Allow the last wave ample time to travel out of the frame.
 TIDES = (
     (67.14, ((67.77, 0.105, True), (72.62, 0.082, False)), 76.41),
-    (147.31, ((147.97, 0.123, True), (152.29, 0.084, False)), 156.17),
+    (147.31, ((148.52, 0.054, True), (151.48, 0.039, False)), 156.17),
     (175.86, ((176.94, 0.039, False), (181.52, 0.052, True), (183.96, 0.06, False)), 186.50),
 )
 

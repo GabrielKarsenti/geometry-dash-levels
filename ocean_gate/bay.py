@@ -359,34 +359,42 @@ def greatbay(p, late=False):
             v = rng.uniform(34, 192)
             c = "ac5463" if late else "263958"
             cloud(p, u, v, rng.uniform(0.6, 2.3), c, "ffc07c" if late else "976276", 8, j + 50)
-        # Steep island volcano and its snow cap. Also visible at the resolution.
-        with p.place(-205, 0, z=13):
-            poly(
-                p,
-                [(-155, 0), (-89, 37), (-58, 47), (-18, 81), (7, 79), (65, 34), (114, 23), (153, 0)],
-                "74394f" if late else "252545",
-                0,
-            )
-            poly(
-                p, [(-5, 78), (7, 79), (64, 34), (135, 4), (41, 26)], "bc5654" if late else "4a3f5d", 1
-            )
-            poly(
-                p,
-                [
-                    (-18, 81),
-                    (7, 79),
-                    (36, 56),
-                    (12, 66),
-                    (16, 55),
-                    (-2, 70),
-                    (-19, 57),
-                    (-15, 68),
-                    (-45, 59),
-                ],
-                "ffc795" if late else "95819a",
-                2,
-            )
-            streak(p, -20, 80, -90, 31, 2.1, "c57664", 3, hd=True)
+        # Reserve the distant peak for the return at sunset.
+        if late:
+            with p.place(-205, 0, z=13):
+                poly(
+                    p,
+                    [
+                        (-155, 0),
+                        (-89, 37),
+                        (-58, 47),
+                        (-18, 81),
+                        (7, 79),
+                        (65, 34),
+                        (114, 23),
+                        (153, 0),
+                    ],
+                    "74394f",
+                    0,
+                )
+                poly(p, [(-5, 78), (7, 79), (64, 34), (135, 4), (41, 26)], "bc5654", 1)
+                poly(
+                    p,
+                    [
+                        (-18, 81),
+                        (7, 79),
+                        (36, 56),
+                        (12, 66),
+                        (16, 55),
+                        (-2, 70),
+                        (-19, 57),
+                        (-15, 68),
+                        (-45, 59),
+                    ],
+                    "ffc795",
+                    2,
+                )
+                streak(p, -20, 80, -90, 31, 2.1, "c57664", 3, hd=True)
         wall(
             p,
             [

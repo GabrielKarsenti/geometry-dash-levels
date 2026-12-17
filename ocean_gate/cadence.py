@@ -44,9 +44,9 @@ def inspect(p):
     assert dict(X.changes)[end] == 1 and dict(X.changes)[96] == 4
     moments = [(v.launch, v.kind) for v in p.volley.values()]
     moments += [(t, "gate") for _, t, *_ in p.summon.values()]
-    moments += [(t, "memory") for _, t in p.cipher_surge]
+    moments += [(t, "refracted light") for _, t in p.cipher_surge]
     moments.sort()
-    assert len(moments) == 50 and moments[0][0] >= 96 and moments[-1][0] < end
+    assert len(moments) == 45 and moments[0][0] >= 96 and moments[-1][0] < end
     assert 0 < end - max(v.crossing for v in p.volley.values()) < 0.48
     # Every phrase of the fight has a visible pressure event in both modes.
     bars = [sum(b <= t < b + 4 for t, _ in moments) for b in range(96, 160, 4)]

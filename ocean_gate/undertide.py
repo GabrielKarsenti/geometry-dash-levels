@@ -118,8 +118,10 @@ def proof(p):
         assert world(p, t)[1][group][2] > 0.98
         assert world(stopped, t)[1][group][2] == 0
     assert world(p, 162.16)[1][group][2] == 0
-    assert world(p, 162.07)[1][p.first_return][2] == 0
-    assert world(p, 164.55)[1][p.first_return][2] > 0.995
+    # The rescue is the first full return in the five-scene cut.
+    mount = p.carry[0]
+    assert world(p, 181.6)[1][mount][2] == 0
+    assert world(p, 186.1)[1][mount][2] > 0.995
     assert max(sh.launch for sh in p.volley.values()) < b
     assert 159.51 < max(sh.crossing for sh in p.volley.values()) < 160
     assert focus(159.5)[1] - focus(162)[1] > 217
@@ -135,26 +137,68 @@ def proof(p):
 
 
 def floodgates(p):
-    """Speak in the memory chamber only."""
+    """Each turn catches light in the architecture, never on the manta."""
+    from layout import X
+
+    from .riptides import SURGE
+
     p.summon = {}
-    # The manta casts ink. Its two eyes reappear on the six beats of
-    # the cipher. The same cue plays on both lanes to preserve the puzzle.
-    key = p.expressions["rise"]
     p.cipher_surge = []
-    for i, g in p.sockets.items():
-        if g.kind != "code" or not 148 < g.opened < 152:
-            continue
-        at = g.opened
-        p.alpha(at - 0.18, key, 1, 0.124)
-        p.alpha(at + 0.036, key, 0, 0.201)
-        p.cipher_surge.append((i, at))
-    assert len(p.cipher_surge) == 6
+    p.shell_light = []
+    # Keep these small reflections in the actual banks. The first turn
+    # after the split is the only one with a matched pair of long rims.
+    landings = ((10,), (118,), (161,), (66,), (318, -3), (150,), (150,), (124,))
+    for n, ((b, duration), heights) in enumerate(zip(SURGE, landings, strict=True)):
+        t = b + duration
+        signal = p.group()
+        p.alpha(t - 4, signal, 0)
+        p.alpha(t - (0.82 if n == 4 else 0.34), signal, 1, 0.65 if n == 4 else 0.235)
+        p.alpha(t + 0.041, signal, 0, 0.42)
+        p.cipher_surge.append((n, t))
+        p.shell_light.append(signal)
+        for y in heights:
+            u = -1 if y > 260 else 1
+            col = "77eee8" if n >= 4 and y < 180 else "ffbc6d"
+            with p.place(X(t), y, layer=38, z=-48):
+                if n == 4:
+                    # These two painted parentheses mark the wide turn.
+                    # No line crosses either trail. Their tails disappear
+                    # into the same dark banks as the split portal.
+                    rim = bezier((-47, -15 * u), (-23, 1 * u), (19, 2 * u), (44, -14 * u), 14)
+                    taper(p, rim, [0.35, 5.2, 6, 1.2, 0.17], "130d22", 1)
+                    taper(p, rim, [0.17, 1.6, 2.5, 1.5, 0.15], col, 2)
+                    for dx in (-7, 7):
+                        p.line(0, 3 * u, dx, -1 * u, 2.05, col, 4)
+                        p.line(0, -4 * u, dx, -1 * u, 1.33, "ffedb3", 4)
+                with p.place(g=signal):
+                    span = 115 if n == 4 else 63
+                    p.glow(0, 0, span, span * 0.54, col, 5, 0.47 if n == 4 else 0.3)
+                    gem(p, 0, 0, span * 0.39, 1.55, ("fff5d4", 0.8, True), 6)
+                    if n == 4:
+                        gem(p, 0, 2 * u, 4, 7, "ffefce", 7)
 
 
 def test_calls(p):
     from board import world
 
-    assert not p.summon and len(p.cipher_surge) == 6
-    for i, t in p.cipher_surge:
-        assert p.sockets[i].kind == "code" and world(p, t)[1][p.expressions["rise"]][2] > 0.99
-    return {"gate_strikes": len(p.summon), "cipher_pulses": len(p.cipher_surge)}
+    from .riptides import SURGE
+
+    assert len(SURGE) == 8 and not p.summon
+    assert p.cipher_surge == [(n, b + duration) for n, (b, duration) in enumerate(SURGE)]
+    from .guardian import QUIET
+
+    assert QUIET.isdisjoint(p.attacks) and QUIET.isdisjoint(p.armaments)
+    for (n, t), g in zip(p.cipher_surge, p.shell_light, strict=True):
+        assert world(p, t)[1][g][2] > 0.99, (n, t)
+    for t in (144.4, 144.48, 145.29, 146.32, 147.733, 148.525, 149.675, 151.475, 152.19, 152.23):
+        assert world(p, t)[1][p.trial[0]][2] < 0.001
+    during = [s for s in p.volley.values() if s.crossing >= 144 or s.launch >= 144]
+    assert all(s.launch > 153.4 for s in during)
+    assert all(t.launch + t.after < 144 or t.launch - t.before > 152.3 for t in p.strokes)
+    return {
+        "gate_strikes": len(p.summon),
+        "wave_accents": len(p.cipher_surge),
+        "wave_projectiles": sum(s.launch < 152.3 for s in during),
+        "last_pre_wave": max(s.crossing for s in p.volley.values() if s.launch < 144),
+        "first_post_wave": min(s.launch for s in during),
+    }

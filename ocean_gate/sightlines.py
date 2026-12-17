@@ -90,25 +90,22 @@ def check_tooth(k, o, parts, cut):
 
 
 def edge_layers(p, rows):
-    """No foreground frame in either detail mode. Only the code cards
-    may occupy the high drawing plane. Check the actual exported layers.
-    """
-    from layout_groups import tags
-
+    """Both high drawing planes stay completely clear of the two retired cards."""
     upper = [q for q in rows[p.start_rows : p.cut_index] if q.get(24, 1) > 1]
-    cards = {p.labels[box.name + " memory"] for box in p.route.musicboxes}
-    assert len(cards) == 2 and upper
-    assert all(q.get(20) == 37 and cards.intersection(tags(q)) for q in upper)
+    assert not p.route.musicboxes and not upper
+    assert not any(q.get(20) == 37 for q in rows[p.start_rows : p.cut_index])
     # Only the tiny portal symbols and the restored input cues can sit on
     # the positive half of the player plane. No screen furniture is allowed.
     assert all(
         q.get(20) in {33, 36} for q in rows[p.start_rows :] if q.get(24) == 1 and q.get(25, 0) >= 0
     )
     reef = [q for q in rows[p.start_rows :] if q.get(20) == 40 and not q.get(36)]
-    assert reef and all(q[24] < 1 for q in reef)
+    assert not reef, "retired border layer"
     sweeps = [q for q in rows[p.start_rows :] if q.get(20) in (41, 42) and not q.get(36)]
     covers = [q for q in sweeps if (q[24], q.get(25, 0)) >= (1, 0)]
-    assert sweeps and not covers
+    assert not p.curls and not sweeps and not covers
+    supports = [q for q in rows[p.start_rows : p.cut_index] if q.get(20) == 38 and 24 in q]
+    assert supports and all((q[24], q.get(25, 0)) < (1, 0) for q in supports)
     return {
         "overlay_masks": len(covers),
         "moving_ink_below_player": len(sweeps),
@@ -116,6 +113,7 @@ def edge_layers(p, rows):
         "flight_brush_groups": sum(len(parts) for _, height, parts in p.curls.values() if not height),
         "memory_card_elements": len(upper),
         "background_reef_objects": len(reef),
+        "support_art_below_player": len(supports),
     }
 
 
@@ -236,7 +234,7 @@ def landmarks(p):
             # A rounded vertical envelope is conservative even at full extension.
             rad = max(12.5, 18.95 * o.get(128, 1) + 1.8)
             half_height = max(0, 45 * o.get(129, 1) + 13 - 0.45 * rad)
-        elif i in ORBS:
+        elif i in ORBS and i != 3027:
             rad = 21 * o.get(32, 1)
         elif i in SPEED:
             rad = 22
@@ -249,7 +247,76 @@ def landmarks(p):
     return sorted(pts)
 
 
+def current_review(p, label, step, strict):
+    """Check both traces, transitions, safe camera margins and trigger coverage."""
+    import numpy as np
+
+    from board import ease
+    from canvas import T
+
+    from .dissolve import ARCS, SCENES
+    from .riptides import SEALS
+
+    edges = edge_layers(p, p.ob)
+    assert not p.shots and not p.route.musicboxes
+    assert len(SEALS) == 4 and len(p.gallery) == 22
+    zooms = [(at, q) for at, k, q in p.tween if k == 1913]
+    m = p.m
+    invalid = []
+    margin = {}
+    sample_count = 0
+    for beat in np.arange(0.01, p.hide_at, 1 / step):
+        sample_count += 1
+        zoom = 0.8
+        for at, q in zooms:
+            if beat < at:
+                break
+            prog = ease((beat - at) * T / q[10] if q[10] else 1, q.get(30, 0))
+            zoom += prog * (q[371] - zoom)
+        j = min(len(m.b) - 1, round(beat / m.step))
+        cy = camera_y(p, beat)
+        for lane in (0, 1):
+            if not isfinite(y := m.ys[lane, j]):
+                continue
+            r = max(m.rad[lane, j], 12)
+            for aspect in (1.55, 16 / 9):
+                half = 495 / zoom / aspect * 0.5
+                room = half - abs(y - cy) - r
+                key = f"player{lane + 1}_aspect{aspect:.3f}"
+                margin[key] = min(
+                    margin.get(key, (999, 0.0)), (round(float(room), 3), round(float(beat), 3))
+                )
+                if room < 0:
+                    invalid.append((key, round(beat, 3), float(room)))
+    for beat, (a, b, c, d) in ARCS.items():
+        for t, value in ((a - 0.01, 1), ((b + c) / 2, 0), (d + 0.01, 1)):
+            _, gs, _, _ = world(p, t)
+            assert all(abs(gs[k][2] - value) < 0.01 for k in p.foreground), (beat, t)
+        assert all(st + hold < a or st > d for st, hold in p.route.touches)
+    report = {
+        "sample_count": sample_count,
+        "masks": edges["overlay_masks"],
+        "camera_clearance": margin,
+        "final_flight": last_flight(p),
+        "background_sea_fans": len(p.shots),
+        "phrases": len(SCENES),
+        "plate_changes": [i.beat for i in SCENES[1:]],
+        "dark_rests": len(ARCS),
+        "issues": len(invalid),
+        "examples": invalid[:6],
+        "edges": edges,
+    }
+    print(report, flush=True)
+    if strict:
+        assert not invalid, margin
+    if label:
+        Path(f"checks/{label}-sightlines.json").write_text(json.dumps(report, indent=2))
+    return report
+
+
 def review(p, label=None, step=24, strict=True):
+    if not p.shots:
+        return current_review(p, label, step, strict)
     silhouettes = {s.extent: foreground(p, s.extent) for s in p.shots}
     assert len(silhouettes) == 6
     pts = landmarks(p)
@@ -308,7 +375,7 @@ def review(p, label=None, step=24, strict=True):
                     "portal"
                     if num in PORTALS
                     else "orb"
-                    if num in ORBS
+                    if num in ORBS and num != 3027
                     else "speed"
                     if num in SPEED
                     else "indicator"

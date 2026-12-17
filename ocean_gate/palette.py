@@ -52,10 +52,21 @@ def light(p):
     first = PLAN[0][1].split()
     c = {k: p.locked(k, v) for k, v in zip(NAMES, first, strict=True)}
     from .dissolve import SCENES
-    marks={c.beat for c in SCENES}
-    prev = 0.
+
+    marks = {c.beat for c in SCENES}
+    prev = 0.0
     for b, colors in PLAN[1:]:
-        span=.047 if b in marks else min(b-prev-.04,4.58)
+        if 16 < b < 80 and b not in (22, 44, 64, 76):
+            continue
+        if 96 < b < 160 and b not in (110, 120, 144, 152, 159):
+            continue
+        span = 0.047 if b in marks else min(b - prev - 0.04, 12.0)
+        if b in (44, 64, 76):
+            colors = {
+                44: "072035 164452 0a1c39 529289 08182e 163650 ced968 ffa967",
+                64: "09142b 12395a 041936 2c808c 081a2a 143452 945839 c1ecf6",
+                76: "061427 102e51 051836 1a7685 081b2b 163853 9c5130 d2edf8",
+            }[b]
         for (name, i), rgb in zip(c.items(), colors.split(), strict=True):
             if name != "coral":
                 p.tint(b - span, i, rgb, span)

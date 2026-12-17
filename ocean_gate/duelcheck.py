@@ -64,7 +64,9 @@ def inspect(p):
     assert all(q[24] >= 1 for (a, b) in p.skin_bindings.values() for q in p.ob[a:b] if q.get(24))
     active = {p.ob[j][51] for j in p.boss_reactions}
     echoes = {}
-    for name, outside in (("lantern", 22), ("grip", 24), ("sun", 46)):
+    # The separate lantern interlude was folded into the homeward tide.
+    # The returning guardian and the final silhouette carry all three marks.
+    for name, outside in (("grip", 24), ("sun", 46)):
         for key, g in p.redeemed.items():
             a, b = p.sigils[name][key]
             assert b > a and any(not q.get(103) for q in p.ob[a:b])
@@ -72,7 +74,7 @@ def inspect(p):
                 assert p.ob[k][20] == outside and not p.ob[k].get(36)
                 assert active.intersection(tags(p.ob[k])) == {g}
                 echoes[k] = g
-    assert len(p.sigils) == 3 and len(p.redeemed) == 3
+    assert set(p.sigils) == {"grip", "sun"} and len(p.redeemed) == 3
     for k, q in enumerate(p.ob):
         if not q.get(36) and not active.isdisjoint(tags(q)):
             assert k in echoes or p.trial_start <= k < p.trial_last

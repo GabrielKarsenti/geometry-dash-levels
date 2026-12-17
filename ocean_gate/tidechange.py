@@ -43,9 +43,9 @@ def tide(p, x, y, at, pearl, deep):
 
 
 def veil(p, c):
-    if c.ink == "000000":
+    if c.ink == "000000" or c.tag in ("moon", "sunset"):
         return
-    b = c.cut
+    b = c.cut + c.hold * 0.5 + 0.16
     if c.tag == "bloom":
         tide(p, -20, 0, b, "faeb9e", "44b7ba")
         return
@@ -61,12 +61,10 @@ def veil(p, c):
                     p.rect(0, 0, 0.97, 700, ("fffede", 0.69), 4)
                     p.shape(1888, s * 7, 0, 78, 635, ("9cacfe", 0.24), 3)
         return
-    # Long, thin reflection of the landing sun. Reappears, brighter,
-    # at the very last passage. It is not a second horizon.
-    if c.tag in ("ferry", "sunset"):
-        back = c.tag == "sunset"
-        x, y = (54, -39) if back else (33, -39)
-        g = envelope(p, b, 0.47, 0.63, 0.94 if back else 0.66)
+    # A final narrow reflection on the wake as the ferry passes.
+    if c.tag == "ferry":
+        x, y = 33, -39
+        g = envelope(p, b, 0.47, 0.63, 0.66)
         with p.place(x, y, g=g):
             d = p.group()
             p.move(b - 0.44, d, 0, -46, 0.43, ease=2)

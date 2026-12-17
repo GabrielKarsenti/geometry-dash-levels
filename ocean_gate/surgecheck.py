@@ -251,16 +251,16 @@ def locks(p, rows):
         and pts[0][3] == 105
         and not pts[0].get(103)
     )
-    deck = rows[p.row_by_slot[2158]]
+    deck = p.builtins[2158]
     w, h = shape_size(deck)
     assert abs(deck[3] + h / 2 - 90) < 0.002 and abs(deck[2] - w / 2 + 79.5) < 0.002
     assert abs(deck[2] + w / 2 - 274.5) < 0.002
     shutters = [q for q in rows[: p.start_rows] if q[1] == 207 and q[21] in (7, 9, 10, 11)]
     b = [X.beat(q[2]) for q in shutters]
-    assert len(b) == 47 and all(68 <= t < 73 or 148 <= t < 153 or 177.48 <= t < 186.59 for t in b)
-    assert Counter(s.kind for s in p.sockets.values()) == {"code": 11, "flight": 20, "split": 2}
+    assert len(b) == 22 and all(177.48 <= t < 186.59 for t in b)
+    assert Counter(s.kind for s in p.sockets.values()) == {"flight": 20, "split": 2}
     wells = [s for s in p.pylons if s.style in {"code", "gate"}]
-    assert len(wells) == 44 and all(abs(s.stop - (-490 if s.side > 0 else 772)) < 0.002 for s in wells)
+    assert len(wells) == 22 and all(abs(s.stop - (-490 if s.side > 0 else 772)) < 0.002 for s in wells)
     for s in wells:
         q = rows[s.trunk[-1]]
         assert q[1] == 211 and abs(q[3] - s.side * shape_size(q)[1] / 2 - s.stop) < 0.12
@@ -289,7 +289,7 @@ def locks(p, rows):
     widths = [bounds[-1] - bounds[1] for bounds in apertures.values()]
     assert min(widths) > 63.98
     return {
-        "memory_groups": 2,
+        "memory_groups": 0,
         "ship_passages": len(apertures),
         "movable_leaves": len(p.gallery),
         "anchored_shafts": len(wells),

@@ -79,40 +79,23 @@ def update(label, previous, write):
     assert lines["issues"] == 0 and check["approved_projection"] == APPROVED
     phys = check["physics"]
     assert phys["ready"] and phys["cleared"] == phys["fresh_runs"] == 106
-    assert phys["controls_hit"] == phys["deliberate_misses"] == 18
+    assert phys["controls_hit"] == phys["deliberate_misses"] == 35
     assert phys["input"]["course"] == check["revised_projection"]
     path = Path(f"build/{label}.gmd")
     assert sha(path.read_bytes()) == check["file_sha256"]
     item, token, _, _ = contents(path)
     assert token == check["level_sha256"] and item["k2"] == TITLE and token != receipt["raw"]
-    assert (
-        check["portals"] == 50
-        and check["physical_surfaces"] == 887
-        and check["collider_skins"] + check["outer_falls"] == check["physical_surfaces"]
-        and check["outer_falls"] == 158
-        and check["collider_skins"] == 729
-    )
-    if write:
-        # Two art builds can have a common gameplay ancestor. Compare
-        # with the exact installed revision as well as that ancestor.
-        from .continuity import PREVIOUS, verify
+    from .revision_check import PREVIOUS, verify
 
-        assert previous == PREVIOUS
-        parity = verify(label)
-        assert parity == read(f"checks/{label}-continuity.json")
-        assert parity["from"] == previous and parity["to"] == label
-        assert parity["previous_decorated_sha256"] == receipt["raw"]
-        assert parity["new_decorated_sha256"] == token
-        assert parity["all_unrelated_rows_protected"] and check["approved_rows"] == 2233
-        assert parity["physical_edits"] == check["physical_edits"]
-        assert (
-            check["physical_edits"]["all_other_changes"] == 0
-            and check["physical_edits"]["retimed_hazards"] == 42
-        )
-        assert not parity["same_input_plan"] and parity["retained_input_times_exact"]
-        assert parity["same_trial_outcomes"] and parity["no_lost_windows"]
-        assert parity["interrupted_fades"] == 0 and len(parity["cuts"]) == 12
-        assert check["portal_ripples"] == 50 and check["speed_wakes"] == 10
+    assert previous == PREVIOUS
+    parity = verify(label)
+    assert parity == read(f"checks/{label}-parity.json")
+    assert parity["from"] == previous and parity["to"] == label
+    assert parity["previous_decorated_sha256"] == receipt["raw"]
+    assert parity["new_decorated_sha256"] == token
+    assert parity["all_unrelated_rows_protected"] and parity["retained_input_times_exact"]
+    assert parity["physical_edits"] == check["physical_edits"]
+    if write:
         closed()
         assert path.read_bytes() == (OUT / "Ocean gate.gmd").read_bytes()
     closed()

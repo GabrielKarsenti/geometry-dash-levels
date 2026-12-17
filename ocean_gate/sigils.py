@@ -154,7 +154,46 @@ def merge(p, c):
     p.rect(7.2, 0, 2.6, 2.6, NAVY, 4)
 
 
+def wave_pin(p, opening):
+    """The twin tips point along the two exits. Same amber / sea-glass as the banks."""
+    from .atelier import poly
+
+    # One clear keel. The merged glyph has its own forward-pointing tip,
+    # so neither sign ever asks for a movement against the scroll.
+    if opening:
+        p.line(-10, -6.5, -4, 0, 3.15, IVORY, 1)
+        gem(p, -4, 0, 4.9, 4.9, IVORY, 3)
+        for s, col in ((1, "ffbc6d"), (-1, "77eee8")):
+            p.line(-4, 0, 4.3, 10.4 * s, 3.1, col, 1)
+            poly(p, [(9.5, 18 * s), (-2.6, 11 * s), (4, 10 * s), (8, 5 * s)], col, 2)
+            poly(p, [(9.5, 18 * s), (-2.6, 11 * s), (4, 10 * s)], IVORY, 3)
+    else:
+        for s, col in ((1, "ffbc6d"), (-1, "77eee8")):
+            p.line(-8, s * 15, -8, s * 10, 3.5, col, 1)
+            p.line(-8, s * 11, 1.5, 0, 3.5, col, 1)
+            gem(p, -8, 16 * s, 5.2, 7.6, col, 2)
+        poly(p, [(11, 0), (-1, 8.5), (1.2, 0), (-1, -8.5)], IVORY, 3)
+        poly(p, [(10, 0), (1.2, 0), (-1, -8.5)], PARCH, 4)
+
+
+def wave(p, c):
+    # Clipped white sail with a short, folded wake.
+    from .atelier import poly
+
+    poly(p, [(-8, 0), (-2, 6), (0, -2), (8, 0), (0, -6), (-4, 2)], IVORY, 2)
+    poly(p, [(10, 8), (0, 4), (5, 0)], IVORY, 3)
+    poly(p, [(8, 6), (4, 4), (5, 3)], c, 4)
+
+
+def down(p, c):
+    for dy, color in [(2, IVORY), (-3, c)]:
+        for sign in (-1, 1):
+            streak(p, sign * 6, dy + 3, 0, dy - 2, 2.7, color, 2)
+
+
 GLYPHS = {
+    660: wave,
+    10: down,
     12: cube,
     13: ship,
     47: ball,

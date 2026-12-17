@@ -2,6 +2,7 @@
 until the outgoing sky has closed. Draw in editor units with +Y up.
 """
 
+import itertools
 import math
 from random import Random
 
@@ -78,7 +79,7 @@ def river(p, y, body, depths, light, high, seed, lamp, *, width=118, floor=-631)
         for k in range(3):
             g = p.group()
             a, b, _ = p.sets[p.showing]
-            for j in range(0, math.ceil((b - a) / 3.2)):
+            for j in range(math.ceil((b - a) / 3.2)):
                 start = a + j * 3.2 + 0.31 * k + 0.05
                 if start + 1.53 > 185:
                     break
@@ -212,7 +213,7 @@ def pine_shore(p):
                 )
             ]
             poly(p, [*top, (side * 690, -6), (side * 103, -6)], "092837", 1)
-            for i, (a, b) in enumerate(zip(top[:-1], top[1:])):
+            for i, (a, b) in enumerate(itertools.pairwise(top)):
                 if i > 6:
                     break
                 for k in range(3):
@@ -246,12 +247,12 @@ def pine_shore(p):
 
 def ferry(p):
     from .river import lantern_ferry
+    from .shorelights import harbor
 
-    strata(p, 103, ("286572", "134058", "0c3041"), 43, high=108)
-    pine_shore(p)
-    air(p, "48788a", "c09470", 967, y=242)
+    harbor(p)
+    air(p, "48788a", "c09470", 967, y=242, n=3)
     river(p, 103, "0a4252", "041325", "1e7977", "f9aa5f", 16, 125, width=78, floor=-550)
-    with plane_in(p, "between hills", -566, x=57, y=109, drift=4):
+    with plane_in(p, "between piers", -566, x=57, y=109, drift=4):
         swallows(p, -31, 102, 87, -21, 7, 1.25, 675, "102c40", 9)
     lantern_ferry(p)
 
@@ -263,7 +264,9 @@ def bridge(p):
     strata(p, 123, ("753f65", "522955"), 269, high=133)
     river(p, 123, "482657", "140e31", "844061", "ffdba2", 35, 86, width=209, floor=-571)
     with plane_in(p, "arched drum bridge", -463, x=97, y=123, drift=5.58, scale=1.46):
-        w14_bridge.paint(Brush(p), "140f26 301836 642444 954059 a12c36 d97c4a ffd295 da9b86".split())
+        w14_bridge.paint(
+            Brush(p), ["140f26", "301836", "642444", "954059", "a12c36", "d97c4a", "ffd295", "da9b86"]
+        )
         p.glow(-6, 29, 224, 85, "f08441", 40, 0.41)
         for side in (-1, 1):
             p.shape(1888, side * 91, -8, 79, 37, ("9f4746", 0.53), 51)
@@ -292,7 +295,9 @@ def ruins(p):
 
     caustics(p, 26, "2398bb", "aaeada", 328, 160, 0.58)
     with plane_in(p, "long descent", -478, x=75, y=13, drift=5.4, scale=2.07):
-        w14_reef.paint(Brush(p), "05152a 0b253b 0d384f 235b68 702d48 d27349 fdc47d 38958d".split())
+        w14_reef.paint(
+            Brush(p), ["05152a", "0b253b", "0d384f", "235b68", "702d48", "d27349", "fdc47d", "38958d"]
+        )
         mist(p, 0, 7, 618, 81, "041932", 49)
         p.rect(0, -102, 660, 219, "041932", 50)
     chime.bronze_toll(p)
@@ -306,17 +311,15 @@ def medusa(p):
 
 
 def moon(p):
-    from .seals import seal
     from .sanctuary import threshold
 
     threshold(p, False)
-    seal(p, 0)
 
 
 def sanctum(p):
-    from . import openwater, shrine, manta
+    from . import manta, openwater, shrine
 
-    caustics(p, 742, "217fb8", "bcecff", 273, 162, 0.55)
+    caustics(p, 742, "217fb8", "bcecff", 273, 162, 0.23)
     openwater.inlet(p)
     shrine.torii(p)
     shrine.sunset(p)
@@ -330,25 +333,27 @@ def eruption(p):
     air(p, "42183c", "e85c55", 321, n=5, y=260)
     strata(p, 48, ("5b1c38", "33152e"), 424, high=152)
     river(p, 48, "55192d", "160922", "a33034", "ff9054", 50, 96, width=94, floor=-561)
-    with plane_in(p, "volcanic island", -451, x=85, y=48, drift=4.52, scale=1.89):
-        w14_crater.paint(Brush(p), "180d24 2d132d 561b38 8e2b40 be332e ff7228 ffd88b c96b59".split())
+    with plane_in(p, "volcanic island", -451, x=62, y=48, drift=1.77, scale=1.52):
+        w14_crater.paint(
+            Brush(p), ["180d24", "2d132d", "561b38", "8e2b40", "8c2936", "c65736", "ffd88b", "c96b59"]
+        )
         p.glow(20, 92, 224, 134, "ff4c0e", 39, 0.32)
         p.glow(10, 3, 132, 72, "ff9d35", 39, 0.37)
         firelight = p.locked("embers | mouth", "ee6129")
         p.shape(1888, 21, 90, 111, 48, firelight, 43)
-        for b in (96, 100, 104, 108):
+        for b in (96, 104, 112, 120, 128, 136, 144, 152):
             p.pulse(b, firelight, "ffb430", 1.32, up=0.027)
         rng = Random(555)
-        for j in range(4):
+        for j in range(3):
             pts = bezier(
                 (17 + j * 2, 92), (-22 + 12 * j, 127), (66 + j * 4, 119 - j * 3), (32 * j - 53, 181), 12
             )
-            taper(p, pts, [2.57 + 0.9 * j, 0.1], ("ff7748", 0.18, True), 36, hd=j > 1)
-        for j in range(6):
+            taper(p, pts, [8.20 + 1.8 * j, 0.19], ("ff8c67", 0.115, True), 36, hd=j > 1)
+        for j in range(4):
             g = p.group()
-            p.move(93.75 + j * 0.4, g, -21 - 9 * j, 96, 17)
+            p.move(93.75 + j * 0.4, g, -21 - 9 * j, 96, 64)
             with p.place(g=g, z=35, hd=j > 2):
-                for k in range(12):
+                for k in range(5):
                     x = rng.uniform(-160, 205)
                     y = rng.uniform(-38, 121)
                     h = rng.uniform(0.79, 2.19)
@@ -373,21 +378,21 @@ def whalesong(p):
 
 
 def dawn(p):
-    from .seals import seal
     from .sanctuary import threshold
 
     threshold(p, True)
-    seal(p, 1)
 
 
 def town(p):
-    from . import w14_ports, release
+    from . import release, w14_ports
 
     air(p, "875064", "f9ac85", 437, y=237)
     foothills(p)
     river(p, 57, "503453", "170f2a", "a1464c", "ffc984", 989, 153, width=159, floor=-569)
     with plane_in(p, "lantern town", -466, x=117, y=57, drift=5.53, scale=1.89):
-        w14_ports.paint(Brush(p), "170e28 2a1730 54263c 8e4654 b54035 ffa644 ffe7a0 c77972".split())
+        w14_ports.paint(
+            Brush(p), ["170e28", "2a1730", "54263c", "8e4654", "b54035", "ffa644", "ffe7a0", "c77972"]
+        )
         streets(p)
         p.glow(30, 19, 284, 62, "f69550", 45, 0.25)
         for x in (-98, -30, 46, 65, 83, 102, 135):
@@ -403,31 +408,13 @@ def flight(p):
 
 
 def compose(p):
-    from . import seals
-    from .curtains import wings
 
     p.shots = []
-    p.section(seals.signals)
-    pieces = (
-        opening,
-        ferry,
-        bridge,
-        ruins,
-        medusa,
-        moon,
-        sanctum,
-        eruption,
-        inferno,
-        whalesong,
-        dawn,
-        town,
-        flight,
-    )
+    assert not p.route.musicboxes
+    pieces = (opening, ferry, sanctum, eruption, flight)
     for key, artist in zip(p.sets, pieces, strict=True):
         with location(p, key):
             p.section(artist)
-            if key in ("ruins", "bloom", "sanctum"):
-                wings(p)
 
 
 def foothills(p):

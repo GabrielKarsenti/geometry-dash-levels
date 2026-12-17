@@ -73,7 +73,7 @@ def verify(label):
         sorted({c["beat"] for c in fades["transitions"] if c["removed"]}) == edits["shortened_phrases"]
     )
     tides = read_info(label, "tides")
-    assert len(tides["guardian"]["breaks"]) == 3 and tides["guardian"]["real_launches"] == 42
+    assert len(tides["guardian"]["breaks"]) == 3 and tides["guardian"]["real_launches"] == 37
     assert tides["passages"]["overlapping_scenes"] == 0 and tides["passages"]["scenes"] == 13
     windows = read_info(label, "windows")
     assert windows["data"] == sha(Path("checks", label + "-windows.csv").read_bytes())

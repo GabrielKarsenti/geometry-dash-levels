@@ -111,6 +111,10 @@ class Rest:
         removed_items = set()
         for i in self.remove:
             q = self.q[i]
+            from .riptides import CIRCUIT
+
+            if i in CIRCUIT:
+                continue
             if q[1] == 207:
                 r.blocks.remove(self.deck(i))
             elif q[1] == 1707:
@@ -131,7 +135,7 @@ class Rest:
         r.marks = [m for m in r.marks if not any(abs(m[0] - X(t)) < 0.005 for t in self.taps)]
         live = {j for i, q in self.q.items() if i not in self.remove for j in tags(q)}
         for i, q in self.q.items():
-            if 51 in q and q[51] not in live:
+            if i not in self.remove and 51 in q and q[51] not in live:
                 assert q[1] == 901 and not q.get(62)
                 self.remove.add(i)
         p.rests = tuple(sorted(self.taps))
@@ -254,8 +258,236 @@ def pearl(a):
 CHANGES = (ferry, bridge, bloom, moon, fire, palace, pearl)
 
 
-def arrange(p, r):
+def blackwater(a):
+    # Once the violet slam has landed the ferry throws the cube up into the night.
+    a.taps.update((14.5, 15.25))
+    a.remove.update((1010, 1011, 2149, 1297, 1298, 1299, 1300))
+    a.resize(496, right=X(14.96))
+    a.spring(14.6, 30)
+
+    # The partners chase one another up and down. Reunite on the ceiling,
+    # return gravity automatically and let the ship leave the darkness.
+    a.taps.add(38.25)
+    a.remove.update((2041, 2042, 1361, 1362, 1363))
+    a.move_item(946, x=X(38.24), y=263)
+    xx = round(X(38.50), 3)
+    a.r.items.append(Item(10, xx, 260, {}))
+    a.added.append({**a.q[946], 1: 10, 2: xx, 3: 260})
+
+    # Keep the boat visible and let the player play both notes. The first
+    # bridge ends early, the second rises by half a block. Preserve the two
+    # source slot numbers as jump cues instead of repurposing nearby gear.
+    a.remove.update((575, 702))
+    a.resize(574, right=X(47.78))
+    a.resize(576, left=X(48.275), right=X(49.465), height=63)
+    marker = a.q[2061]
+    assert marker[1] == 3624
+    (pad,) = [o for o in a.r.items if o.i == 35 and abs(X.beat(o.x - 25) - 48.817) < 0.001]
+    a.r.items.remove(pad)
+    (j,) = [i for i, q in enumerate(a.added) if q[1] == 35 and q[2] == pad.x]
+    a.added[j] = {**marker, 2: round(X(47.5), 3), 3: 58}
+    a.added.append({**marker, 2: round(X(49.25), 3), 3: 73})
+
+
+def normal_mode(a):
+    # Keep both icons above the bottom edge on a wider screen. Move
+    # the return zoom to the far side of the double passage.
+    for j, value in ((1829, 0.696), (1831, 0.750), (1840, 0.699)):
+        assert a.q[j][1] == 1913
+        a.q[j][371] = value
+    a.q[1830][2] = round(X(41.83), 3)
+    a.q[1832][2] = round(X(79.15), 3)
+    # Tested against the actual UFO, which crests higher than the spline.
+    for idx, dy in (
+        (127, 19),
+        (129, 12),
+        (147, 10),
+        (148, -2),
+        (149, 8),
+        (150, -7),
+        (151, 2),
+        (152, -4),
+        (153, 6),
+        (154, -14),  # Leave clearance on the rising side of the fourth flap.
+        (155, 6),
+        (156, 5),
+        (157, 3),
+        (159, -5),
+        (160, 6),
+    ):
+        lip = a.q[idx]
+        assert lip[29] != 0 and abs(lip[29] + dy) > 1
+        lip[29] += dy
+        (wing,) = [v for v in a.r.forms if v.g == lip[51]]
+        (tips,) = [v for v in a.r.arrays if v.g == lip[51]]
+        wing.y += dy
+        tips.points = [(x, y + dy, u, s) for x, y, u, s in tips.points]
+    # The final descending mini-ship beat can undershoot at lower frame
+    # rates. Move the cap, pillar and actual tip in the same carrier.
+    rail = a.q[143]
+    assert rail[29] == 48
+    rail[29] -= 16
+    (mast,) = [v for v in a.r.forms if v.g == rail[51]]
+    (points,) = [v for v in a.r.arrays if v.g == rail[51]]
+    mast.y -= 16
+    points.points = [(x, y - 16, u, s) for x, y, u, s in points.points]
+    # Widen the upside-down orb at the first transfer so that the
+    # vertical impulse from the preceding blue orb can arrive early.
+    a.move_item(1008, scale=1.25)
+    # A shallow approach to the blue orb can miss the underside of its
+    # sensor. Seat it between the low live arc and the ideal takeoff.
+    a.move_item(1048, scale=1.21)
+    a.move_item(1039, y=67, scale=1.26)
+    a.move_item(1040, y=116, scale=1.29)
+    a.move_item(1041, scale=1.225)
+    # Catch a slightly later input as the avatar rises into the slam.
+    a.move_item(1022, y=153, scale=1.57)
+    a.remove.add(1468)
+    # Leave a pair of teeth after the roof reversal. The first member
+    # of the triplet caught a late inversion on the live ball.
+    a.remove.update((747, 750))
+    # Allow a little more time for the 42% gravity reversal. This lamp
+    # used to catch the ball before the first knee after the attack.
+    a.q[1478][3] += 40
+    a.wheels[1478].y += 40
+    a.q[1478][2] += 13
+    a.wheels[1478].x += 13
+    # Leave air above the ball when it starts to rise.
+    a.q[1470][3] += 19
+    a.wheels[1470].y += 19
+    # Post-portal fish at 40%. Move the collision center, repaint the
+    # target and recompute the dive from the guardian's animated fin.
+    from .strikes import arm
+
+    fish = a.p.volley[1472]
+    a.q[1472][2] += 24
+    a.q[fish.actor][29] -= 28
+    a.wheels[1472].x += 24
+    a.wheels[1472].y -= 28
+    rows = [a.q.get(i, {1: 0}) for i in range(max(a.q) + 1)]
+    shot = arm(rows, resocket={1472: fish.socket})[1472]
+    # Make the split tolerant of a few extra frames of descending motion.
+    # Keep both attack launches at the animated fin, stowing the second one
+    # above the two balls while the new inverted player accelerates.
+    for j, dx, dy in (
+        (1477, 0, -20),
+        (1479, -10, 53),
+        (1481, 2, -17),
+        (1484, 22, -18),
+        (1488, 18, 14),
+        (1492, 18, 1),
+        (1576, 24, 1),
+    ):
+        a.q[j][2] += dx
+        a.q[a.p.volley[j].actor][29] += dy
+        a.wheels[j].x += dx
+        a.wheels[j].y += dy
+        a.p.volley[j] = arm(rows, resocket={j: a.p.volley[j].socket})[j]
+    # The second ball can reach the roof before the old left jamb.
+    # Give it a continuous ceiling before the next change of gravity.
+    roof = a.q[626]
+    left = final(roof, a.delta)[0] - 15 * roof[128]
+    (surface,) = [b for b in a.r.blocks if b.g == 102 and abs(b.l - left) < 0.03]
+    surface.l = X(104.19)
+    apron = left - surface.l
+    roof[2] = round(roof[2] - apron / 2, 5)
+    roof[128] = round(roof[128] + apron / 30, 6)
+    # The ball moves through the two outside shoulders. Real 60 Hz
+    # trajectories cut both corners later than the continuous line.
+    for j, dx, dy in ((1483, 7, -29), (1485, 25, 24)):
+        a.q[j][2] += dx
+        a.q[j][3] += dy
+        a.wheels[j].x += dx
+        a.wheels[j].y += dy
+    a.move_item(1028, x=X(103.84), y=43)
+    a.move_item(1029, x=X(104.80), y=216, tall=1.62)
+    a.q[1480][2] += 19
+    a.wheels[1480].x += 19
+    # Opening slam. Leave both sides of the vertical line legible at 60Hz.
+    for j, dx, dy in (
+        (1273, -6, -7),
+        (1274, 11, 7),
+        (1286, -8, 18),
+        (1487, 28, 0),
+        (1489, 19, 3),
+        (1491, 12, 18),
+        (1495, 18, 3),
+        (1504, 8, -14),
+        (1505, 4, -18),
+        (1514, 5, -21),
+        (1551, 17, 19),
+        (1568, -13, -14),
+        (1574, -21, 12),
+        (1575, -20, 7),
+        (1577, -3, 8),
+        (1620, -16, 3),
+        (1621, 12, 0),
+        (1475, -12, 7),
+        (1476, 20, -21),
+        (1506, 22, 10),
+        (1519, 17, -24),
+        (1520, -12, 20),
+        (1539, 16, 20),
+    ):
+        a.q[j][2] += dx
+        a.q[j][3] += dy
+        a.wheels[j].x += dx
+        a.wheels[j].y += dy
+    # Both spider lifts land on the leading edge of the moving roof.
+    # Increase the support window before the intended press as well.
+    a.resize(597, left=X(136.34))
+    a.resize(510, left=X(152.747))
+    # Last single ledge before the cross-current. Give the cube a
+    # whole extra pair of frames on the takeoff edge at 4x speed.
+    a.resize(484, right=X(122.715))
+    # Remove the second, high invisible bumper at the exit. The low
+    # catch net below the water is still there across the full gap.
+    # The earlier pink ring is a second, near-identical crossing. Its
+    # low saw also stacked on top of the first ground spike.
+    a.remove.update((1517, 1521))
+    # The little post after the black ring coincided with its landing.
+    # The wider lantern beyond it still forces the robot to dive.
+    a.remove.add(1571)
+    a.move_item(952, scale=1.14)
+    # An invisible catcher should never be inside a playable lane, even
+    # for a frame. Bake the outgoing tide at its actual floor position.
+    for j in range(1522, 1534):
+        if j == 1527:
+            continue
+        rail = a.q[j]
+        net = a.wheels[j]
+        assert net.kind == "boil" and net.parent in (698, 699)
+        rail[3] = round(net.y, 3)
+        rail[57] = ".".join(t for t in rail[57].split(".") if int(t) != net.parent)
+        net.parent = 0
+        net.travel = 0
+    # Move the small fish and the pendant together onto the run-up.
+    # The speed jamb and the fish formerly shared a silhouette. The
+    # fish is settled before the earliest grounded approach at this x.
+    for j in (1670, 1671):
+        axle = a.wheels[j]
+        assert axle.kind in ("pin", "axle") and 32887 < axle.x < 32896
+        a.q[j][2] = axle.x = 32854.0
+    a.move_item(901, scale=1.13)
+    a.move_item(902, scale=1.23)
+    a.move_item(918, scale=1.14)
+    assert shot.height == 63 and abs(X(shot.crossing) - X(fish.crossing) - 24) < 0.001
+    a.p.volley[1472] = shot
+
+
+def arrange(p, r, legacy=False):
     rest = Rest(p, r)
     for change in CHANGES:
         change(rest)
+    if not legacy:
+        normal_mode(rest)
+        blackwater(rest)
+        from . import riptides
+
+        riptides.install(rest)
     rest.close()
+    if not legacy:
+        from .footing import subdivide
+
+        riptides.finish(p, r)
+        subdivide(p)
