@@ -193,15 +193,18 @@ def column(p, idx, u, w, b, kind, *, seed=None):
     p.roots.append(Root(idx, kind, u, x0, y0, y0 - u * reach, w, (start, len(p.ob)), tuple(body)))
 
 
-def local_clearance(o, w, u):
+def local_clearance(o, w, u, slot):
     """Score both backs of an elevated platform, including dual motion."""
     m, _, _ = simulation()
     x, y = o[2], o[3]
-    track = next((m.relx[g] for g in tags(o) if g in m.relx), m.x)
+    # Painted rows have compacted group IDs. Match the original movement
+    # tracks by source slot so removing a different post cannot affect this one.
+    groups = tags(m.p.ob[m.p.row_by_slot[slot]])
+    track = next((m.relx[g] for g in groups if g in m.relx), m.x)
     left, right = np.searchsorted(track, [x - 0.5 * w - 42, x + 0.5 * w + 42])
     sl = slice(left, right)
     wall = np.full_like(track[sl], y)
-    for group in tags(o):
+    for group in groups:
         for t, d in m.moving.get(group, ()):
             wall += translate(d, t, m.b[sl])
     clear = True
@@ -371,7 +374,7 @@ def platform(p, j, b, w, h, u, span=False):
     from .lantern_quay import STILTS
 
     rib = j in p.ribs
-    empty = j < 0 or rib or local_clearance(p.builtins[j], w, u)
+    empty = j < 0 or rib or local_clearance(p.builtins[j], w, u, j)
     seed = round(b * 5) + round(w * 0.25)
     with p.place(y=-u * min(h * 0.42, 10.5), z=-150 - p.z, layer=38):
         if not empty:
@@ -435,7 +438,7 @@ def weight(p, j, c, k):
 
 def spike(p, j, b, w, h, u):
     with p.place(y=-u * 0.28 * h, z=-141, layer=38):
-        if not local_clearance(p.builtins[j], w * 0.72, u):
+        if not local_clearance(p.builtins[j], w * 0.72, u, j):
             column(p, j, u, 2, b, "cord")
         elif w > 19.4 and j % 4 == 2:
             column(p, j, u, 0.86 * w, b, "ashlar")

@@ -41,7 +41,7 @@ def lift(p):
                 obj[24], obj[25] = -5, min(99, round((z + 700) * 0.495 - 100))
             continue
         if obj[20] == 11 and disks.intersection(tags(obj)) and not channels[obj[21]][2]:
-            # Opaque sun and eclipse directly above their corona, before the
+            # Daybreak and sunset directly above their corona, before the
             # columns and lanterns. Retain local order for the engraved strips.
             assert obj[24] == -5
             obj[24] = -3

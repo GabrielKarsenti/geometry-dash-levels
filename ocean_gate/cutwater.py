@@ -387,7 +387,7 @@ def section(w, h, u, b, j, both):
     """Choose fittings by their actual place in the score."""
     if b < 28:
         if u < 0:
-            if j in (611, 498):
+            if j == 498:
                 return "gable", hood, TILE, 38
             if j == 548:
                 return "mooring", fitted_stone, TILE, 40

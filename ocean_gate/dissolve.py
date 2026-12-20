@@ -48,7 +48,7 @@ def room(at, name, tag, ink, descent, reveal):
 
 
 SCENES = (
-    Passage(0, "The missing sun", "eclipse", "02040a", 0, 0, 0),
+    Passage(0, "First light", "daybreak", "02040a", 0, 0, 0),
     room(16, "The lantern crossing", "ferry", "000000", 1.57, 1.52),
     room(80, "The guardian wakes", "sanctum", "010611", 1.64, 1.26),
     room(96, "Fire on the water", "fire", "000000", 1.23, 1.17),

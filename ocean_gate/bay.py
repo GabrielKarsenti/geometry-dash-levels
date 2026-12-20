@@ -1,7 +1,7 @@
 """Opening and ending share a horizon, a torii and a reflection.
 
-The first image catches an eclipse. In the return the sun is outside
-the glass and the same bay is bright enough to see the farther islands.
+The dawn gate frames the full disk. At sunset the same bay is bright
+enough to see the farther islands.
 """
 
 from math import cos, radians
@@ -449,12 +449,11 @@ def greatbay(p, late=False):
                 for j in range(6):
                     gem(p, rng.uniform(-6, 6), -16 - 5 * j, 105 - 7 * j, 1.42, "ffedb8", 8, hd=True)
             else:
-                # Leave a warm crescent in the glass. Sunlight drains into
-                # the water with the first four notes, like a tide mark.
-                p.dot(0.26, 1.6, r * 1.868, "2c314b", 4)
-                p.dot(1, 2, r * 1.789, "203155", 5)
+                # Keep the far disk luminous when the closer spray fades.
+                p.dot(0, 0, r * 1.946, "ffa939", 4)
+                p.dot(0, 0.61, r * 1.83, "ffd96d", 5)
                 p.glow(0, -22, 121, 91, "ed5a23", 6, 0.67)
-                p.glow(-9, 17, 72, 79, "479fc6", 6, 0.24)
+                p.glow(0, 8, 72, 79, "fff8c0", 6, 0.24)
                 dawn = p.group("inlet | fading spark")
                 p.alpha(0.042, dawn, 1)
                 p.alpha(0.81, dawn, 0.21, 2.49)

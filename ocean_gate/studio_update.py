@@ -29,8 +29,11 @@ def run(name, directory, apply=False):
     if not apply:
         receipt = verify(name)
         assert receipt["retained_input_times_exact"] and receipt["offline_runs"] == 106
-        assert receipt["new_holds"] == 15 and len(receipt["cuts"]) == 4
-        print("Checked both wave sections and all 163 retained timings. The game save was left alone.")
+        assert receipt["new_holds"] == 18 and receipt["new_jumps"] == 2
+        assert receipt["retained_inputs"] == 161 and len(receipt["cuts"]) == 4
+        print(
+            "Checked both waves, the dive, the final ship and all 161 retained timings. The game save was left alone."
+        )
         return
     try:
         closed()

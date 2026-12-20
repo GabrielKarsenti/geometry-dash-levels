@@ -80,7 +80,8 @@ def framing(p):
     ground = [o for o in p.ob if o[1] == 2899 and o[2] <= 1]
     assert len(ground) == 1 and ground[0][161] == ground[0][532] == 1
     keys = [q for q in p.ob if q[1] == 1916]
-    assert not keys
+    assert [(round(X.beat(q[2]), 3), q[29]) for q in keys] == [(144.38, -28), (152.08, 0)]
+    assert all(q.get(28, 0) == 0 and q[10] == 0.65 and q[30] == 1 and q[85] == 2 for q in keys)
     from .drift import DRAFT, LEFT, RIGHT, START_Y, TOP
 
     launch = p.ob[p.row_by_slot[p.launch_index]]

@@ -290,6 +290,12 @@ def blackwater(a):
 
 
 def normal_mode(a):
+    # Clear the suspended gable over the blue ring at the ferry.
+    # Removing it here also retires its move trigger and both struts.
+    gable = a.deck(611)
+    assert gable.up == -1 and abs(gable.y - 212) < 0.01
+    assert gable.l < a.q[1014][2] < gable.r and a.q[1014][1] == 84
+    a.remove.add(611)
     # Keep both icons above the bottom edge on a wider screen. Move
     # the return zoom to the far side of the double passage.
     for j, value in ((1829, 0.696), (1831, 0.750), (1840, 0.699)):
@@ -442,9 +448,18 @@ def normal_mode(a):
     a.resize(484, right=X(122.715))
     # Remove the second, high invisible bumper at the exit. The low
     # catch net below the water is still there across the full gap.
-    # The earlier pink ring is a second, near-identical crossing. Its
-    # low saw also stacked on top of the first ground spike.
-    a.remove.update((1517, 1521))
+    a.remove.add(1521)
+    # After the pink launch, lift over the pin, then dive under the shell.
+    # Take the pin off its old moving foundation and clear the next takeoff.
+    for j, beat, y in ((1517, 120.16, 22), (1516, 120.785, 124)):
+        wheel = a.wheels[j]
+        q = a.q[j]
+        q[2] = wheel.x = round(X(beat), 3)
+        if j == 1517:
+            q[57] = ".".join(g for g in q[57].split(".") if int(g) != wheel.parent)
+            wheel.parent = wheel.travel = 0
+        wheel.y = y
+        q[3] = y + wheel.travel
     # The little post after the black ring coincided with its landing.
     # The wider lantern beyond it still forces the robot to dive.
     a.remove.add(1571)

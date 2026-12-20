@@ -85,6 +85,9 @@ def roles():
             bank[j] = "break"
         elif old[j] in SOLOS:
             bank[j] = SOLOS[old[j]]
+        elif j in (1517, 1676):
+            # Both the yellow lift and last ship pin are in the playable lane.
+            bank[j] = "barb"
         elif fall(c):
             bank[j] = "fall"
         elif c.kind == "boil" or boundary(c):

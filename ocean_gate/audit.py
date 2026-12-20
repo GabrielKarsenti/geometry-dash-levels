@@ -86,9 +86,10 @@ def project_course(p, header, rows):
                 v.pop(57)
             else:
                 v[57] = ".".join(map(str, tags(v)[:-1]))
-        if v[1] in COLLISION or v[1] in PORTALS or v[1] in SPEED:
-            hidden = p.veil if v[1] in PORTALS or v[1] in SPEED else p.conceal
-            if v[1] in PORTALS or v[1] in SPEED:
+        portal = v[1] in PORTALS or v[1] in SPEED or v[1] == 747
+        if v[1] in COLLISION or portal:
+            hidden = p.veil if portal else p.conceal
+            if portal:
                 assert v.pop(96) == 1
             assert v.pop(135) == 1 and tags(v)[-1] == hidden
             gs = tags(v)[:-1]
@@ -146,17 +147,48 @@ def live_runs(label, digest):
                     return np.asarray(im.convert("RGB").crop((161, 121, 657, 167))).astype(float)
 
             completed = bool((abs(banner(score) - banner(trials / "t067" / "score.png"))).mean() < 18)
+
+            # If the ending resumes after a pause, the large completion
+            # banner can be captured before the summary panel opens.
+            # Require the banner shape AND a full HUD bar in the same frame.
+            if not completed and (folder / "end.png").is_file():
+
+                def lettering(im, box):
+                    rgb = np.asarray(im.convert("RGB").crop(box), dtype=float)
+                    red, green, blue = rgb.transpose(2, 0, 1)
+                    mark = (green > 130) & (green - blue > 75) & (green > red * 0.95)
+                    y = np.flatnonzero(mark.sum(1) > 10)
+                    x = np.flatnonzero(mark.sum(0) > 6)
+                    if not x.size or not y.size:
+                        return np.zeros((45, 500), bool)
+                    tight = mark[y[0] : y[-1] + 1, x[0] : x[-1] + 1]
+                    glyphs = Image.fromarray(tight.astype("uint8") * 255)
+                    return np.asarray(glyphs.resize((500, 45))) > 128
+
+                with Image.open(trials / "t067" / "score.png") as ref:
+                    gold = lettering(ref, (161, 116, 657, 181))
+                with Image.open(folder / "end.png") as end:
+                    assert end.width == 813 and 540 <= end.height <= 542
+                    final = lettering(end, (55, 181, 760, 260))
+                    rv, gv, bv = np.asarray(
+                        end.convert("RGB").crop((240, 17, 573, 50)), dtype=float
+                    ).transpose(2, 0, 1)
+                    filled = bool(np.all(((rv > 190) & (gv < 61) & (bv < 62)).sum(axis=0) >= 2))
+                overlap = (gold & final).sum() / max(1, (gold | final).sum())
+                if filled and overlap >= 0.85:
+                    completed = True
+                    score = folder / "end.png"
         through = (
             meta["base"] == 0
             and meta["stop"] == 190.36
             and meta["peak"] >= 290
-            and meta["presses"] == 180
-            and inputs.count(" up\n") == 180
+            and meta["presses"] == 183
+            and inputs.count(" up\n") == 183
             and (
                 meta["status"] == "planned stop"
                 and " esc" in inputs
                 or completed
-                and "Inputs 363 of 363" in inputs
+                and "Inputs 369 of 369" in inputs
                 and " esc" not in inputs
             )
             and "reset detected" not in inputs
@@ -169,6 +201,7 @@ def live_runs(label, digest):
                 "peak": meta["peak"],
                 "through_last_input": through,
                 "completed_from_zero": through and completed,
+                "finish_path": score.name if completed else None,
                 "finish_frame": sha(score.read_bytes()) if completed else None,
                 "events_sha256": sha(inputs.encode()),
                 "plan_sha256": sha((folder / "input.plan").read_bytes()),
@@ -324,7 +357,14 @@ def inspect(label, simulate=False):
     assert len(p.gate_of) == 63 and len(p.doorways) == 49
     assert {g[0] for g in p.doorways.values() if len(g[0]) > 1} == set(FAMILIES)
     for lead, (keys, cx, w, base, roof, start, end) in p.doorways.items():
-        assert keys[0] == lead and w > 29 and 96 < roof - base < 305
+        assert keys[0] == lead and 96 < roof - base < 305
+        if lead == 2205:
+            assert (w, base, roof) == (27, 93, 207)
+            (pair,) = (v for v in before if v[1] == 747)
+            assert pair[96] == pair[135] == 1 and tags(pair) == (p.veil,)
+            assert cx - w < pair[2] < cx and base < pair[3] < pair[3] + pair[54] < roof
+        else:
+            assert w > 29
         assert all(p.gate_of[j] == lead for j in keys)
         posts = [v for v in p.roots if v.slot == lead]
         assert len(posts) == 2 and all(v.kind == "strut" for v in posts)
@@ -333,9 +373,10 @@ def inspect(label, simulate=False):
         for j in keys:
             q = before[j]
             assert q[96] == q[135] == 1 and p.veil in tags(q)
-            assert base < q[3] < roof and abs(q[2] - cx) < w - 20
+            contact = q[2] - 12.5 if j == 2205 else q[2]
+            assert base < q[3] < roof and abs(contact - cx) < w - 20
             lo, hi, x, y = p.seals[j]
-            assert start <= lo < hi <= end and abs(x - q[2]) < 11
+            assert start <= lo < hi <= end and abs(x - contact) < 11
             assert prior is None or x - prior >= 38
             prior = x
             assert all(
@@ -393,7 +434,7 @@ def inspect(label, simulate=False):
                 assert members[q[71]] == 1
         assert all(members[g] > 0 for g in range(1, p.original_groups + 1))
         assert members[p.conceal] == len(p.skin_bindings) + sum(len(v) - 1 for v in p.tiles.values())
-        assert members[p.veil] == len(p.gate_of)
+        assert members[p.veil] == len(p.gate_of) + 1
         details[setting] = {
             "objects": len(active),
             "groups": len(members),
@@ -443,7 +484,9 @@ def inspect(label, simulate=False):
         "jump_cues": sum(o[1] in (3624, 3628) and o.get(20) == 3 for o in before),
         "orbs": sum(o[1] in ORBS and o[1] != 3027 for o in before),
         "code_orbs": sum(o[1] == 3027 and bool(o.get(11)) for o in before),
-        "wave_centers": sum(o[1] == 3027 and not o.get(11) and o.get(352) == 1 for o in before),
+        "linked_teleports": sum(o[1] == 747 and bool(o.get(54)) for o in before),
+        "wave_centers": sum(o[1] == 747 and o[3] + o[54] == 146 for o in before),
+        "wave_camera": [(round(X.beat(o[2]), 3), o[29]) for o in before if o[1] == 1916],
         "portals": sum(o[1] in PORTALS for o in before),
         "portal_ripples": len(p.ripples),
         "gates": len(p.doorways),

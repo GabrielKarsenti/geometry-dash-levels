@@ -63,16 +63,25 @@ def verify(label):
         }
         for v in (PREVIOUS, label)
     ]
-    assert len(keys) == 188 and len(inputs) == plan["count"] == 180
+    assert len(keys) == 188 and len(inputs) == plan["count"] == 183
     assert sorted(t for t, d in keys - inputs) == edits["retired_inputs"]
     assert sorted(inputs - keys) == [
-        tuple(row) for phrase in [edits["quay"], *edits["waves"]] for row in phrase
+        tuple(row)
+        for phrase in [
+            edits["quay"],
+            edits["waves"][0],
+            edits["counter"],
+            edits["waves"][1],
+            edits["ship_trill"],
+        ]
+        for row in phrase
     ]
-    assert len(keys & inputs) == 163
+    assert len(keys & inputs) == 161
+    assert edits["tightened_ship_gates"] == 10 and len(edits["ship_trill"]) == 3
     replay = read_info(label + "Projected", "rehearsal")
     assert replay == a["physics"] and replay["input"]["course"] == projected
     assert replay["ready"] and replay["fresh_runs"] == replay["cleared"] == 106
-    assert replay["controls_hit"] == replay["deliberate_misses"] == 35
+    assert replay["controls_hit"] == replay["deliberate_misses"] == 38
     assert replay["memory_transfers"] == replay["collisions"] == 0
     assert replay["normal_plan_passed"] and not replay["failures"]
     sight = read_info(label, "sightlines")

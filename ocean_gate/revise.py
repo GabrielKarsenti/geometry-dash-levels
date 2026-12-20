@@ -79,7 +79,7 @@ def update(label, previous, write):
     assert lines["issues"] == 0 and check["approved_projection"] == APPROVED
     phys = check["physics"]
     assert phys["ready"] and phys["cleared"] == phys["fresh_runs"] == 106
-    assert phys["controls_hit"] == phys["deliberate_misses"] == 35
+    assert phys["controls_hit"] == phys["deliberate_misses"] == 38
     assert phys["input"]["course"] == check["revised_projection"]
     path = Path(f"build/{label}.gmd")
     assert sha(path.read_bytes()) == check["file_sha256"]

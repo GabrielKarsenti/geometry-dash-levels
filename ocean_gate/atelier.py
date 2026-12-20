@@ -291,8 +291,8 @@ class Stage(Canvas):
         self.alpha(0.002, self.veil, 0)
         self.alpha(0.002, hide, 0)
         for o in self.builtins:
-            if o[1] in COLLISION or o[1] in PORTALS or o[1] in SPEED:
-                g = self.veil if o[1] in PORTALS or o[1] in SPEED else hide
+            if o[1] in COLLISION or o[1] in PORTALS or o[1] in SPEED or o[1] == 747:
+                g = self.veil if o[1] in PORTALS or o[1] in SPEED or o[1] == 747 else hide
                 if g == self.veil:
                     assert 96 not in o and 135 not in o
                     o[96] = 1

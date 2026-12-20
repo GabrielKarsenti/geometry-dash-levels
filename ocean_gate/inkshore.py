@@ -95,7 +95,7 @@ def colours(ch):
 def hillside(p, idx):
     c = sweep()[idx]
     ch = biome(c.beat)
-    ink, deep, tone, edge, foam, leaf = colours(ch)
+    ink, deep, tone, edge, _foam, _leaf = colours(ch)
     w = c.radius
     seed = c.serial % 5
     u = -1 if seed % 2 else 1
@@ -205,12 +205,8 @@ def daybreak(p):
             p.dot(0, 0, 64.7, "ffa939", 5)
             p.dot(0, 0.61, 60.4, "ffd96d", 6)
             p.shape(1888, 0, 8, 73, 67, ("fff8c0", 0.83), 7)
-            shadow = p.group("paint | crescent")
-            p.alpha(0.003, shadow, 0)
-            p.alpha(0.77, shadow, 1, 4.8)
-            # Keep the eclipse outside the camera until its alpha has initialized.
-            p.dot(6.35, 485, 50.6, ("282644", 0.86), 8, g=shadow)
-            p.move(0.26, shadow, 0, -480, 0.26, ease=1)
+            # A single, unbroken face behind the first gate. Let only the
+            # horizon haze and horizontal reflections cross its lower rim.
             p.shape(1888, 0, -32, 138, 40, ("ff8739", 0.66), 9)
             arc(p, 0, 0, 32.6, 190, 305, 1.1, "fffbda", 9, n=12)
             for k in range(6):

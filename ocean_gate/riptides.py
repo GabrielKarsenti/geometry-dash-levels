@@ -34,11 +34,32 @@ SURGE = (
     (151.626, 0.462),
 )
 QUAY = ((47.5, 0.146), (49.25, 0.146))
-PHRASES = QUAY + REEF + SURGE
-# A vertical-only reset a few units inside the halo. At normal wave
-# speed the remaining 9 units lift the player to the exact centerline.
+COUNTER = ((119.875, 0.146), (120.375, 0.146))
+# A three-stroke descent in the last ship, then a water skim that
+# resets the vertical speed for the second long climb.
+TRILL = ((178.875, 0.11), (179.25, 0.23), (179.625, 0.264))
+PHRASES = QUAY + REEF + COUNTER + SURGE + TRILL
+
+# The change in each leaf's final travel is built into the physical
+# trigger before its visible timberwork is attached. Keep the final
+# automatic dash and the timing of all door openings unchanged.
+STROKES = {
+    1732: (-43, 43),
+    1736: (-49.5, 43.5),
+    1740: (-45.5, 41.5),
+    2161: (-65, 52),
+    2165: (-43, 43),
+    2169: (-49, 49),
+    2173: (-78, 62),
+    2177: (-43, 41),
+    2181: (-48, 25),
+    2185: (-39, 39),
+}
+
+# The native yellow outlet fixes the wave's height. Its last short rise
+# meets the dual sensor at the midpoint of the gold opening.
 SPLIT = 148.57
-LOCK_Y = 141.0
+WAVE_VIEW = ((144.38, -28), (152.08, 0))
 # These stable layout ordinals are the two lane stacks and their three
 # destinations, letters, board, controls, fail flash and recovery logic.
 CIRCUIT = frozenset((*range(518, 547), *range(861, 894), *range(1744, 1824), *range(1841, 1995)))
@@ -92,6 +113,24 @@ def seal(k, x, r):
     return [(x + r * a, 150 + r * lo, 150 + r * hi) for a, lo, hi in SEALS[k]]
 
 
+def final_ship(a):
+    a.taps.update((179, 179.5))
+    a.r.ship = sorted([x for x in a.r.ship if x[0] not in (179, 179.5)] + list(TRILL))
+    for j, (low, high) in STROKES.items():
+        for k, stroke in ((j, low), (j + 2, high)):
+            jaw, move = a.q[k], a.q[k + 1]
+            assert jaw[1] == 207 and move[1] == 901 and move[29] * stroke > 0
+            assert abs(move[29]) > abs(stroke) or j == 2181 and k == j
+            move[29] = stroke
+    # Separate the pin and hanging tip from the opening leaves. They
+    # catch a dropped third press and an overhold, respectively.
+    for j, beat, dy in ((1676, 180.15, 6), (1677, 180.46, 27)):
+        q, wheel = a.q[j], a.wheels[j]
+        q[2] = wheel.x = round(X(beat), 3)
+        q[3] += dy
+        wheel.y += dy
+
+
 def install(a):
     r = a.r
     assert len(r.musicboxes) == 2 and not r.wave
@@ -108,28 +147,44 @@ def install(a):
     a.remove.update(range(1600, 1620))
     r.dash[:] = [m for m in r.dash if not 144 < m[0] < 152]
     # Actual mode triggers split and reunite at zero relative displacement.
-    for template, beat, y, h in ((947, 148.57, 150, 1.65), (949, 151.54, 150, 1.78)):
+    for template, beat, y, h in ((947, SPLIT, 150, 1.18), (949, 151.54, 150, 1.78)):
         q = {**a.q[template], 2: round(X(beat), 3), 3: y, 129: h}
         r.items.append(Item(q[1], q[2], q[3], {13: 1, 128: 1, 129: h}))
         a.added.append(q)
-    # The destination belongs to a single, previously retired target
-    # group. This one-shot position trigger has no touch or spawn flag.
-    # Ignore X keeps the run in sync regardless of the entry height.
-    lock_x = round(X(SPLIT) - 21.5, 3)
-    target = {**a.q[1744], 2: lock_x, 3: LOCK_Y}
-    trigger = {
-        1: 3027,
-        2: lock_x,
-        3: 538,
-        20: 80,
-        36: 1,
-        51: int(target[57]),
-        352: 1,
-        354: 1,
+    # Frame the middle of the wave tunnel, then restore the camera during
+    # the returning spider's first landing. Both movements are eased.
+    for beat, offset in WAVE_VIEW:
+        a.added.append(
+            {
+                1: 1916,
+                2: round(X(beat), 3),
+                3: 727,
+                20: 80,
+                36: 1,
+                28: 0,
+                29: offset,
+                10: 0.65,
+                30: 1,
+                85: 2,
+                64: 1,
+                67: 1,
+            }
+        )
+    # A 747 serializes its paired yellow exit as the vertical distance
+    # in property 54. Do not place a second loose yellow decoration.
+    mouth = {
+        1: 747,
+        2: round(X(SPLIT) - 22.5, 3),
+        3: 140,
+        20: 0,
+        13: 1,
+        54: 6,
         64: 1,
         67: 1,
+        128: 0.75,
+        129: 1.18,
     }
-    a.added.extend((target, trigger))
+    a.added.append(mouth)
     r.musicboxes.clear()
     r.blocks[:] = [
         s
@@ -146,8 +201,16 @@ def install(a):
     # The old landing at beat 152 was short. Give the returning spider
     # enough space to settle *before* the next upside-down teleport.
     a.resize(547, left=X(152.305))
+    final_ship(a)
     a.p.ribs = {}
     carve(a)
+    # Keep both rings after the physical banks in the source table. No
+    # extra pad or buffered auto-jump can fire the second, downward stroke.
+    for (beat, _), (kind, y, scale) in zip(COUNTER, ((36, 83, 1.24), (1330, 152, 1.25)), strict=True):
+        x = round(X(beat), 3)
+        style = {20: 0, 64: 1, 67: 1, 32: scale}
+        r.items.append(Item(kind, x, y, style))
+        a.added.append({1: kind, 2: x, 3: y, **style})
     r.wave = list(REEF + SURGE)
 
 
@@ -377,76 +440,76 @@ def carve(a):
         (144.49, 267),
         (144.546, 227),
         (144.67, 177),
-        (144.87, 133),
-        (145.11, 91),
-        (145.21, 109),
-        (145.41, 179),
-        (145.64, 252),
-        (145.74, 280),
+        (144.87, 108),
+        (145.11, 61),
+        (145.21, 85),
+        (145.41, 136),
+        (145.64, 202),
+        (145.74, 238),
     )
     wall(
         "red tide",
         1,
-        (145.39, 4),
-        (145.63, 80),
-        (145.84, 130),
-        (145.99, 79),
-        (146.087, 72),
-        (146.23, 132),
-        (146.418, 172),
-        (146.54, 135),
-        (146.702, 66),
-        (146.88, 5),
+        (145.39, 32),
+        (145.63, 106),
+        (145.84, 159),
+        (145.99, 111),
+        (146.087, 109),
+        (146.23, 160),
+        (146.418, 205),
+        (146.54, 171),
+        (146.702, 113),
+        (146.88, 44),
     )
     wall(
         "flare",
         -1,
-        (145.90, 264),
-        (146.04, 225),
-        (146.15, 234),
-        (146.387, 305),
-        (146.569, 281),
-        (146.655, 242),
-        (146.964, 170),
-        (147.16, 225),
-        (147.289, 191),
-        (147.58, 115),
-        (147.75, 103),
+        (145.90, 238),
+        (146.04, 189),
+        (146.15, 220),
+        (146.387, 291),
+        (146.569, 252),
+        (146.655, 221),
+        (146.964, 144),
+        (147.16, 202),
+        (147.289, 160),
+        (147.58, 83),
+        (147.75, 61),
     )
     wall(
         "fin",
         1,
-        (146.942, 3),
-        (147.055, 42),
-        (147.148, 83),
-        (147.208, 77),
-        (147.272, 39),
-        (147.388, 4),
+        (146.942, 36),
+        (147.055, 80),
+        (147.148, 112),
+        (147.208, 97),
+        (147.272, 72),
+        (147.388, 19),
     )
     # The falling edge offers a quarter-beat of open water before
     # the mirrored rise. The gate meets two sockets on the same axis.
     wall(
         "crest",
         -1,
-        (147.83, 112),
-        (148.00, 95),
-        (148.115, 115),
-        (148.265, 169),
-        (148.455, 219),
-        (148.527, 231),
-        (148.643, 244),
-        (148.775, 285),
+        (147.83, 72),
+        (148.00, 57),
+        (148.115, 93),
+        (148.265, 140),
+        (148.455, 190),
+        (148.527, 207),
+        (148.643, 239),
+        (148.775, 281),
         (148.862, 311),
     )
     wall(
         "fold 0 1",
         1,
-        (148.245, 2),
-        (148.371, 21),
-        (148.476, 51),
-        (148.527, 69),
-        (148.64, 54),
-        (148.757, 18),
+        (148.245, 18),
+        (148.371, 52),
+        (148.476, 79),
+        (148.527, 93),
+        (148.64, 72),
+        (148.757, 26),
         (148.833, 1),
     )
     # A long hollow holds the first mirrored stroke open. After the
@@ -554,7 +617,10 @@ def carve(a):
 def finish(p, r):
     assert not r.musicboxes and CIRCUIT <= set(p.excised)
     assert not {1812, 1049}.intersection(q[1] for q in p.ob)
-    assert sum(q[1] == 3027 for q in p.ob) == 1
+    assert not any(q[1] == 3027 for q in p.ob)
+    assert sum(q[1] == 1916 for q in p.ob) == 2
+    (mouth,) = (q for q in p.ob if q[1] == 747)
+    assert mouth[54] == 6 and abs(mouth[2] - X(SPLIT) + 22.5) < 0.002
     for (b, _), y in zip(QUAY, (58, 73), strict=True):
         r.marks.append((X(b), y, 42, "jump"))
     assert sum(q[1] == 660 for q in p.ob) == 2

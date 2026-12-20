@@ -206,7 +206,7 @@ LINTELS = {
     987: 229,
     1049: 68,
     1050: 114,
-    2205: 222,
+    2205: 207,
     2206: 241,
     925: 94,
     927: 95,
@@ -229,6 +229,11 @@ def crossing(p, keys):
     up = (high + low) / 2 < 177
     span = (xs[-1] - xs[0]) / 2
     w = span + (34.5 if len(keys) > 1 else 32.5)
+    if basekey == 2205:
+        # The split is on the leading edge of the sensor. Register the
+        # posts there so both outgoing trails clear the right-hand eave.
+        cx -= 12.5
+        w = 27
     if basekey == 1018:
         # The player enters high and drops onto a gravity orb inside the
         # last bay. Extend the right jamb beyond the orb and its halo.
@@ -242,8 +247,12 @@ def crossing(p, keys):
     h = max(min(85, (45 if q[1] in PORTALS else 29) * q.get(129, 1)) for q in qs)
     roof_y = LINTELS.get(basekey, high + max(52, h + 6))
     sole_y = min(roof_y - 118, low - max(47, h + 1))
+    if basekey == 2205:
+        # Both shoulders of the cut meet the wave banks at the split.
+        # Continue the narrower feet into the floor on their own piles.
+        sole_y = 93
     height = roof_y - sole_y
-    if up:
+    if up and basekey != 2205:
         height = max(height, roof_y + 22)
         sole_y = roof_y - height
     start = len(p.ob)
@@ -258,7 +267,7 @@ def crossing(p, keys):
             i = q[1]
             # When two contacts lie closer than a single carving, ease the
             # crests apart but leave the light shaft on the physical sensor.
-            x = xs[n] - cx
+            x = 0 if j == 2205 else xs[n] - cx
             seat = x
             if len(keys) == 2 and span < 19.6:
                 seat = 19.6 * (-1 if n == 0 else 1)
@@ -299,7 +308,7 @@ def crossing(p, keys):
                 thresholds.slipstream(p, j, i, X.beat(x), hue, SPEED[i][1], q.get(129, 1) * 16 + 3)
             else:
                 at = p.entries[i, round(x, 3)]
-                thresholds.wash(p, j, i, hue, at, 19, min(h, 45 * q.get(129, 1)))
+                thresholds.wash(p, j, i, hue, at, 15 if j == 2205 else 19, min(h, 45 * q.get(129, 1)))
         p.gate_effect[j] = (first, len(p.ob))
     end = len(p.ob)
     p.doorways[basekey] = (keys, cx, w, sole_y, roof_y, start, end)

@@ -11,7 +11,7 @@ from render_plan import ORBS, PORTALS, SPEED
 from .atelier import contents, shape_size
 from .drift import rebuild, stillwater
 from .footing import for_paint
-from .riptides import CIRCUIT, ENTRY, EXIT, PHRASES, REEF, RETIRED, SEALS, SURGE
+from .riptides import CIRCUIT, COUNTER, ENTRY, EXIT, PHRASES, REEF, RETIRED, SEALS, SURGE
 from .shoals import final, shifts
 
 
@@ -74,6 +74,8 @@ def compare(actual_lines):
         1504,
         1505,
         1514,
+        1516,
+        1517,
         1551,
         1568,
         1574,
@@ -94,23 +96,42 @@ def compare(actual_lines):
     }
     intended.update(set(range(1522, 1534)) - {1527})
     intended.update((574, 576, 2195))
+    for j in (1670, 1671):
+        intended.add(j)
+        assert a[j][1] == 1707 and 32887 < a[j][2] < 32896
+        assert d[j] == {**a[j], 2: 32854.0}
+    assert d[1069][2] - 34.5 - d[1670][2] > 34
     intended.update((1576, p.volley[1576].actor, 1620, 1621, 597, 510))
     intended.update((1008, 1484, p.volley[1484].actor, p.volley[1488].actor, p.volley[1492].actor))
     intended.update([*range(147, 158), 159, 160, 918])
+    from .riptides import STROKES, TRILL
+
+    intended.update((1676, 1677))
+    for j, (lo, hi) in STROKES.items():
+        for k, new_move in ((j + 1, lo), (j + 3, hi)):
+            assert d[k] == {**a[k], 29: new_move}
+            if a[k][29] != new_move:
+                intended.add(k)
+    assert all(abs(X.beat(d[j][2]) - at) < 0.001 for j, at in ((1676, 180.15), (1677, 180.46)))
     intended.update((1829, 1830, 1831, 1832, 1840))
     assert [d[j][371] for j in (1829, 1831, 1840)] == [0.696, 0.75, 0.699]
     assert all(abs(X.beat(d[j][2]) - t) < 0.001 for j, t in ((1830, 41.83), (1832, 79.15)))
     assert changed == intended, (changed - intended, intended - changed)
     assert CIRCUIT <= old - new and not r.musicboxes
     assert not {1812, 1049}.intersection(q[1] for q in d.values())
-    (alignment,) = [q for q in d.values() if q[1] == 3027]
-    assert alignment.get(352) == alignment.get(354) == 1
-    assert not alignment.get(11) and not alignment.get(62)
+    assert not any(q[1] == 3027 for q in d.values())
+    (pair,) = [q for q in d.values() if q[1] == 747]
+    assert pair[3] == 140 and pair[54] == 6 and pair[13] == 1
+    assert pair[2] + 5 < d[2205][2] - 12.5 and d[2205][3] == 150
+    assert d[2205][1] == 286 and d[2205][129] == 1.18
+    view = [(round(X.beat(q[2]), 3), q[29]) for q in d.values() if q[1] == 1916]
+    assert view == [(144.38, -28), (152.08, 0)]
     dropped = (
         CIRCUIT
         | RETIRED
         | {
             508,
+            611,
             1571,
             575,
             702,
@@ -130,7 +151,6 @@ def compare(actual_lines):
             1362,
             1363,
             1468,
-            1517,
             1521,
             2016,
             2041,
@@ -144,12 +164,20 @@ def compare(actual_lines):
     auto = {k for k in old - new if a[k][1] == 901}
     kept_tags = {g for q in d.values() for g in tags(q)}
     assert all(a[j][51] not in kept_tags for j in auto)
+    assert 611 not in new and a[611][1] == 207
+    assert d[1014][1] == 84 and row(d[1014]) == row(a[1014])
+    assert all(row(d[j]) == row(a[j]) for j in (610, 612, 613))
     assert old - new == dropped | auto, ((old - new) - dropped - auto, dropped - old)
     extra = [d[j][1] for j in sorted(new - old - p.ribs.keys())]
-    assert extra == [35, 10, 3624, 286, 287, 3621, 3027], extra
+    assert extra == [35, 10, 3624, 286, 287, 1916, 1916, 747, 36, 1330], extra
+    for j, beat, y in ((1517, 120.16, 22), (1516, 120.785, 124)):
+        x0, y0 = final(d[j], shifts(p))
+        assert abs(X(beat) - x0) < 0.002 and abs(y0 - y) < 0.002
     t0, t1 = set(c.touches), set(r.touches)
     assert t1 - t0 == set(PHRASES)
-    assert all(64 < b < 73 or 144 < b <= 152.125 or b in (14.5, 15.25, 38.25) for b, _ in t0 - t1)
+    assert all(
+        64 < b < 73 or 144 < b <= 152.125 or b in (14.5, 15.25, 38.25, 179, 179.5) for b, _ in t0 - t1
+    )
     assert r.touches == sorted(t1) and len(r.wave) == len(REEF) + len(SURGE)
     for j, beat, y, h in ENTRY + EXIT:
         q = d[j]
@@ -212,14 +240,18 @@ def compare(actual_lines):
         "retired": len(old - new),
         "retired_circuit": len(CIRCUIT),
         "retired_inputs": sorted(t for t, _ in t0 - t1),
-        "added_holds": len(REEF + SURGE),
+        "added_holds": len(REEF + SURGE + TRILL),
+        "ship_trill": list(TRILL),
+        "tightened_ship_gates": len(STROKES),
         "quay": list(PHRASES[:2]),
+        "counter": list(COUNTER),
         "waves": [list(REEF), list(SURGE)],
         "changed": sorted(changed),
         "split_platforms": len(p.tiles),
         "attempted_attacks": len(p.volley),
         "wave_throws_removed": sorted(QUIET),
         "fish_shift": [24, -28],
+        "final_approach_separation": round(d[1069][2] - 34.5 - d[1670][2], 2),
     }
 
 

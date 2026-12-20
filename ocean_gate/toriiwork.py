@@ -15,7 +15,7 @@ FINISHES = {
 }
 
 
-FERRULES = {1674: 1734, 1677: 2171, 1679: 1738}
+FERRULES = {1674: 1734, 1679: 1738}
 
 
 def stiles(p, u, w, length, material, run, gate):

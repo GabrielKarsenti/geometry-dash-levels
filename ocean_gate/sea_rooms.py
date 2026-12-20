@@ -182,9 +182,9 @@ def opening(p):
     from . import bay
 
     bay.overture(p)
-    # A single shore stays in place while the sun goes into eclipse.
+    # The sky deepens as the sun sinks toward the water.
     with plane_in(p, "blue hour", -134, drift=0, layer=18):
-        shade = p.group("eclipse | breath")
+        shade = p.group("inlet | blue hour")
         p.alpha(0.01, shade, 0)
         p.alpha(3.11, shade, 0.62, 4.81)
         p.alpha(10.76, shade, 0.21, 4.27)
