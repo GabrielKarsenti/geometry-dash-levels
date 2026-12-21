@@ -6,6 +6,7 @@ filaments are used where a player can pass *behind* an anchored object.
 """
 
 from dataclasses import dataclass
+from itertools import pairwise
 from math import ceil
 
 import numpy as np
@@ -61,8 +62,18 @@ class Root:
     body: tuple
 
 
-def column(p, idx, u, w, b, kind, *, seed=None):
-    """Local (0, 0) is inside the socket, with positive u facing up."""
+# A mooring line is a real, continuous support, but it is scenery. It takes the
+# same soft shadow as the sky plane, so no line can be read as an edge.
+MOORING = ("020a1a", 0.26)
+
+
+def column(p, idx, u, w, b, kind, *, seed=None, neck=0, lacquer=None, soft=False):
+    """Local (0, 0) is inside the socket, with positive u facing up.
+
+    A stem swells into the carving at depth `neck`. A lacquered strut is the
+    lower half of a gate post and keeps the timber of the gate itself. A soft
+    strut continues below a landing that already carries the post.
+    """
     x0, y0 = p.ox, p.oy
     ink, shade, face, rim, brass, pearl = wood(b)
     start = len(p.ob)
@@ -88,10 +99,28 @@ def column(p, idx, u, w, b, kind, *, seed=None):
     def wedge(a, c, e, col, z):
         tri(p, (a[0], -u * a[1]), (c[0], -u * c[1]), (e[0], -u * e[1]), col, z)
 
-    run(0, w, ink, 0, True)
-    # A braided cord and a knotted ferrule. The narrow type can cross in
-    # the distance without ever looking like a vertical contact face.
-    if kind in ("cord", "pendant", "wire"):
+    soft = soft or kind == "thread"
+    run(0, w, MOORING if soft else ink, 0, True)
+    if soft:
+        pass
+    elif lacquer is not None:
+        # The gate post carries on in its own timber, without a second joint.
+        red, dark = lacquer
+        run(-0.05 * w, 0.80 * w, dark, 1)
+        run(-0.13 * w, 0.50 * w, red, 2)
+    elif kind == "stem":
+        # One quiet shaft. Its trumpet mouth is part of the carving above, and
+        # a single long reflection fades before it reaches the water.
+        run(-0.06 * w, 0.62 * w, shade, 1)
+        flare = min(46, 15 + w * 2.6)
+        for f, col, z in ((1, ink, 3), (0.62, face, 4)):
+            mouth = [(0.90, -3), (0.64, 0.32), (0.5, 1)]
+            pts = [(f * w * x, neck + (y if y < 0 else y * flare)) for x, y in mouth]
+            for (xa, ya), (xb, yb) in pairwise(pts):
+                wedge((-xa, ya), (xa, ya), (xb, yb), col, z)
+                wedge((-xa, ya), (xb, yb), (-xb, yb), col, z)
+        p.shape(3624, -0.20 * w, -u * (neck + flare * 1.2), 0.24 * w, flare * 2.3, rim, 5)
+    elif kind in ("cord", "pendant", "wire"):
         run(-w * 0.09, w * 0.48, brass if kind == "wire" else pearl, 1)
         if kind != "wire":
             for d0 in (9, 56 + (idx % 4) * 12):
@@ -189,7 +218,8 @@ def column(p, idx, u, w, b, kind, *, seed=None):
                 line((a, 20), (a - s * 7, 13), 1, brass, 9)
     from .seaworks import tailpiece
 
-    tailpiece(p, idx, u, w, b, kind)
+    if kind not in ("thread", "stem"):
+        tailpiece(p, idx, u, w, b, kind)
     p.roots.append(Root(idx, kind, u, x0, y0, y0 - u * reach, w, (start, len(p.ob)), tuple(body)))
 
 
@@ -312,97 +342,50 @@ def corbel(p, j, u, w, h, b, seed):
 
 
 def moon_bridge(p, j, b, w):
-    """The opening shot. Look through the bronze arch back into the bay."""
-    a = w * 0.429
-    ink, shade, face, rim, brass, pearl = QUAY
+    """The opening shot. One clean bronze arch with the bay behind it."""
     from math import cos, pi, sin
 
+    from .atelier import taper
+
+    a = w * 0.385
+    ink, shade, face, _rim, _brass, _pearl = QUAY
     for s in (-1, 1):
         with p.place(a * s):
-            column(p, j, 1, 34, b, "post")
-            p.rect(0, -42, 41, 12, ink, 8)
-            p.rect(0, -38, 38, 2.4, brass, 9)
-            p.rect(0, -47, 36, 1.8, rim, 9)
-            p.rect(0, -104, 39, 9, ink, 8)
-            p.rect(0, -102, 35, 1.8, brass, 9)
-            for i in (-1, 1):
-                tri(p, (i * 17, -46), (i * 26, -46), (i * 17, -68), shade, 7)
-                p.line(i * 22, -46, i * 15, -58, 1.6, brass, 9)
-
-    def ring(j, r, dr):
-        t = j * pi / 22
-        return ((a - 12 + r) * cos(t), -116 + (76 + dr) * sin(t))
-
-    # Long stones are threaded by two different strips of reflected light.
-    for i in range(22):
-        pt = ring(i, -1, 0)
-        pt1 = ring(i + 1, -1, 0)
-        far = ring(i, 14, 15)
-        far1 = ring(i + 1, 14, 15)
-        if i < 10 or i >= 12:
-            tri(p, far, far1, (far[0], -3), ink, 3)
-            tri(p, far1, (far[0], -3), (far1[0], -3), ink, 3)
-        tri(p, pt, pt1, far, shade, 4)
-        tri(p, pt1, far1, far, face if i % 3 else shade, 4)
-        p.line(*pt, *pt1, 5.4, ink, 6)
-        p.line(*pt, *pt1, 1.7, brass, 7)
-        p.line(*far, *far1, 3.5, ink, 6)
-        p.line(*far, *far1, 1.3, rim, 7)
-        if i % 2 == 0:
-            p.line(*far, *pt, 1.8, ink, 8)
-            p.line(*ring(i, 10, 12), *ring(i, 6, 8), 1.08, pearl, 9)
-    for s in (-1, 1):
-        for k in range(3):
-            x = s * (98 + k * 15)
-            y = -27 - (k + 1) ** 2 * 1.9
-            p.line(x, -6, x, y, 4, face, 5)
-            p.line(x + s * 2, -11, x + s * 2, y, 1.1, brass, 6)
-    # The same gold mark returns on the ship's final gate.
-    p.rect(0, -22, 5, 39, ink, 7)
-    gem(p, 0, -33, 36, 41, ink, 8)
-    gem(p, 0, -33, 30, 35, brass, 9)
-    gem(p, 0, -33, 25, 31, face, 10)
-    gem(p, 0, -33, 13, 19, pearl, 11)
-    p.line(0, -49, 0, -75, 1.7, brass, 9)
-    gem(p, 0, -70, 9, 15, ink, 10)
-    gem(p, 0, -70, 5, 11, "ffac61", 11)
-    p.glow(0, -56, 68, 48, "fe7f40", 9, 0.32)
+            column(p, j, 1, 16, b, "stem", neck=8)
+    # A single slender ring springs from one pier to the other.
+    ring = [((a - 6) * cos(pi * i / 16), -112 + 91 * sin(pi * i / 16)) for i in range(17)]
+    for i, (q, r) in enumerate(pairwise(ring)):
+        for t, col, z in ((9.5, ink, 6), (5.6, face if i < 8 else shade, 7)):
+            p.line(*q, *r, t, col, z)
+    taper(p, [(x * 1.012, y + 2.4) for x, y in ring], [0.5] + [1.5] * 15 + [0.5], p.lights["leaf"], 8)
 
 
 def platform(p, j, b, w, h, u, span=False):
     """The origin is the active surface, including the launch deck."""
-    from .lantern_quay import STILTS
+    from .breakwater import mounts, recipe
 
-    rib = j in p.ribs
-    empty = j < 0 or rib or local_clearance(p.builtins[j], w, u, j)
-    seed = round(b * 5) + round(w * 0.25)
-    with p.place(y=-u * min(h * 0.42, 10.5), z=-150 - p.z, layer=38):
-        if not empty:
-            for s in (-1, 1) if w > 60 else (0,):
-                with p.place(s * w * 0.34, -u * min(11, h * 0.25)):
-                    column(p, j, u, 2.2, b, "cord")
-        elif j in STILTS:
-            for k, offset in enumerate(STILTS[j]):
-                with p.place(x=offset * w):
-                    width = 18.25 if j in (574, 576) else min(23, w * 0.262)
-                    column(p, j, u, width, b, "post", seed=seed + k)
-        elif j == p.launch_index:
+    if j == p.launch_index:
+        with p.place(y=-u * 4, z=-150 - p.z, layer=38):
             moon_bridge(p, j, b, w)
-        elif rib or b >= 176:
-            column(p, j, u, w, b, "rib" if rib else "gatehouse" if b >= 176 else "quay", seed=seed)
-        elif 41 <= w < 222 and (seed + j) % 6 != 3:
-            corbel(p, j, u, w, h, b, seed)
-        elif w > 70 and (span and w < 106 or seed % 8 in (1, 6)):
-            for s in (-1, 1):
-                with p.place(s * w * 0.316):
-                    column(p, j, u, min(21, w * 0.164), b, "post", seed=seed)
-        elif w < 34 and h < 40:
-            column(p, j, u, min(17, w * 0.58), b, "standard", seed=seed)
-        else:
-            stone = seed % 3 == 2 or 96 < b < 128
-            column(
-                p, j, u, w if stone or w < 54 else w * 0.88, b, "ashlar" if stone else "quay", seed=seed
-            )
+        return
+    style, _, d = recipe(w, h, u, b, j, span)
+    clear = j < 0 or local_clearance(p.builtins[j], w, u, j)
+    top = min(1.4, d * 0.06)
+    with p.place(y=-u * top, z=-150 - p.z, layer=38):
+        for k in mounts(style, w, j):
+            with p.place(x=k * w):
+                if span or not clear or style == "gate beam":
+                    # Free lanterns and rope are moored from far away. A ridge
+                    # is carried by the posts of its own gate.
+                    column(p, j, u, 0.8, b, "thread")
+                elif style == "bud":
+                    # These thin pillars are solid all the way out of frame.
+                    column(p, j, u, min(7.6, w * 0.19), b, "stem", neck=d - top)
+                elif u < 0:
+                    column(p, j, u, max(3.6, min(6.2, w * 0.040)), b, "stem", neck=d - top)
+                else:
+                    wide = 8.6 if b < 16 else 10.4
+                    column(p, j, u, max(5.4, min(wide, w * 0.078)), b, "stem", neck=d - top)
 
 
 def weight(p, j, c, k):
@@ -426,29 +409,40 @@ def weight(p, j, c, k):
             column(p, j, u, 6.4, c.beat, "strut")
         return
     with p.place(y=-u * 0.16 * r, z=-122, layer=38):
-        if c.both or not safe or knot or r < 9 or c.y > 161 and u < 0 and j % 3:
-            column(p, j, u, 2.7 if r < 16 else 3.2, c.beat, "pendant")
-        elif k in ("eave", "surf") and r > 17:
-            column(p, j, u, r * 1.15, c.beat, "ashlar")
-        elif k in ("quill", "barb", "fan", "lance", "eave") and r >= 15:
-            column(p, j, u, min(18.2, r * 0.72), c.beat, "standard")
+        if c.beat >= 176:
+            # The last flight keeps its solid masts and hanging lamps.
+            if c.both or not safe or knot or r < 9 or c.y > 161 and u < 0 and j % 3:
+                column(p, j, u, 2.7 if r < 16 else 3.2, c.beat, "pendant")
+            else:
+                column(p, j, u, max(4.7, min(13, r * 0.56)), c.beat, "strut")
+        elif u > 0 and safe and not c.both and not knot and r >= 12 and c.beat >= 16:
+            column(p, j, u, min(6.4, r * 0.30), c.beat, "stem", neck=0.84 * r)
         else:
-            column(p, j, u, max(4.7, min(13, r * 0.56)), c.beat, "strut")
+            column(p, j, u, 0.8, c.beat, "thread")
+
+
+def seated(p, j, h, u):
+    """True where a spine stands directly on the face of a landing."""
+    q = p.builtins[j]
+    base = q[3] - u * h * 0.5
+    return any(
+        o[1] == 207
+        and abs(o[2] - q[2]) <= o.get(128, 1) * 15 + 2
+        and abs(o[3] + u * o.get(129, 1) * 15 - base) < 1.6
+        for o in p.builtins
+    )
 
 
 def spike(p, j, b, w, h, u):
     with p.place(y=-u * 0.28 * h, z=-141, layer=38):
-        if not local_clearance(p.builtins[j], w * 0.72, u, j):
-            column(p, j, u, 2, b, "cord")
-        elif w > 19.4 and j % 4 == 2:
-            column(p, j, u, 0.86 * w, b, "ashlar")
+        if b < 16 or seated(p, j, h, u) or not local_clearance(p.builtins[j], w * 0.72, u, j):
+            column(p, j, u, 0.8, b, "thread")
         else:
-            column(p, j, u, min(w * 0.46, 12), b, "strut")
+            column(p, j, u, min(w * 0.26, 5.6), b, "stem", neck=0.22 * h)
 
 
 def tether(p, j, b, y, h, portal=False):
-    # Tie top-mounted portals up and low ones down. Hanging orbs remain
-    # much finer than any lethal silhouette, with no new gameplay contacts.
+    # Orbs float in open water. Only a soft mooring line leaves the frame.
     u = 1 if y < 90 else -1
     with p.place(0, -u * h * 0.81, z=-174, layer=38):
-        column(p, j, u, 2.82 if portal else 1.57, b, "cord" if portal else "wire")
+        column(p, j, u, 0.8, b, "thread")

@@ -116,9 +116,11 @@ def prepare(p):
     p.height = tmp.height
     p.spin = tmp.spin
     p.bands = list(zip(*HEIGHTS))
+    from .camera_motion import read
     from .landing import projection
 
     projection(p, HEIGHTS)
+    p.extra_pan = read(p)
     # The numeric groups here are compact. Rebind remaining contacts by row,
     # never by the diagnostic group numbers.
     for j, o in enumerate(p.ob):

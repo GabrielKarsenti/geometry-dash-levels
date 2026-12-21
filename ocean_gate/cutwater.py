@@ -330,7 +330,7 @@ def record(q, b, name, two):
 
         p.islets = getattr(p, "islets", [])
         for _ in range(1 + int(two and q.d > 35)):
-            p.islets.append((round(b, 3), q.w, q.w, biome(b), q.step == -1))
+            p.islets.append((round(b, 3), q.w, q.w, biome(b), q.step < 0))
 
 
 def course(p, w, h, u, b, j, both):

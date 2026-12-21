@@ -2,19 +2,17 @@
 
 
 def projection(p, base):
-    # Preview the game's natural follow above ground. There is no opening
-    # camera offset, custom zoom or transfer trigger in the exported level.
+    # The natural follow is the base for the separate recorded camera track.
     points = [(0, 147), (1.66, 147), (2.9, 162), (5, 160), (6.18, 128), (9.25, 139)]
     p.bands = list(zip(*points, *base[2:]))
 
 
 def launch(p, w):
-    """A single floating front above the first reflection."""
+    """A pierced bronze causeway above the first reflection."""
     from .drift import DRAFT, LEFT, RIGHT
-    from .cutwater import entry
+    from .breakwater import course
 
     assert abs(w - (RIGHT - LEFT)) < 0.001 and DRAFT == 24
-    p.rect(0, -DRAFT * 0.5, w, DRAFT, ("092637", 0.04), 0)
-    entry(p, w)
+    course(p,w,DRAFT,1,0,1)
     p.islets = getattr(p, "islets", [])
     p.islets.append((0, w, w, "opening", True))

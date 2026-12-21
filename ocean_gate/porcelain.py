@@ -11,12 +11,11 @@ import numpy as np
 from layout import X
 
 from .atelier import simulation
-from .cutwater import course
+from .breakwater import course
 
 
 def face(p, w, h, u, b, j, span=False):
-    """Expose the uncarved extent of a tall wall in faint, dark glass."""
-    p.rect(0, 0, w, h, ("092b43", 0.16 if span or h <= 28 else 0.055), 0, hd=False)
+    """Draw only the shaped opening and the boundary of each usable face."""
     with p.place(0, u * h * 0.5, z=3):
         course(p, w, h, u, b, j, span)
 
@@ -52,6 +51,7 @@ def beaches(p):
     p.roots = []
     p.pylons = []
     p.runways = []
+    p.landing_edges = {}
     p.springs = []
     for a, b in joined(coverage, 6):
         n = ceil((b - a) / 260)
@@ -64,7 +64,8 @@ def beaches(p):
                 from .pilings import platform
 
                 beat = X.beat(x)
-                platform(p, -1 - len(p.runways), beat, hi - lo, 36, 1)
+                number = -1 - len(p.runways)
+                platform(p, number, beat, hi - lo, 36, 1)
                 first = len(p.ob)
-                course(p, hi - lo, 36, 1, beat, -1, False)
+                course(p, hi - lo, 36, 1, beat, number, False)
                 p.runways.append((lo, hi, first, len(p.ob)))

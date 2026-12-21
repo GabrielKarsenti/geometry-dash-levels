@@ -51,7 +51,7 @@ def wash(p, idx, i, c, at, w, h):
     # A shaft of light, followed by a brief splash inside the open bay.
     with p.place(z=-18, g=breath):
         p.glow(0, 0, 4.8 * w, 2.88 * h, c, 0, 0.42)
-        p.rect(0, 0, 1.72 * w, 1.75 * h, (c, 0.071, True), 1)
+        p.glow(0, 0, 1.58 * w, 1.63 * h, c, 1, 0.24)
     with p.place(z=-14, g=chase):
         p.glow(0, 0, 2.37 * w, 2.76 * h, cold, 1, 0.55)
         for side in (-1, 1):

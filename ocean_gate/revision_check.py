@@ -9,8 +9,8 @@ from safe import sha
 from .atelier import APPROVED, TITLE, contents
 from .check_riptides import compare
 
-PREVIOUS = "SunsetW15A"
-ANCHOR = "1a79623edc83d133c8b66a6688f10f0d2698215c6b974d20970d7e776986cc01"
+PREVIOUS = "SunsetW16A"
+ANCHOR = "64f2be01311a25b7b6a5cd3247cee8fc11be6c332d1be25cc71c29a2e8b9eba4"
 
 
 def read_info(label, kind):
@@ -18,7 +18,7 @@ def read_info(label, kind):
 
 
 def verify(label):
-    assert __debug__ and label == "SunsetW16A"
+    assert __debug__ and label == "SunsetW17A"
     old = Path("build", PREVIOUS + ".gmd")
     new = Path("build", label + ".gmd")
     assert sha(old.read_bytes()) == ANCHOR
@@ -63,20 +63,16 @@ def verify(label):
         }
         for v in (PREVIOUS, label)
     ]
-    assert len(keys) == 188 and len(inputs) == plan["count"] == 183
-    assert sorted(t for t, d in keys - inputs) == edits["retired_inputs"]
-    assert sorted(inputs - keys) == [
-        tuple(row)
-        for phrase in [
-            edits["quay"],
-            edits["waves"][0],
-            edits["counter"],
-            edits["waves"][1],
-            edits["ship_trill"],
-        ]
-        for row in phrase
-    ]
-    assert len(keys & inputs) == 161
+    assert keys==inputs and len(inputs) == plan["count"] == 183
+    assert Path("build",PREVIOUS+"Projected.clicks").read_bytes()==Path("build",label+"Projected.clicks").read_bytes()
+    assert a["grounded_feet"]==98 and a["gates"]==49
+    from .intervals import PRUNED, RELIEF
+    assert a["breakwater"]["retired_obstacles"] == sorted(PRUNED)
+    assert a["breakwater"]["resized_hazards"] == sorted(RELIEF)
+    cam = read_info(label,"camera")
+    assert cam["raw"] == token and cam["inputs"]==183
+    assert all(cam[k]==v for k,v in a["camera_motion"].items())
+    assert cam["dual_axis_held"]
     assert edits["tightened_ship_gates"] == 10 and len(edits["ship_trill"]) == 3
     replay = read_info(label + "Projected", "rehearsal")
     assert replay == a["physics"] and replay["input"]["course"] == projected
@@ -102,8 +98,11 @@ def verify(label):
         "all_unrelated_rows_protected": True,
         "retained_input_times_exact": True,
         "retained_inputs": len(keys & inputs),
-        "new_holds": edits["added_holds"],
-        "new_jumps": len(edits["quay"]),
+        "new_holds": 0,
+        "new_jumps": 0,
+        "open_changes": a["breakwater"],
+        "supports": a["grounded_feet"],
+        "camera": a["camera_motion"],
         "physical_edits": edits,
         "offline_runs": replay["cleared"],
         "timing": plan["plan"],

@@ -79,12 +79,17 @@ def framing(p):
     """Check before entry triggers fire, and the curtain call under different HUDs."""
     ground = [o for o in p.ob if o[1] == 2899 and o[2] <= 1]
     assert len(ground) == 1 and ground[0][161] == ground[0][532] == 1
-    keys = [q for q in p.ob if q[1] == 1916]
+    keys = [q for q in p.ob[:p.start_rows] if q[1] == 1916]
     assert [(round(X.beat(q[2]), 3), q[29]) for q in keys] == [(144.38, -28), (152.08, 0)]
     assert all(q.get(28, 0) == 0 and q[10] == 0.65 and q[30] == 1 and q[85] == 2 for q in keys)
     from .drift import DRAFT, LEFT, RIGHT, START_Y, TOP
 
-    launch = p.ob[p.row_by_slot[p.launch_index]]
+    from .footing import for_paint
+
+    table = [None]*len(p.builtins)
+    for slot, i in p.row_by_slot.items():
+        table[slot] = p.ob[i]
+    launch = for_paint(p, table)[p.launch_index]
     assert launch[1] == 207 and launch[3] == TOP - DRAFT / 2
     assert abs(launch[128] * 30 - (RIGHT - LEFT)) < 0.001
     assert abs(launch[129] * 30 - DRAFT) < 0.001
@@ -176,5 +181,5 @@ def framing(p):
         "nearest_cut_before_triggers": round(nearest, 2),
         "floating_platform": [LEFT, RIGHT, TOP],
         "spawn_y": START_Y,
-        "camera_y_change": 0,
+        "opening_pan_y": [q[29] for q in p.ob[p.start_rows:] if q[1]==1916 and X.beat(q[2])<16],
     }

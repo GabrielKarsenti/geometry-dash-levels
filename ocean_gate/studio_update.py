@@ -29,10 +29,10 @@ def run(name, directory, apply=False):
     if not apply:
         receipt = verify(name)
         assert receipt["retained_input_times_exact"] and receipt["offline_runs"] == 106
-        assert receipt["new_holds"] == 18 and receipt["new_jumps"] == 2
-        assert receipt["retained_inputs"] == 161 and len(receipt["cuts"]) == 4
+        assert receipt["new_holds"] == receipt["new_jumps"] == 0
+        assert receipt["retained_inputs"] == 183 and len(receipt["cuts"]) == 4
         print(
-            "Checked both waves, the dive, the final ship and all 161 retained timings. The game save was left alone."
+            "Checked 49 gates, the camera and all 183 input timings. The game save was left alone."
         )
         return
     try:
@@ -60,7 +60,7 @@ def run(name, directory, apply=False):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("label", choices=["SunsetW16A"])
+    ap.add_argument("label", choices=["SunsetW17A"])
     ap.add_argument("folder", type=Path)
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()

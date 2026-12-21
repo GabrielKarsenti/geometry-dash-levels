@@ -107,6 +107,9 @@ def project_course(p, header, rows):
     assert list(map(row, stripped)) == actual_lines
     from .check_riptides import measure
 
+    from .waterline_check import verify_edits
+
+    p.edits = verify_edits(actual_lines)
     p.physical_delta = measure(p, rows, actual_lines)
     p.jaw_checks = surgecheck.locks(p, rows)
     return unpack(projection["k4"].encode()).encode()
@@ -123,7 +126,8 @@ def replay(label, restored):
 
 def live_runs(label, digest):
     """Check actual test evidence. A planned stop is never verification."""
-    trials = Path(__file__).resolve().parents[2] / "Undercurrent" / "Trials"
+    trials = Path(__file__).resolve().parents[2] / "Breakwater" / "Trials"
+    reference = trials.parents[1] / "Undercurrent" / "Trials"
     runs = []
     for record in sorted(trials.glob("t*/result.json")):
         meta = json.loads(record.read_text())
@@ -146,7 +150,7 @@ def live_runs(label, digest):
                     assert im.width == 813 and 540 <= im.height <= 542
                     return np.asarray(im.convert("RGB").crop((161, 121, 657, 167))).astype(float)
 
-            completed = bool((abs(banner(score) - banner(trials / "t067" / "score.png"))).mean() < 18)
+            completed = bool((abs(banner(score) - banner(reference / "t067" / "score.png"))).mean() < 18)
 
             # If the ending resumes after a pause, the large completion
             # banner can be captured before the summary panel opens.
@@ -165,7 +169,7 @@ def live_runs(label, digest):
                     glyphs = Image.fromarray(tight.astype("uint8") * 255)
                     return np.asarray(glyphs.resize((500, 45))) > 128
 
-                with Image.open(trials / "t067" / "score.png") as ref:
+                with Image.open(reference / "t067" / "score.png") as ref:
                     gold = lettering(ref, (161, 116, 657, 181))
                 with Image.open(folder / "end.png") as end:
                     assert end.width == 813 and 540 <= end.height <= 542
@@ -236,9 +240,11 @@ def inspect(label, simulate=False):
     coda = verify_cut(p, rows)
     assert all(math.isfinite(v) for o in rows for k, v in o.items() if k != 57)
     assert not any(o[1] in (31, 1933) for o in rows)
-    assert {o[1] for o in after} == ART | VISUAL | LIGHT | {3604, 33, 1612, 3600, 2904, 2905}
+    assert {o[1] for o in after} == ART | VISUAL | LIGHT | {3604, 33, 1612, 3600, 2904, 2905, 1913, 1916}
     assert not p.route.musicboxes and not any("memory" in k.lower() for k in p.labels)
-    assert not [o for o in after if o[1] == 1913]
+    from . import camera_motion, waterline_check
+
+    camera = camera_motion.check(p, rows)
     anchors = {o[51] for o in before if o[1] in (901, 1007)}
     channels, pulses = set(), []
     movers = defaultdict(list)
@@ -301,6 +307,8 @@ def inspect(label, simulate=False):
                 continue
             if v == 1913:
                 assert set(o) <= {1, 2, 3, 10, 20, 30, 36, 85, 371}
+            elif v == 1916:
+                assert set(o) == {1, 2, 3, 10, 20, 28, 29, 30, 36, 64, 67, 85}
             elif v in VISUAL:
                 assert p.original_groups < o[51] <= p.ng
                 if 71 in o:
@@ -342,6 +350,8 @@ def inspect(label, simulate=False):
         if o[1] == 1707:
             cut = p.temper[k]
             point_gaps[cut.design].append(check_tooth(k, o, parts, cut))
+        elif k in p.landing_edges:
+            assert waterline_check.edges(p,k,o,parts)
         elif o[1] in COLLISION:
             from .surgecheck import edge
 
@@ -368,6 +378,7 @@ def inspect(label, simulate=False):
         assert all(p.gate_of[j] == lead for j in keys)
         posts = [v for v in p.roots if v.slot == lead]
         assert len(posts) == 2 and all(v.kind == "strut" for v in posts)
+        waterline_check.pilings(p,rows,lead,posts)
         assert all(abs(v.x - x) < 0.001 for v, x in zip(posts, (cx - w, cx + w), strict=True))
         prior = None
         for j in keys:
@@ -450,6 +461,10 @@ def inspect(label, simulate=False):
         "revised_projection": sha(restored),
         "flight_approaches": p.jaw_checks,
         "gate_types": dict(p.gate_types),
+        "grounded_feet":len(p.sills),
+        "rim_designs":dict(Counter(q[2] for q in p.landing_edges.values())),
+        "breakwater":p.edits,
+        "camera_motion":camera,
         "door_leaves": len(p.sockets),
         "contact_lights": len(p.responses),
         "approved_rows": 2233,
@@ -498,7 +513,7 @@ def inspect(label, simulate=False):
         "color_channels": len(p.ch),
         "lighting_stops": len(STOPS),
         "appended_visual_triggers": dict(
-            Counter(o[1] for o in after if o[1] in VISUAL | LIGHT | {1913, 3604})
+            Counter(o[1] for o in after if o[1] in VISUAL | LIGHT | {1913, 1916, 3604})
         ),
         "max_pulse_roundtrip_ms": max(abs(round(t * 2) / 2 - t) for t in pulses) * T * 1000,
         "game_opened_for_test": bool(runs),

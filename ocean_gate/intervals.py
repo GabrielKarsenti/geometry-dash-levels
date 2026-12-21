@@ -490,7 +490,26 @@ def normal_mode(a):
     a.p.volley[1472] = shot
 
 
-def arrange(p, r, legacy=False):
+# The opening sentries now stand singly, with the same active jumps.
+# Remove the extra hitboxes as well as their art. Each of the original
+# eighteen omitted-input tests must still fail on the same sentry.
+OPENING = frozenset((668,671,678,682,683,684,1275,1276,1279,1284,1287,1289))
+
+# Each little cluster looked like one large hazard in motion. Retain
+# the one controlling the player's arc. Delete the others and their
+# motion tracks, including the three at the first dual exit.
+SPACING = frozenset((1306, 1310, 1313, 1334, 1341, 1345, 1348, 1351, 1359, 1360, 1368))
+PRUNED = OPENING | SPACING
+
+# Leave air between the fans, gateposts, orb rings and landing edges.
+# The last curl sits above the two-sided walkway, clear of its lip.
+RELIEF = {
+    1277: (3, -4, 13.5), 1282: (-7, 1, 17.5), 1285: (-4, -9, 12),
+    1288: (6, 1, 20.5), 1309: (-6, 4, 22), 1331: (-6, 3, 24), 1342: (-6, 10, 11.75),
+}
+
+
+def arrange(p, r, legacy=False, *, spacious=True):
     rest = Rest(p, r)
     for change in CHANGES:
         change(rest)
@@ -500,6 +519,16 @@ def arrange(p, r, legacy=False):
         from . import riptides
 
         riptides.install(rest)
+        if spacious:
+            rest.remove.update(PRUNED)
+            for k, (dx, dy, radius) in RELIEF.items():
+                q, wheel = rest.q[k], rest.wheels[k]
+                q[2] = round(q[2] + dx, 3)
+                q[3] = round(q[3] + dy, 3)
+                q[32] = round(radius / 13.5, 5)
+                wheel.x += dx
+                wheel.y += dy
+                wheel.radius = radius
     rest.close()
     if not legacy:
         from .footing import subdivide

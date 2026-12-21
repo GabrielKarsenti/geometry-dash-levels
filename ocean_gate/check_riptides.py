@@ -116,6 +116,9 @@ def compare(actual_lines):
     intended.update((1829, 1830, 1831, 1832, 1840))
     assert [d[j][371] for j in (1829, 1831, 1840)] == [0.696, 0.75, 0.699]
     assert all(abs(X.beat(d[j][2]) - t) < 0.001 for j, t in ((1830, 41.83), (1832, 79.15)))
+    from .intervals import PRUNED, RELIEF
+
+    intended.update(RELIEF)
     assert changed == intended, (changed - intended, intended - changed)
     assert CIRCUIT <= old - new and not r.musicboxes
     assert not {1812, 1049}.intersection(q[1] for q in d.values())
@@ -127,7 +130,8 @@ def compare(actual_lines):
     view = [(round(X.beat(q[2]), 3), q[29]) for q in d.values() if q[1] == 1916]
     assert view == [(144.38, -28), (152.08, 0)]
     dropped = (
-        CIRCUIT
+        PRUNED
+        | CIRCUIT
         | RETIRED
         | {
             508,
