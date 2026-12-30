@@ -31,3 +31,7 @@ for f in gdstate onscreen music control; do swiftc -O $f.swift -o $f; done
 ```
 
 `safe.py` changes a local save, so back yours up before you use it. The test tools press keys only in a local copy of these levels.
+
+## License
+
+The tools and levels here are under the [MIT license](LICENSE). Geometry Dash itself belongs to RobTop Games.
